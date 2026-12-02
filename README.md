@@ -520,7 +520,6 @@ This software is provided "as is" under the GNU GPLv3 license with no warranty o
 ## Links & Support
 
 - **GitHub:** https://github.com/V0idpool/ByteTools-Modding-Engine
-- **Discord (Support, Tables & Updates):** https://discord.gg/vzB4uaWahM
 - **Buy Me a Coffee:** https://buymeacoffee.com/bytetoolsmodengine
 
 If ByteTools saves you time or helps you mod your favorite single-player games, starring the repo, or donating on Buy Me a Coffee helps keep development moving.
