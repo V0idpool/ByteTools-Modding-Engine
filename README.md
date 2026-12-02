@@ -6,6 +6,8 @@
 
 It runs externally with zero DLL injection by default, combining a native C# UE4/UE5 reflection browser, live struct dissector, external SDK/`.usmap`/PE dumper, Iced x86/x64 code inspector and Auto Assembler studio, pointer/AOB tools, and a memory scanner with `.btt` and `.CT` table support. Scanning and memory reads run on low-priority background threads with guard-page protection so the target process stays stable while you work.
 
+**For full documentation and tutorials, check out the Docs page here: [https://v0idpool.github.io/ByteTools-Modding-Engine/](https://v0idpool.github.io/ByteTools-Modding-Engine/) **
+
 ---
 
 ## Table of Contents
@@ -35,7 +37,7 @@ It runs externally with zero DLL injection by default, combining a native C# UE4
 ## Full Feature List
 
 ### Process Attach & Engine Detection
-- Supports both **64-bit (`x64`)** and **32-bit (`x86` WOW64)** Windows games from a single x64 build.
+- Supports both **64-bit (`x64`)** and **32-bit (`x86` WOW64)** Windows games from a single build.
 - Automatic game engine detection for **Unreal Engine 4/5**, **Unity (Mono / IL2CPP)**, **Godot**, and **Native C++ / Custom** games.
 - Automatic Unreal launcher stub resolution (finds and attaches to the real `-Win64-Shipping` / `-WinGDK-Shipping` process).
 - Auto-resolves UE4/UE5 globals (`GWorld`, `GEngine`, `LocalPlayer`, `GNames`, `GObjects`) and reflection on attach when enabled.
@@ -519,6 +521,7 @@ This software is provided "as is" under the GNU GPLv3 license with no warranty o
 
 ## Links & Support
 
+- **Documentation and Tutorials:** https://v0idpool.github.io/ByteTools-Modding-Engine/
 - **GitHub:** https://github.com/V0idpool/ByteTools-Modding-Engine
 - **Buy Me a Coffee:** https://buymeacoffee.com/bytetoolsmodengine
 
