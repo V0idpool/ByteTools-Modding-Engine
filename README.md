@@ -6,7 +6,7 @@
 
 It runs externally with zero DLL injection by default, combining a native C# UE4/UE5 reflection browser, live struct dissector, external SDK/`.usmap`/PE dumper, Iced x86/x64 code inspector and Auto Assembler studio, pointer/AOB tools, and a memory scanner with `.btt` and `.CT` table support. Scanning and memory reads run on low-priority background threads with guard-page protection so the target process stays stable while you work.
 
-**For full documentation and tutorials, check out the Docs page here: [https://v0idpool.github.io/ByteTools-Modding-Engine/](https://v0idpool.github.io/ByteTools-Modding-Engine/) **
+**For full documentation and tutorials, check out the Docs page here:** [https://v0idpool.github.io/ByteTools-Modding-Engine/](https://v0idpool.github.io/ByteTools-Modding-Engine/)
 
 ---
 
