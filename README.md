@@ -12,6 +12,7 @@ It runs externally with zero DLL injection by default, combining a native C# UE4
 
 - [Full Feature List](#full-feature-list)
 - [Quick Start](#quick-start)
+- [Building From Source](#building-from-source)
 - [Game Modding & Reverse-Engineering Workflows](#game-modding--reverse-engineering-workflows)
 - [03 Dissector (Raw Struct Spy, C++/C# Export & UE Object Tree)](#03-dissector-raw-struct-spy-cc-export--ue-object-tree)
 - [04 Code Lab (What Writes/Accesses, NOP/Caves & Auto Assembler Studio)](#04-code-lab-what-writesaccesses-nopcaves--auto-assembler-studio)
@@ -103,16 +104,35 @@ It runs externally with zero DLL injection by default, combining a native C# UE4
 
 > **Tip:** Run ByteTools as **Administrator** if your game runs elevated, or if you plan to use **04 CODE LAB** (`Find Writes / Accesses`), `AUTO PERSIST` code hooks, or global hotkeys over elevated games.
 
-### Option 2: Build From Source
-1. Open `ByteTools Modding Engine.slnx` in Visual Studio 2022 or newer (.NET 10 Windows Desktop SDK).
-2. Restore NuGet packages (uses `Iced` `1.22.0`).
-3. Build as `x64` (this handles both 64-bit and 32-bit WOW64 games).
+---
+
+## Building From Source
+
+### Requirements
+- Windows 10/11 (x64)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) (Windows Desktop)
+- Visual Studio 2022 (17.14+) or newer if building from an IDE (NuGet restores `Iced` `1.22.0` automatically)
+
+### Option 1: Command Line
+```powershell
+git clone https://github.com/V0idpool/ByteTools-Modding-Engine.git
+cd ByteTools-Modding-Engine
+dotnet build "ByteTools Modding Engine.csproj" -c Release -r win-x64 /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true --output "C:\Yourfolder"
+```
+
+> The compiled binary outputs to bin\Release\net10.0-windows\win-x64\ByteTools Modding Engine.exe
+
+### Option 2: Visual Studio
+
+1. Clone or download the repo and open ByteTools Modding Engine.slnx.
+2. Restore NuGet packages (Iced 1.22.0).
+3. Set the configuration to Release / x64 and build (Ctrl+Shift+B). The x64 build handles both 64-bit and 32-bit WOW64 games.
 
 ### Optional: Build the Opt-In VEH Debugger DLLs
 By default, ByteTools **never injects DLLs** into your game. If you hit a single-player game that crashes or blocks Windows `DebugActiveProcess` when using **04 CODE LAB**, you can opt into VEH debugging in **07 SETTINGS -> DEBUGGER (VEH)**:
 1. Make sure Visual Studio's **Desktop development with C++** workload is installed.
-2. Run `Native\ByteToolsVEH\build_veh.bat` to compile `ByteToolsVeh64.dll` and `ByteToolsVeh32.dll`.
-3. Place both DLLs next to `ByteTools Modding Engine.exe` (or in a `Native\` subfolder beside it).
+2. Run `Native\ByteToolsVEH\build_veh.bat` to compile `ByteToolsVeh64.dll` and `ByteToolsVeh32.dll` in the same directory as the bat file.
+3. Place both DLLs next to `ByteTools.exe` (or in a `Native\` subfolder beside it).
 
 ---
 
@@ -418,12 +438,12 @@ Every stat, UE bitfield, or imported `.CT` script lives in **02 CHEAT TABLE** an
 
 ## Basic Modding Guides (UE5, HUD Fakes & Encrypted Games)
 
-### Modern Unreal Engine 5 Games (e.g. Mortal Shell 2)
+### Modern Unreal Engine 5 Games
 1. **Check the UE Object Tree First:** Open **03 DISSECTOR -> UE OBJECT TREE**, click **`[UE:Pawn]`** (or walk `GWorld -> OwningGameInstance -> LocalPlayers[0] -> PlayerController -> AcknowledgedPawn`), and expand your live character's components (`AbilitySystemComponent -> SpawnedAttributes`, `HealthComponent`, etc.). Avoid editing `Default__...` CDOs; always edit your live instance.
 2. **Saving Bool Flags (God Mode, Stamina, etc.):** If a bool flag like `bCanBeDamaged` resets after a hit or dodge, click **ADD POINTER CHAIN** to send it to **02 CHEAT TABLE**, set it to `0`, and click **TOGGLE FREEZE**. Save your table and it will auto-heal on every future launch.
 3. **Scanning Numeric Stats:** Run 2 normal scan passes until you are under ~80 hits, then click **3. SMART VERIFY** to separate real `UE5 ATTR PAIR` / `REAL SOURCE` addresses from HUD mirrors. If multiple rows still look writable, use **4. SMART BISECT**, then **INSPECT STRUCT** to grab neighboring stats and **AUTO PERSIST** to lock them to `UE:LocalPlayer` / `UE:GameInstance`.
 
-### Scaled, Big-Endian, or Encrypted C++ / RTS Games (e.g. Stronghold Crusader II)
+### Scaled, Big-Endian, or Encrypted C++ / RTS Games
 1. **Try Formulas First:** Pick `Scaled x10 (I32)` or `Big-Endian` in the **FORMULA** dropdown on **01 EASY FINDER** and scan for your exact value.
 2. **Use the Uncapped Unknown Initial Snapshot:** If the value is XOR-encrypted, set **MANUAL TYPE** to `Int32` (with **AUTO TYPE** off) and **SCAN FILTER** to **Unknown Initial**, then click **1. FIND VALUE** (or hit `Ctrl+Num0` in-game).
 3. Change the resource in-game, filter **Changed** (`Ctrl+Num*`) instead of Decreased (XOR values jump randomly), then let it sit still and filter **Unchanged** (`Ctrl+Num/`). Repeat until you are under ~50 hits, then run **4. SMART BISECT**.
@@ -456,7 +476,7 @@ Settings are split into 4 tabs across the top bar (**GENERAL**, **SCAN & PERF**,
 - **Global Scan & Overlay Bindings:** Click any box (`OVERLAY TOGGLE`, `UNKNOWN INIT`, `INCREASED`, `DECREASED`, `CHANGED VALUE`, `UNCHANGED`, `RESET SCAN`), press your key combo, and click **SAVE SETTINGS** to apply. Press `Delete` or `Escape` while capturing to clear a binding.
 
 ### DEBUGGER (VEH) Tab
-- **Opt-In VEH Debugger:** **OFF by default** (zero DLL injection). Only turn this on if a single-player game blocks or crashes when Win32 `DebugActiveProcess` attaches in **04 CODE LAB**. Requires `ByteToolsVeh64.dll` (and `ByteToolsVeh32.dll` for 32-bit games) next to `ByteTools Modding Engine.exe`; the DLL removes its VEH handler and unloads when you click **STOP**.
+- **Opt-In VEH Debugger:** **OFF by default** (zero DLL injection). Only turn this on if a single-player game blocks or crashes when Win32 `DebugActiveProcess` attaches in **04 CODE LAB**. Requires `ByteToolsVeh64.dll` (and `ByteToolsVeh32.dll` for 32-bit games) next to `ByteTools.exe`; the DLL removes its VEH handler and unloads when you click **STOP**.
 
 ### Saved Game Profiles & Tables Vault
 Sits below the settings tabs and lists every locally saved game profile with engine type, total vs. portable stat count, author, and last played timestamp. Double-click any profile while attached to load it, or use **REFRESH**, **IMPORT .BTT / .CT**, **EXPORT .BTT / .CT**, and **DELETE SELECTED**.
@@ -480,7 +500,7 @@ All configs, tables, pointermaps, and dumps live under `%LocalAppData%\ByteTools
 
 ## Troubleshooting
 
-- **"OpenProcess failed (Win32 5)" or "DEBUG ATTACH FAILED":** Right-click `ByteTools Modding Engine.exe` and choose **Run as administrator**. If a single-player game actively blocks `DebugActiveProcess`, build the optional VEH DLLs and turn on **Opt-In VEH Debugger** in **07 SETTINGS -> DEBUGGER (VEH)**.
+- **"OpenProcess failed (Win32 5)" or "DEBUG ATTACH FAILED":** Right-click `ByteTools.exe` and choose **Run as administrator**. If a single-player game actively blocks `DebugActiveProcess`, build the optional VEH DLLs and turn on **Opt-In VEH Debugger** in **07 SETTINGS -> DEBUGGER (VEH)**.
 - **All exact matches snap back when edited:** You found HUD display copies. Run **3. SMART VERIFY**, try **4. SMART BISECT**, or select one and click **FIND WRITER / TRACE** to trace the code writing to it.
 - **Scanning a huge 20+ GB game feels slow:** Turn on **Skip unpaged memory during scans** in **07 SETTINGS -> SCAN & PERF** and click **SAVE SETTINGS**.
 - **Overlay hotkey does nothing:** Make sure you are attached to a game first (overlay mode is disabled when detached) and that your game is running in **Borderless Windowed** mode, not Exclusive Fullscreen.
