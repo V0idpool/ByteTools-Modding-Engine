@@ -1,1 +1,53 @@
 1.0.0.0
+# ByteTools | Modding Engine v1.0.0.0
+
+## Initial Public Release
+- First public release of ByteTools | Modding Engine (GPLv3), built for inspecting, debugging, and modding single-player games and local apps.
+- Runs externally with zero DLL injection by default. All heavy scans and memory reads run on low-priority background threads with guard-page-safe reads so your game doesn't stutter or crash while you work.
+- One x64 build handles both 64-bit and 32-bit (WOW64) processes.
+- Automatically detects Unreal Engine 4/5, Unity (Mono / IL2CPP), Godot, and Native C++ games, and skips past Unreal launcher stubs straight to the real -Win64-Shipping / -WinGDK-Shipping process.
+- Flip PRO MODE on or off on the left rail depending on whether you just want Easy Finder and Cheat Table or all of the reversing tabs unlocked.
+- Includes a built-in update checker and an About ByteTools popup in the title bar.
+
+## Dissector & UE4/UE5 Object Tree (03 Dissector)
+- Raw Struct Spy gives you a live 4-byte stride memory view (0x200 to 0x1000 bytes) showing Hex, Int32, Float, Double, pointers, strings, and hints like VTables, UE5 attribute pairs, and ASCII.
+- Changing values highlight amber live. Shift the base by -0x40 / +0x40, double-click pointers to drill down (with a Back button), or send any row straight to your Cheat Table as Float, Int32, or Double.
+- Side-by-side 2nd struct compare lets you diff two instances (like Player vs. Enemy) with green SAME / amber DIFF highlights and a DIFF ONLY toggle to spot TeamID or IsPlayer offsets fast.
+- Hit COPY C++ or COPY C# to copy a padded, ready-to-compile struct that automatically pulls in any named Cheat Table fields inside that address range.
+- Zero-injection C# UE4/UE5 Object Tree reads FNamePool, GObjects, and UStruct layouts directly from RAM. Jump straight into [GEngine], [GWorld], or [UE:Pawn], search GObjects, or filter loaded properties with FIND / NEXT.
+- Edit values and packed bool bitfields right in the tree (with undo history), save persistent pointer chains straight to your Cheat Table, dump a single class C++ header (.h), or jump over to Raw Struct Spy.
+
+## Code Lab & Auto Assembler (04 Code Lab)
+- Live x86/x64 Code Inspector powered by Iced lets you watch Writes Only or Reads & Writes on any address with hit counts, Module+RVA, Intel disassembly, raw bytes, and base register + offset detection.
+- Click any captured instruction to see 8 instructions before and 6 after the hit along with a full CPU register snapshot so you can spot math or XOR logic right above the write.
+- One-click restorable patching: NOP out an instruction (x86/x64), inject a near-2GB x64 Force Override Cave (relocating stolen bytes with Iced BlockEncoder), or hit RESTORE PATCHES to put the original bytes back and free every cave.
+- Jump from any captured instruction straight to Inspect Base Struct (03 Dissector) or Send to Root Anchor (05 PTR & AOB).
+- Auto Assembler Script Studio runs native x86/x64 Cheat Engine-style [ENABLE] / [DISABLE] scripts, generates AOB templates from any selected hit, loads .CT / .cea / .txt files, and cleans up caves and original bytes automatically on disable.
+- Includes an optional Opt-In VEH Debugger (OFF by default, zero injection) using locally built ByteToolsVeh64/32 DLLs if you run into a local process that doesn't play nice with Win32 DebugActiveProcess.
+
+## Pointer Climber, Pointermaps & AOB (05 PTR & AOB)
+- Multi-level static Pointer Climber (1 to 8 levels, up to 32768 B max offset) with one-click binding to any Cheat Table entry.
+- Save Run 1 pointer climbs to a .btptr map, restart the game, and run COMPARE .BTPTR MAP to filter out dead paths until only real static chains survive (also works offline with two .btptr files).
+- Custom Root Anchor Caves let you hook a tick instruction with an AOB + base register to expose [CAVE:name] anchors to the Pointer Climber and Dissector when a game has no static pointer path.
+- Wildcard (??) AOB scanner across a single module or all readable memory, plus CAPTURE STAT to grab a 16-byte signature from any saved entry.
+
+## Game & Memory Dumper (06 Dumper)
+- Dump the main .exe or any loaded .dll page-by-page (zero-filling guard/unreadable pages instead of aborting) with options to fix PE section layout for Ghidra/IDA/x64dbg and rebase ImageBase to the live runtime address.
+- External UE SDK dumper walks GObjects from live RAM and writes SDK_Globals.h, SDK_Structs.h, and SDK_Classes.h without dropping a proxy DLL into the game folder.
+- External .usmap dumper exports Unreal mappings straight from memory for FModel and UAssetGUI.
+- Also includes Engine Report exports (SHA-256 prefix, detected engine, UE RVAs, live anchors, module table), ASCII/UTF-16LE string dumping with keyword and length filters, and raw .bin memory region dumps.
+
+## Easy Finder, Smart Verify & Smart Bisect (01 Easy Finder)
+- Auto Type (Easy) scans Int32, Scaled x100/x1000, Float, and Double at the same time so you don't have to guess value types, or switch to manual types and one-click presets (Exact Number, Unknown, Currency/Ammo, Float/Timer, Quick Decreased).
+- Custom Formula bar handles scaled values (x10, x100, x1000), Big-Endian I32/F32, linear A*v+B, and constant XOR keys.
+- Unknown Initial scans stream full uncapped RAM snapshots to disk (.bvsnap) for bars with no numbers or custom-encoded values.
+- Smart Verify flags animated HUD jitter, spots UE5 BaseValue/CurrentValue pairs, and tests causal links to float the REAL SOURCE to the top while letting you clear out HUD fakes with HIDE FAKES.
+- Smart Bisect splits 2 to 500 candidates in half interactively until you land on the exact address, with automatic byte backup/restore, Undo, and Cancel.
+- Engine Symbol Find searches loaded UE/Unity runtime metadata by name, and right-click menus support multi-select Test Nudge, Find Writer, Inspect Struct, and Add & Change Value.
+
+## Cheat Table, Overlay, Hotkeys & Settings (02 & 07)
+- Live Cheat Table editor with a background freeze watchdog (15 to 1000 ms), Safe Freeze out-of-bounds protection, bitmask-safe UE bool freezing, group filters, and Undo Write / Restore All history.
+- AUTO PERSIST locks dynamic stats to UE/cave anchors first or falls back to a write breakpoint + inline Iced cave. HEAL ALL re-syncs after reloads, and MAKE ALL PORTABLE batch-climbs dynamic rows with live progress and ETA.
+- Export and import shareable .btt tables (scrubs runtime addresses and freezes automatically) plus Cheat Engine .CT (v45 XML) support with native pure-ASM script toggling.
+- Borderless Windowed overlay mode (default Insert) pops ByteTools on top with a collapsible floating Opacity Bar (30% to 100%) and turns itself off if you alt-tab or detach, paired with customizable global scan hotkeys and per-stat hotkeys.
+- Settings are split across 4 tabs (General, Scan & Perf, Hotkeys, and Debugger VEH) with Save Settings and Check Updates pinned on the right above the Saved Game Profiles & Tables Vault.
