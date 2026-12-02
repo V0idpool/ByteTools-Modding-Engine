@@ -1,6 +1,9 @@
 # ByteTools | Modding Engine
-
 ![Version](https://img.shields.io/badge/version-1.0.0.0-darkred) ![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20x86-lightgrey) ![License](https://img.shields.io/badge/License-GPLv3-blue)
+
+<p align="center">
+   <img width="2500" height="620" alt="bytetools bannerv3" src="https://github.com/user-attachments/assets/d89d94dc-bf55-4c00-b97d-0147c2a0e6af" />
+</p>
 
 **ByteTools | Modding Engine** is a free, open-source Windows modding and reverse-engineering environment built for inspecting, debugging, and modifying single-player games and local applications for personal use.
 
