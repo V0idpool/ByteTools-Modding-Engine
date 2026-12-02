@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ByteTools | Modding Engine - Docs & Tutorials</title>
   <meta name="description" content="Official usage guide, module reference, and step-by-step tutorials for ByteTools | Modding Engine v1.0.0.0 (GPLv3). External Windows modding and reverse-engineering environment for single-player games and local apps." />
+  <link rel="icon" type="image/png" href="/img/btlogo1.png" />
 
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -45,7 +45,6 @@
   </script>
 
   <style>
-    /* Custom scrollbar & industrial surface details matching ByteTools desktop UI */
     :root {
       color-scheme: dark;
     }
@@ -171,15 +170,14 @@
         </svg>
       </button>
 
-      <a href="#overview" class="flex items-center gap-2.5 min-w-0 group">
-        <div class="w-8 h-8 rounded-md bg-btRedTint border border-btRed flex items-center justify-center shrink-0">
-          <span class="font-mono font-bold text-sm text-btRed">BT</span>
-        </div>
+     <a href="#overview" class="flex items-center gap-2.5 min-w-0 group">
+  <img src="/img/btlogo.png" alt="ByteTools Logo" class="w-8 h-8 object-contain shrink-0"></a>
+      
         <div class="flex items-center gap-2 truncate">
           <span class="font-bold text-sm sm:text-base tracking-tight text-btText truncate">ByteTools | Modding Engine</span>
           <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-btEmeraldTint border border-btEmerald/50 text-btEmerald">
             <span class="w-1.5 h-1.5 rounded-full bg-btEmerald"></span>
-            v1.0.0.0
+           DOCUMENTATION & GUIDES
           </span>
           <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-btSurfaceElev border border-btLineStrong text-btTextSub">
             GPLv3
@@ -209,10 +207,6 @@
       <a href="https://github.com/V0idpool/ByteTools-Modding-Engine/releases" target="_blank" rel="noopener noreferrer"
         class="hidden md:inline-block px-2.5 py-1.5 rounded-md text-xs font-bold bg-btSurfaceElev border border-btLineStrong text-btText hover:border-btRed transition">
         Releases
-      </a>
-      <a href="https://discord.gg/vzB4uaWahM" target="_blank" rel="noopener noreferrer"
-        class="hidden sm:inline-block px-2.5 py-1.5 rounded-md text-xs font-bold bg-btSurfaceElev border border-btLineStrong text-btText hover:border-btRed transition">
-        Discord
       </a>
       <a href="https://buymeacoffee.com/bytetoolsmodengine" target="_blank" rel="noopener noreferrer"
         class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-gradient-to-b from-btRed to-btRedDim border border-btRed text-white hover:brightness-110 transition">
@@ -364,18 +358,6 @@
         </div>
       </div>
     </nav>
-
-    
-    <div class="p-3 border-t border-btLine bg-btRailBot text-[11px] font-mono text-btTextDim space-y-1">
-      <div class="flex items-center justify-between">
-        <span>PLATFORM</span>
-        <span class="text-btTextSub">WIN x64 | x86</span>
-      </div>
-      <div class="flex items-center justify-between">
-        <span>INJECTION</span>
-        <span class="text-btEmerald">ZERO BY DEFAULT</span>
-      </div>
-    </div>
   </aside>
 
   
@@ -1167,7 +1149,7 @@ public unsafe struct PlayerStats {
           </div>
           <div class="p-5 space-y-3 text-xs sm:text-sm text-btTextSub">
             <p>
-              ByteTools | Modding Engine is a free, open-source project built for single-player game modification, memory analysis, and educational reverse-engineering research on local applications. Do not use ByteTools in online multiplayer games or alongside anti-cheat systems.
+              ByteTools | Modding Engine is a free, open-source Windows modding and reverse-engineering environment built for inspecting, debugging, and modifying single-player games and local applications for personal use.
             </p>
             <p>
               This software is provided "as is" under the GNU GPLv3 license with no warranty of any kind. The developer is not responsible for corrupted saves, game crashes, account bans, or any misuse of this software. Use at your own risk.
@@ -1176,7 +1158,6 @@ public unsafe struct PlayerStats {
               <div class="flex flex-wrap items-center gap-4 font-mono">
                 <a href="https://github.com/V0idpool/ByteTools-Modding-Engine" target="_blank" rel="noopener noreferrer" class="text-btRed hover:underline">GitHub Repo</a>
                 <a href="https://github.com/V0idpool/ByteTools-Modding-Engine/releases" target="_blank" rel="noopener noreferrer" class="text-btTextSub hover:text-btText">Releases</a>
-                <a href="https://discord.gg/vzB4uaWahM" target="_blank" rel="noopener noreferrer" class="text-btTextSub hover:text-btText">Discord</a>
                 <a href="https://buymeacoffee.com/bytetoolsmodengine" target="_blank" rel="noopener noreferrer" class="text-btAmber hover:underline">Buy Me a Coffee</a>
               </div>
               <span class="font-mono text-btTextDim">ByteTools | Modding Engine v1.0.0.0</span>
@@ -1189,9 +1170,6 @@ public unsafe struct PlayerStats {
   </main>
 
   <script>
-    // =========================================================================
-    // 1. Mobile Drawer Navigation
-    // =========================================================================
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
     const leftRail = document.getElementById('leftRail');
     const drawerBackdrop = document.getElementById('drawerBackdrop');
@@ -1218,9 +1196,6 @@ public unsafe struct PlayerStats {
       });
     });
 
-    // =========================================================================
-    // 2. Copy Code Buttons (with iframe-safe fallback)
-    // =========================================================================
     function copyTextSafe(text) {
       try {
         const ta = document.createElement('textarea');
@@ -1256,9 +1231,6 @@ public unsafe struct PlayerStats {
       });
     });
 
-    // =========================================================================
-    // 3. Interactive Tutorial Switcher
-    // =========================================================================
     const tutButtons = document.querySelectorAll('.tut-tab-btn');
     const tutCards = document.querySelectorAll('[data-tut-card]');
 
