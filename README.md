@@ -131,10 +131,10 @@ dotnet build "ByteTools Modding Engine.csproj" -c Release -r win-x64 /p:PublishS
 3. Set the configuration to Release / x64 and build (Ctrl+Shift+B). The x64 build handles both 64-bit and 32-bit WOW64 games.
 
 ### Optional: Build the Opt-In VEH Debugger DLLs
-By default, ByteTools **never injects DLLs** into your game. If you hit a single-player game that crashes or blocks Windows `DebugActiveProcess` when using **04 CODE LAB**, you can opt into VEH debugging in **07 SETTINGS -> DEBUGGER (VEH)**:
-1. Make sure Visual Studio's **Desktop development with C++** workload is installed.
-2. Run `Native\ByteToolsVEH\build_veh.bat` to compile `ByteToolsVeh64.dll` and `ByteToolsVeh32.dll` in the same directory as the bat file.
-3. Place both DLLs next to `ByteTools.exe` (or in a `Native\` subfolder beside it).
+> By default, ByteTools **never injects DLLs** into your game. If you hit a single-player game that crashes or blocks Windows `DebugActiveProcess` when using **04 CODE LAB**, you can opt into VEH debugging in **07 SETTINGS -> DEBUGGER (VEH)**:
+> 1. Make sure Visual Studio's **Desktop development with C++** workload is installed.
+> 2. Run `Native\ByteToolsVEH\build_veh.bat` to compile `ByteToolsVeh64.dll` and `ByteToolsVeh32.dll` in the same directory as the bat file.
+> 3. Place both DLLs next to `ByteTools.exe`.
 
 ---
 
