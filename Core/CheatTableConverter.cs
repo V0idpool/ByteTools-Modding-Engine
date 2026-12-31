@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Collections.Generic;
@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Xml;
 using System.Xml.Linq;
 using ByteTools_Modding_Engine.Models;
 
@@ -15,6 +16,8 @@ namespace ByteTools_Modding_Engine.Core
 {
     public static class CheatTableConverter
     {
+        private const long MaxTableFileBytes = 50L * 1024 * 1024;
+
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
             WriteIndented = true,
@@ -168,6 +171,12 @@ namespace ByteTools_Modding_Engine.Core
             var report = new TableImportReport();
             try
             {
+                if (new FileInfo(filePath).Length > MaxTableFileBytes)
+                {
+                    report.Summary = $"TABLE FILE EXCEEDS {MaxTableFileBytes / (1024 * 1024)} MB LIMIT";
+                    return report;
+                }
+
                 string json = File.ReadAllText(filePath, Encoding.UTF8);
                 GameCheatProfile? profile = JsonSerializer.Deserialize<GameCheatProfile>(json, JsonOptions);
                 if (profile is null)
@@ -184,9 +193,24 @@ namespace ByteTools_Modding_Engine.Core
                     if (string.IsNullOrWhiteSpace(e.Id)) e.Id = Guid.NewGuid().ToString("N");
                     if (string.IsNullOrWhiteSpace(e.Group)) e.Group = "General";
                     e.PointerChains ??= new List<PointerChain>();
+                    e.CurrentAddress = 0;
+                    e.Frozen = false;
+
+                    bool hasScript = !string.IsNullOrWhiteSpace(e.CeScript);
+                    bool hasHook = e.CodeHook is not null && !string.IsNullOrWhiteSpace(e.CodeHook.Pattern);
+                    if (hasScript || hasHook)
+                    {
+                        e.RequiresApproval = true;
+                        if (hasScript && !string.IsNullOrWhiteSpace(e.Hotkey))
+                        {
+                            report.Warnings.Add($"Cleared imported hotkey '{e.Hotkey}' on script '{e.Label}' until approved.");
+                            e.Hotkey = string.Empty;
+                        }
+                    }
+
                     report.ImportedEntries++;
                     if (e.IsPortable) report.PortableEntries++;
-                    if (!string.IsNullOrWhiteSpace(e.CeScript)) report.ScriptEntries++;
+                    if (hasScript) report.ScriptEntries++;
                 }
 
                 if (string.IsNullOrWhiteSpace(profile.GameName))
@@ -209,7 +233,23 @@ namespace ByteTools_Modding_Engine.Core
             var report = new TableImportReport();
             try
             {
-                XDocument doc = XDocument.Load(filePath);
+                if (new FileInfo(filePath).Length > MaxTableFileBytes)
+                {
+                    report.Summary = $".CT FILE EXCEEDS {MaxTableFileBytes / (1024 * 1024)} MB LIMIT";
+                    return report;
+                }
+
+                var xmlSettings = new XmlReaderSettings
+                {
+                    DtdProcessing = DtdProcessing.Prohibit,
+                    XmlResolver = null,
+                    MaxCharactersInDocument = 50_000_000,
+                    MaxCharactersFromEntities = 0,
+                    IgnoreProcessingInstructions = true
+                };
+                XDocument doc;
+                using (var reader = XmlReader.Create(filePath, xmlSettings))
+                    doc = XDocument.Load(reader);
                 XElement? root = doc.Root;
                 if (root is null || !root.Name.LocalName.Equals("CheatTable", StringComparison.OrdinalIgnoreCase))
                 {
@@ -330,13 +370,18 @@ namespace ByteTools_Modding_Engine.Core
                 if (varTypeStr.Equals("Auto Assembler Script", StringComparison.OrdinalIgnoreCase) ||
                     (!string.IsNullOrWhiteSpace(scriptStr) && string.IsNullOrWhiteSpace(addrStr)))
                 {
+                    string importedHotkey = ParseCeHotkey(ce);
+                    if (!string.IsNullOrWhiteSpace(importedHotkey))
+                        report.Warnings.Add($"Cleared imported hotkey '{importedHotkey}' on script '{desc}' until approved.");
+
                     var scriptEntry = new WatchEntry
                     {
                         Group = currentGroup,
                         Label = desc,
                         ValueType = ScanValueType.Float,
                         CeScript = scriptStr.Trim(),
-                        Hotkey = ParseCeHotkey(ce),
+                        Hotkey = string.Empty,
+                        RequiresApproval = true,
                         Notes = "Imported CE Auto Assembler script"
                     };
 

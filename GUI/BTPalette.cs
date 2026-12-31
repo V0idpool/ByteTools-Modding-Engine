@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Drawing;
@@ -18,40 +18,35 @@ namespace ByteTools_Modding_Engine.UI
 
         [DllImport("uxtheme.dll", EntryPoint = "#136", SetLastError = true, CharSet = CharSet.Unicode)]
         private static extern void FlushMenuThemes();
-
-        public static readonly Color Canvas = Color.FromArgb(8, 9, 12);
-        public static readonly Color Rail = Color.FromArgb(13, 14, 19);
-        public static readonly Color RailBottom = Color.FromArgb(9, 10, 14);
-        public static readonly Color Surface = Color.FromArgb(20, 22, 29);
-        public static readonly Color SurfaceTop = Color.FromArgb(29, 31, 41);
-        public static readonly Color SurfaceElevated = Color.FromArgb(37, 40, 52);
-        public static readonly Color SurfaceHover = Color.FromArgb(48, 51, 66);
-        public static readonly Color InputBg = Color.FromArgb(11, 12, 16);
-        public static readonly Color RowAlt = Color.FromArgb(15, 16, 22);
-        public static readonly Color RowHover = Color.FromArgb(36, 25, 31);
-
-        public static readonly Color Line = Color.FromArgb(44, 47, 60);
-        public static readonly Color LineStrong = Color.FromArgb(72, 76, 94);
-        public static readonly Color Specular = Color.FromArgb(34, 255, 255, 255);
-        public static readonly Color Shadow = Color.FromArgb(145, 0, 0, 0);
-
-        public static readonly Color ScarletRed = Color.FromArgb(228, 56, 72);
-        public static readonly Color ScarletRedDim = Color.FromArgb(164, 28, 44);
-        public static readonly Color ScarletRedTint = Color.FromArgb(52, 19, 26);
-        public static readonly Color ScarletRedGlow = Color.FromArgb(44, 228, 56, 72);
-
-        public static readonly Color Magenta = Color.FromArgb(236, 118, 52);
-
-        public static readonly Color Emerald = Color.FromArgb(52, 204, 126);
-        public static readonly Color EmeraldTint = Color.FromArgb(16, 44, 31);
-        public static readonly Color Amber = Color.FromArgb(240, 174, 48);
-        public static readonly Color AmberTint = Color.FromArgb(48, 36, 15);
-        public static readonly Color Danger = Color.FromArgb(238, 70, 84);
-        public static readonly Color DangerTint = Color.FromArgb(54, 19, 25);
-
-        public static readonly Color Text = Color.FromArgb(240, 241, 246);
-        public static readonly Color TextSub = Color.FromArgb(168, 172, 186);
-        public static readonly Color TextDim = Color.FromArgb(108, 112, 128);
+        public static readonly Color Canvas = Color.FromArgb(11, 12, 16);
+        public static readonly Color Rail = Color.FromArgb(15, 16, 21);
+        public static readonly Color RailBottom = Color.FromArgb(15, 16, 21);
+        public static readonly Color Surface = Color.FromArgb(19, 21, 27);
+        public static readonly Color SurfaceTop = Color.FromArgb(24, 26, 33);
+        public static readonly Color SurfaceElevated = Color.FromArgb(30, 33, 42);
+        public static readonly Color SurfaceHover = Color.FromArgb(40, 44, 56);
+        public static readonly Color InputBg = Color.FromArgb(13, 14, 19);
+        public static readonly Color RowAlt = Color.FromArgb(16, 18, 24);
+        public static readonly Color RowHover = Color.FromArgb(26, 28, 36);
+        public static readonly Color Line = Color.FromArgb(34, 37, 46);
+        public static readonly Color LineStrong = Color.FromArgb(52, 56, 68);
+        public static readonly Color Specular = Color.FromArgb(18, 255, 255, 255);
+        public static readonly Color Shadow = Color.FromArgb(90, 0, 0, 0);
+        public static readonly Color ScarletRed = Color.FromArgb(224, 54, 70);
+        public static readonly Color ScarletRedHover = Color.FromArgb(238, 72, 87);
+        public static readonly Color ScarletRedDim = Color.FromArgb(172, 34, 48);
+        public static readonly Color ScarletRedTint = Color.FromArgb(46, 20, 25);
+        public static readonly Color ScarletRedGlow = Color.FromArgb(32, 224, 54, 70);
+        public static readonly Color Magenta = Color.FromArgb(232, 78, 92);
+        public static readonly Color Emerald = Color.FromArgb(48, 186, 118);
+        public static readonly Color EmeraldTint = Color.FromArgb(18, 42, 31);
+        public static readonly Color Amber = Color.FromArgb(234, 174, 58);
+        public static readonly Color AmberTint = Color.FromArgb(46, 36, 18);
+        public static readonly Color Danger = Color.FromArgb(228, 66, 80);
+        public static readonly Color DangerTint = Color.FromArgb(46, 20, 25);
+        public static readonly Color Text = Color.FromArgb(238, 240, 244);
+        public static readonly Color TextSub = Color.FromArgb(164, 169, 182);
+        public static readonly Color TextDim = Color.FromArgb(108, 113, 128);
 
         public static void EnableDarkModeApp()
         {

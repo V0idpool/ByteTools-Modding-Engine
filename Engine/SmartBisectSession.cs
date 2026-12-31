@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Collections.Generic;
@@ -13,6 +13,7 @@ namespace ByteTools_Modding_Engine.Engine
         {
             public required ScanHit Hit { get; init; }
             public required byte[] OriginalRaw { get; init; }
+            public required byte[] WrittenRaw { get; init; }
             public required double OriginalValue { get; init; }
         }
 
@@ -23,6 +24,7 @@ namespace ByteTools_Modding_Engine.Engine
         }
 
         private readonly MemoryProcess _process;
+        private readonly object _sync = new();
         private readonly Stack<BisectFrame> _undoStack = new();
         private readonly List<BisectBackup> _currentlyModified = new();
 
@@ -53,127 +55,151 @@ namespace ByteTools_Modding_Engine.Engine
 
         public bool Start(IReadOnlyList<ScanHit> candidates, double? customDelta, out string message)
         {
-            CancelAndRestore();
-            Winner = null;
-            _undoStack.Clear();
-            _customDelta = customDelta;
-
-            if (!_process.IsAttached)
+            lock (_sync)
             {
-                message = "ATTACH TO A GAME FIRST";
-                return false;
-            }
+                CancelAndRestoreLocked();
+                Winner = null;
+                _undoStack.Clear();
+                _customDelta = customDelta;
 
-            var preferred = candidates
-                .Where(h => h.VerifyStatus != VerifyStatus.DisplayMirror &&
-                            h.VerifyStatus != VerifyStatus.LinkedMirror &&
-                            h.VerifyStatus != VerifyStatus.HighJitterHud &&
-                            h.VerifyStatus != VerifyStatus.Unreadable)
-                .ToList();
+                if (!_process.IsAttached)
+                {
+                    message = "ATTACH TO A GAME FIRST";
+                    return false;
+                }
 
-            List<ScanHit> seed = preferred.Count >= 2 ? preferred : candidates.Where(h => h.VerifyStatus != VerifyStatus.Unreadable).ToList();
+                var preferred = candidates
+                    .Where(h => h.VerifyStatus != VerifyStatus.DisplayMirror &&
+                                h.VerifyStatus != VerifyStatus.LinkedMirror &&
+                                h.VerifyStatus != VerifyStatus.HighJitterHud &&
+                                h.VerifyStatus != VerifyStatus.Unreadable)
+                    .ToList();
 
-            if (seed.Count == 0)
-            {
-                message = "NO READABLE CANDIDATES TO BISECT";
-                return false;
-            }
+                List<ScanHit> seed = preferred.Count >= 2 ? preferred : candidates.Where(h => h.VerifyStatus != VerifyStatus.Unreadable).ToList();
 
-            if (seed.Count == 1)
-            {
-                Winner = seed[0];
-                Winner.VerifyStatus = VerifyStatus.VerifiedReal;
-                Winner.VerifyNote = "ONLY CANDIDATE";
-                Winner.RealScore = Math.Max(Winner.RealScore, 500);
-                message = $"ONLY 1 CANDIDATE LEFT: {Winner.AddressHex}";
+                if (seed.Count == 0)
+                {
+                    message = "NO READABLE CANDIDATES TO BISECT";
+                    return false;
+                }
+
+                var deduped = new List<ScanHit>(Math.Min(500, seed.Count));
+                ulong prevEnd = 0;
+                foreach (ScanHit h in seed.OrderBy(x => x.Address))
+                {
+                    if (h.Address < prevEnd) continue;
+                    deduped.Add(h);
+                    prevEnd = h.Address + (ulong)ValueCodec.GetByteSize(h.ValueType);
+                    if (deduped.Count >= 500) break;
+                }
+
+                if (deduped.Count == 1)
+                {
+                    Winner = deduped[0];
+                    Winner.VerifyStatus = VerifyStatus.VerifiedReal;
+                    Winner.VerifyNote = "ONLY CANDIDATE";
+                    Winner.RealScore = Math.Max(Winner.RealScore, 500);
+                    message = $"ONLY 1 CANDIDATE LEFT: {Winner.AddressHex}";
+                    return true;
+                }
+
+                _pool = deduped;
+                IsActive = true;
+                StepNumber = 1;
+
+                ApplyCurrentSplit();
+                message = StatusSummary;
                 return true;
             }
-
-            _pool = seed.Take(500).ToList();
-            IsActive = true;
-            StepNumber = 1;
-
-            ApplyCurrentSplit();
-            message = StatusSummary;
-            return true;
         }
 
         public (bool Finished, ScanHit? Winner, string Message) ReportInGameResult(bool changedInGame)
         {
-            if (!IsActive)
-                return (true, Winner, "NO ACTIVE BISECT SESSION");
-
-            RestoreModified();
-
-            _undoStack.Push(new BisectFrame
+            lock (_sync)
             {
-                Pool = _pool.ToList(),
-                StepNumber = StepNumber
-            });
+                if (!IsActive)
+                    return (true, Winner, "NO ACTIVE BISECT SESSION");
 
-            List<ScanHit> kept = changedInGame ? _testedHalf : _otherHalf;
-            List<ScanHit> eliminated = changedInGame ? _otherHalf : _testedHalf;
+                RestoreModified();
 
-            for (int i = 0; i < eliminated.Count; i++)
-            {
-                if (eliminated[i].VerifyStatus == VerifyStatus.Unverified || eliminated[i].VerifyStatus == VerifyStatus.Testing)
+                _undoStack.Push(new BisectFrame
                 {
-                    eliminated[i].VerifyStatus = VerifyStatus.DisplayMirror;
-                    eliminated[i].VerifyNote = "ELIMINATED BY BISECT";
-                    eliminated[i].RealScore = -400;
-                }
-            }
+                    Pool = _pool.ToList(),
+                    StepNumber = StepNumber
+                });
 
-            _pool = kept;
+                List<ScanHit> kept = changedInGame ? _testedHalf : _otherHalf;
+                List<ScanHit> eliminated = changedInGame ? _otherHalf : _testedHalf;
 
-            if (_pool.Count <= 1)
-            {
-                IsActive = false;
-                Winner = _pool.FirstOrDefault();
-                if (Winner is not null)
+                for (int i = 0; i < eliminated.Count; i++)
                 {
-                    Winner.VerifyStatus = VerifyStatus.VerifiedReal;
-                    Winner.VerifyNote = "BISECT CONFIRMED REAL";
-                    Winner.RealScore = 1000;
-                    return (true, Winner, $"BISECT FOUND REAL ADDRESS: {Winner.AddressHex} ({Winner.DisplayValue})");
+                    if (eliminated[i].VerifyStatus == VerifyStatus.Unverified || eliminated[i].VerifyStatus == VerifyStatus.Testing)
+                    {
+                        eliminated[i].VerifyStatus = VerifyStatus.DisplayMirror;
+                        eliminated[i].VerifyNote = "ELIMINATED BY BISECT";
+                        eliminated[i].RealScore = -400;
+                    }
                 }
-                return (true, null, "BISECT COMPLETED WITH 0 MATCHES");
-            }
 
-            StepNumber++;
-            ApplyCurrentSplit();
-            return (false, null, StatusSummary);
+                _pool = kept;
+
+                if (_pool.Count <= 1)
+                {
+                    IsActive = false;
+                    Winner = _pool.FirstOrDefault();
+                    if (Winner is not null)
+                    {
+                        Winner.VerifyStatus = VerifyStatus.VerifiedReal;
+                        Winner.VerifyNote = "BISECT CONFIRMED REAL";
+                        Winner.RealScore = 1000;
+                        return (true, Winner, $"BISECT FOUND REAL ADDRESS: {Winner.AddressHex} ({Winner.DisplayValue})");
+                    }
+                    return (true, null, "BISECT COMPLETED WITH 0 MATCHES");
+                }
+
+                StepNumber++;
+                ApplyCurrentSplit();
+                return (false, null, StatusSummary);
+            }
         }
 
         public bool UndoStep(out string message)
         {
-            if (!IsActive || _undoStack.Count == 0)
+            lock (_sync)
             {
-                message = "NOTHING TO UNDO IN BISECT";
-                return false;
-            }
-
-            RestoreModified();
-            BisectFrame prev = _undoStack.Pop();
-            _pool = prev.Pool;
-            StepNumber = prev.StepNumber;
-
-            for (int i = 0; i < _pool.Count; i++)
-            {
-                if (_pool[i].VerifyNote == "ELIMINATED BY BISECT")
+                if (!IsActive || _undoStack.Count == 0)
                 {
-                    _pool[i].VerifyStatus = VerifyStatus.Unverified;
-                    _pool[i].VerifyNote = string.Empty;
-                    _pool[i].RealScore = 0;
+                    message = "NOTHING TO UNDO IN BISECT";
+                    return false;
                 }
-            }
 
-            ApplyCurrentSplit();
-            message = $"UNDID LAST CLICK  |  {StatusSummary}";
-            return true;
+                RestoreModified();
+                BisectFrame prev = _undoStack.Pop();
+                _pool = prev.Pool;
+                StepNumber = prev.StepNumber;
+
+                for (int i = 0; i < _pool.Count; i++)
+                {
+                    if (_pool[i].VerifyNote == "ELIMINATED BY BISECT")
+                    {
+                        _pool[i].VerifyStatus = VerifyStatus.Unverified;
+                        _pool[i].VerifyNote = string.Empty;
+                        _pool[i].RealScore = 0;
+                    }
+                }
+
+                ApplyCurrentSplit();
+                message = $"UNDID LAST CLICK  |  {StatusSummary}";
+                return true;
+            }
         }
 
         public void CancelAndRestore()
+        {
+            lock (_sync) CancelAndRestoreLocked();
+        }
+
+        private void CancelAndRestoreLocked()
         {
             RestoreModified();
             IsActive = false;
@@ -202,12 +228,16 @@ namespace ByteTools_Modding_Engine.Engine
                     ? origVal + _customDelta.Value
                     : ComputeVisibleBisectTestValue(hit.ValueType, origVal);
 
-                if (_process.WriteNumber(hit.Address, hit.ValueType, testVal))
+                if (!ValueCodec.TryEncodeNumber(hit.ValueType, testVal, out byte[] testRaw))
+                    continue;
+
+                if (_process.WriteBytes(hit.Address, testRaw))
                 {
                     _currentlyModified.Add(new BisectBackup
                     {
                         Hit = hit,
                         OriginalRaw = origRaw,
+                        WrittenRaw = testRaw,
                         OriginalValue = origVal
                     });
                 }
@@ -223,7 +253,9 @@ namespace ByteTools_Modding_Engine.Engine
                 for (int i = _currentlyModified.Count - 1; i >= 0; i--)
                 {
                     BisectBackup b = _currentlyModified[i];
-                    _process.WriteBytes(b.Hit.Address, b.OriginalRaw);
+                    byte[]? current = _process.ReadBytesExact(b.Hit.Address, b.WrittenRaw.Length);
+                    if (current is not null && current.AsSpan().SequenceEqual(b.WrittenRaw))
+                        _process.WriteBytes(b.Hit.Address, b.OriginalRaw);
                 }
             }
 

@@ -1,4 +1,4 @@
-﻿#pragma warning disable WFO1000
+#pragma warning disable WFO1000
 #nullable enable
 
 using System;
@@ -80,6 +80,16 @@ namespace ByteTools_Modding_Engine.UI
         {
             get => _allowMaximize;
             set { _allowMaximize = value; UpdateButtonBounds(); Invalidate(); }
+        }
+
+        private bool _allowResize;
+        [Category("ByteTools")]
+        [DefaultValue(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+        public bool AllowResize
+        {
+            get => _allowResize;
+            set => _allowResize = value;
         }
 
         private Image? _appIcon;
@@ -184,7 +194,7 @@ namespace ByteTools_Modding_Engine.UI
                 return;
             }
 
-            if (Parent is Form f && f.WindowState == FormWindowState.Normal && !DesignMode)
+            if (_allowResize && Parent is Form f && f.WindowState == FormWindowState.Normal && !DesignMode)
             {
                 int edge = GetResizeHitTest(e.Location);
                 Cursor = edge switch
@@ -236,7 +246,7 @@ namespace ByteTools_Modding_Engine.UI
                 return;
             }
 
-            if (form.WindowState == FormWindowState.Normal)
+            if (_allowResize && form.WindowState == FormWindowState.Normal)
             {
                 int resizeHit = GetResizeHitTest(e.Location);
                 if (resizeHit != 0)
@@ -307,22 +317,15 @@ namespace ByteTools_Modding_Engine.UI
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             g.Clear(BTPalette.Canvas);
 
-            Rectangle barRect = new(0, 0, Width, TitleBarHeight);
-            using (LinearGradientBrush barGrad = new(barRect, BTPalette.SurfaceTop, BTPalette.Rail, LinearGradientMode.Vertical))
-                g.FillRectangle(barGrad, barRect);
-
-            int stripW = Math.Max(120, Width / 3);
-            using (LinearGradientBrush accentStrip = new(
-                new Rectangle(0, 0, stripW, 2),
-                Color.FromArgb(165, BTPalette.ScarletRed), Color.Transparent, LinearGradientMode.Horizontal))
-                g.FillRectangle(accentStrip, 0, 0, stripW, 2);
+            using (SolidBrush barBg = new(BTPalette.Rail))
+                g.FillRectangle(barBg, 0, 0, Width, TitleBarHeight);
 
             int titleX = 14;
             if (_appIcon is not null && _appIcon.Width > 0 && _appIcon.Height > 0)
             {
                 int boxSize = _appIconSize;
                 int boxY = (TitleBarHeight - boxSize) / 2;
-                Rectangle logoBox = new(12, boxY, boxSize, boxSize);
+                Rectangle logoBox = new(14, boxY, boxSize, boxSize);
 
                 float scale = Math.Min((float)logoBox.Width / _appIcon.Width, (float)logoBox.Height / _appIcon.Height);
                 int drawW = Math.Max(1, (int)Math.Round(_appIcon.Width * scale));
@@ -342,59 +345,59 @@ namespace ByteTools_Modding_Engine.UI
                 g.DrawImage(_appIcon, drawRect, 0, 0, _appIcon.Width, _appIcon.Height, GraphicsUnit.Pixel, attrs);
                 g.Restore(state);
 
-                titleX = logoBox.Right + 8;
+                titleX = logoBox.Right + 10;
             }
 
-            using Font titleFont = new("Segoe UI", 10f, FontStyle.Bold);
-            Size titleSz = TextRenderer.MeasureText(_appTitle, titleFont);
+            using Font titleFont = new("Segoe UI", 9.5f, FontStyle.Bold);
+            Size titleSz = TextRenderer.MeasureText(g, _appTitle, titleFont, new Size(int.MaxValue, TitleBarHeight), TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
             BTGeometry.DrawText(g, _appTitle, titleFont,
-                new Rectangle(titleX, 0, titleSz.Width + 8, TitleBarHeight),
-                BTPalette.Text, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+                new Rectangle(titleX, 0, titleSz.Width + 6, TitleBarHeight),
+                BTPalette.Text, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
 
             if (!string.IsNullOrWhiteSpace(_statusBadge))
             {
-                using Font badgeFont = new("Consolas", 8f, FontStyle.Bold);
-                string txt = _statusBadge.ToUpperInvariant();
-                Size bSz = TextRenderer.MeasureText(txt, badgeFont);
+                using Font badgeFont = new("Segoe UI", 7.75f, FontStyle.Bold);
+                string txt = _statusBadge.Trim();
+                Size bSz = TextRenderer.MeasureText(g, txt, badgeFont, new Size(int.MaxValue, 22), TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
                 int bx = titleX + titleSz.Width + 14;
-                int maxW = Math.Max(48, _minRect.Left - bx - 16);
-                int bw = Math.Min(bSz.Width + 28, maxW);
-                Rectangle badgeRect = new(bx, (TitleBarHeight - 24) / 2, bw, 24);
+                int maxW = Math.Max(48, _minRect.Left - bx - 120);
+                int bw = Math.Min(bSz.Width + 24, maxW);
+                Rectangle badgeRect = new(bx, (TitleBarHeight - 22) / 2, bw, 22);
 
-                using GraphicsPath bp = BTGeometry.CreateRoundedRectPath(badgeRect, 12);
-                using SolidBrush bBg = new(Color.FromArgb(22, _statusColor));
-                using Pen bPen = new(Color.FromArgb(95, _statusColor), 1f);
+                using GraphicsPath bp = BTGeometry.CreateRoundedRectPath(badgeRect, 11);
+                using SolidBrush bBg = new(Color.FromArgb(20, _statusColor));
+                using Pen bPen = new(Color.FromArgb(55, _statusColor), 1f);
                 g.FillPath(bBg, bp);
                 g.DrawPath(bPen, bp);
 
                 using (SolidBrush dotBrush = new(_statusColor))
-                    g.FillEllipse(dotBrush, badgeRect.X + 10, badgeRect.Y + 9, 6, 6);
+                    g.FillEllipse(dotBrush, badgeRect.X + 8, badgeRect.Y + 8, 6, 6);
 
                 BTGeometry.DrawText(g, txt, badgeFont,
-                    new Rectangle(badgeRect.X + 22, badgeRect.Y, badgeRect.Width - 26, badgeRect.Height),
-                    _statusColor, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                    new Rectangle(badgeRect.X + 18, badgeRect.Y, badgeRect.Width - 22, badgeRect.Height),
+                    _statusColor, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
             }
 
             DrawChromeButton(g, _minRect, _hoverBtn == 1, false, () =>
             {
-                using Pen p = new(_hoverBtn == 1 ? BTPalette.Text : BTPalette.TextSub, 1.4f);
-                int y = _minRect.Y + _minRect.Height / 2 + 2;
-                g.DrawLine(p, _minRect.X + 16, y, _minRect.Right - 16, y);
+                using Pen p = new(_hoverBtn == 1 ? BTPalette.Text : BTPalette.TextSub, 1.3f);
+                int y = _minRect.Y + _minRect.Height / 2 + 1;
+                g.DrawLine(p, _minRect.X + 17, y, _minRect.Right - 17, y);
             });
 
             if (_allowMaximize)
             {
                 DrawChromeButton(g, _maxRect, _hoverBtn == 2, false, () =>
                 {
-                    using Pen p = new(_hoverBtn == 2 ? BTPalette.Text : BTPalette.TextSub, 1.3f);
-                    Rectangle sq = new(_maxRect.X + 17, _maxRect.Y + 15, 10, 10);
+                    using Pen p = new(_hoverBtn == 2 ? BTPalette.Text : BTPalette.TextSub, 1.2f);
+                    Rectangle sq = new(_maxRect.X + 17, _maxRect.Y + 16, 10, 9);
                     g.DrawRectangle(p, sq);
                 });
             }
 
             DrawChromeButton(g, _closeRect, _hoverBtn == 3, true, () =>
             {
-                using Pen p = new(_hoverBtn == 3 ? Color.White : BTPalette.TextSub, 1.5f);
+                using Pen p = new(_hoverBtn == 3 ? Color.White : BTPalette.TextSub, 1.4f);
                 int cx = _closeRect.X + _closeRect.Width / 2;
                 int cy = _closeRect.Y + _closeRect.Height / 2;
                 g.DrawLine(p, cx - 5, cy - 5, cx + 5, cy + 5);
@@ -410,7 +413,7 @@ namespace ByteTools_Modding_Engine.UI
         {
             if (hover)
             {
-                using SolidBrush b = new(isDanger ? Color.FromArgb(165, 42, 52) : Color.FromArgb(28, 255, 255, 255));
+                using SolidBrush b = new(isDanger ? BTPalette.ScarletRed : Color.FromArgb(20, 255, 255, 255));
                 g.FillRectangle(b, rect);
             }
             drawGlyph();

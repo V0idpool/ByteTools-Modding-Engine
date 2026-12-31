@@ -1,19 +1,19 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Windows.Forms;
 using ByteTools_Modding_Engine.UI;
-using System.ComponentModel;
 
 namespace ByteTools_Modding_Engine
 {
     public sealed class OverlayOpacityBar : Form
     {
         private const int CollapsedHeight = 28;
-        private const int ExpandedHeight = 64;
+        private const int ExpandedHeight = 62;
         private const int BarWidth = 340;
         private const int MinOpacity = 30;
         private const int MaxOpacity = 100;
@@ -108,7 +108,7 @@ namespace ByteTools_Modding_Engine
         private void UpdateLayoutRects()
         {
             _toggleRect = new Rectangle(8, 3, Width - 16, 22);
-            _trackRect = new Rectangle(16, 36, Width - 74, 16);
+            _trackRect = new Rectangle(16, 36, Width - 72, 16);
         }
 
         protected override void OnSizeChanged(EventArgs e)
@@ -194,7 +194,6 @@ namespace ByteTools_Modding_Engine
 
         private void InitializeComponent()
         {
-
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -204,18 +203,18 @@ namespace ByteTools_Modding_Engine
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
             Rectangle outer = new(0, 0, Width - 1, Height - 1);
-            using GraphicsPath frame = BTGeometry.CreateRoundedRectPath(outer, 7);
-            using (LinearGradientBrush bg = new(outer, BTPalette.SurfaceTop, BTPalette.Surface, LinearGradientMode.Vertical))
+            using GraphicsPath frame = BTGeometry.CreateRoundedRectPath(outer, 6);
+            using (SolidBrush bg = new(BTPalette.Surface))
                 g.FillPath(bg, frame);
-            using (Pen border = new(BTPalette.ScarletRed, 1f))
+            using (Pen border = new(BTPalette.LineStrong, 1f))
                 g.DrawPath(border, frame);
 
             using (GraphicsPath tp = BTGeometry.CreateRoundedRectPath(_toggleRect, 4))
             using (SolidBrush tb = new(_hoverToggle ? BTPalette.SurfaceElevated : Color.Transparent))
                 g.FillPath(tb, tp);
 
-            using Font toggleFont = new("Consolas", 8f, FontStyle.Bold);
-            string toggleLabel = _expanded ? "▼  HIDE OPACITY SETTINGS" : "▲  SHOW OPACITY SETTINGS";
+            using Font toggleFont = new("Segoe UI", 8f, FontStyle.Bold);
+            string toggleLabel = _expanded ? "Hide opacity" : "Show opacity";
             BTGeometry.DrawText(g, toggleLabel, toggleFont, _toggleRect,
                 _hoverToggle ? BTPalette.Text : BTPalette.TextSub,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
@@ -223,30 +222,26 @@ namespace ByteTools_Modding_Engine
             if (!_expanded) return;
 
             int midY = _trackRect.Y + _trackRect.Height / 2;
-            Rectangle rail = new(_trackRect.Left, midY - 3, _trackRect.Width, 6);
-            using (GraphicsPath rp = BTGeometry.CreateRoundedRectPath(rail, 3))
-            using (SolidBrush rb = new(BTPalette.InputBg))
+            Rectangle rail = new(_trackRect.Left, midY - 2, _trackRect.Width, 4);
+            using (GraphicsPath rp = BTGeometry.CreateRoundedRectPath(rail, 2))
+            using (SolidBrush rb = new(BTPalette.SurfaceElevated))
                 g.FillPath(rb, rp);
 
             float pct = (_opacityPercent - MinOpacity) / (float)(MaxOpacity - MinOpacity);
-            int fillW = Math.Max(6, (int)Math.Round(rail.Width * pct));
+            int fillW = Math.Max(4, (int)Math.Round(rail.Width * pct));
             Rectangle fill = new(rail.X, rail.Y, fillW, rail.Height);
-            using (GraphicsPath fp = BTGeometry.CreateRoundedRectPath(fill, 3))
-            using (LinearGradientBrush fb = new(fill, BTPalette.ScarletRed, BTPalette.Magenta, LinearGradientMode.Horizontal))
+            using (GraphicsPath fp = BTGeometry.CreateRoundedRectPath(fill, 2))
+            using (SolidBrush fb = new(BTPalette.ScarletRed))
                 g.FillPath(fb, fp);
 
-            int knobX = rail.X + (int)Math.Round(rail.Width * pct) - 7;
-            Rectangle knob = new(knobX, midY - 7, 14, 14);
+            int knobX = rail.X + (int)Math.Round(rail.Width * pct) - 6;
+            Rectangle knob = new(knobX, midY - 6, 12, 12);
             using (SolidBrush kb = new(Color.White))
-            using (Pen kp = new(BTPalette.ScarletRed, 1.5f))
-            {
                 g.FillEllipse(kb, knob);
-                g.DrawEllipse(kp, knob);
-            }
 
             Rectangle valRect = new(_trackRect.Right + 6, _trackRect.Y - 2, Width - _trackRect.Right - 14, 20);
-            using Font valFont = new("Consolas", 8.5f, FontStyle.Bold);
-            BTGeometry.DrawText(g, $"{_opacityPercent}%", valFont, valRect, BTPalette.Amber,
+            using Font valFont = new("Segoe UI", 8.25f, FontStyle.Bold);
+            BTGeometry.DrawText(g, $"{_opacityPercent}%", valFont, valRect, BTPalette.TextSub,
                 TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
         }
     }

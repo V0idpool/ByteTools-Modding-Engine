@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Buffers.Binary;
@@ -17,9 +17,11 @@ namespace ByteTools_Modding_Engine.Engine
         private sealed class ActiveCave
         {
             public string Key { get; init; } = string.Empty;
+            public string RangeKey { get; init; } = string.Empty;
             public ulong HookRip { get; init; }
             public ulong CaveBase { get; init; }
-            public ulong PtrSlotAddress => CaveBase + 0xE0UL;
+            public nuint CaveSize { get; init; } = 0x2000;
+            public ulong PtrSlotAddress => CaveBase + 0x1000UL;
             public byte[] OriginalBytes { get; init; } = Array.Empty<byte>();
             public long RegisterOffset { get; init; }
         }
@@ -29,9 +31,20 @@ namespace ByteTools_Modding_Engine.Engine
         private const uint MEM_RESERVE = 0x2000;
         private const uint MEM_RELEASE = 0x8000;
         private const uint MEM_FREE = 0x10000;
+        private const uint PAGE_READWRITE = 0x04;
+        private const uint PAGE_EXECUTE_READ = 0x20;
         private const uint PAGE_EXECUTE_READWRITE = 0x40;
         private const uint TH32CS_SNAPTHREAD = 0x00000004;
         private const uint THREAD_SUSPEND_RESUME = 0x0002;
+        private const uint THREAD_GET_CONTEXT = 0x0008;
+        private const uint CONTEXT_CONTROL = 0x00100001;
+        private const int CONTEXT64_SIZE = 1232;
+        private const int OFF_CONTEXT_FLAGS = 0x30;
+        private const int OFF_RIP = 0xF8;
+        private const uint WOW64_CONTEXT_CONTROL = 0x00010001;
+        private const int WOW64_CONTEXT_SIZE = 716;
+        private const int OFF_W64_FLAGS = 0x00;
+        private const int OFF_W64_EIP = 0xB8;
 
         [StructLayout(LayoutKind.Sequential)]
         private struct MEMORY_BASIC_INFORMATION64
@@ -98,12 +111,21 @@ namespace ByteTools_Modding_Engine.Engine
         [DllImport("kernel32.dll", SetLastError = true)]
         private static extern uint ResumeThread(nint hThread);
 
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool GetThreadContext(nint hThread, nint lpContext);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool Wow64GetThreadContext(nint hThread, nint lpContext);
+
         private readonly MemoryProcess _process;
         private readonly AobScanner _aobScanner;
         private readonly object _sync = new();
         private readonly Dictionary<string, ActiveCave> _cavesByEntry = new();
         private readonly Dictionary<string, ActiveCave> _rootCavesByKey = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, AppliedCodePatch> _patchesById = new();
+        private readonly Dictionary<string, (ulong Start, ulong End)> _reservedRanges = new(StringComparer.Ordinal);
+        private readonly Dictionary<ulong, nuint> _caveSizes = new();
+        private readonly List<(ulong Base, nuint Size)> _quarantinedCaves = new();
 
         public CodeCaveManager(MemoryProcess process, AobScanner aobScanner)
         {
@@ -147,15 +169,9 @@ namespace ByteTools_Modding_Engine.Engine
                 return false;
             }
 
-            if (IsHookSiteOccupied(hookRip))
-            {
-                message = "CODE ADDRESS ALREADY HOOKED";
-                return false;
-            }
-
             ulong expectedVtAddr = ResolveVTableAddress(hook.VTableModule, hook.VTableRva);
 
-            if (!InstallCaveInternal(entry.Id, hookRip, regId, hook.RegisterOffset, expectedVtAddr, hook.VTableOffset, out ActiveCave? active, out message))
+            if (!InstallCaveInternal(entry.Id, $"entry:{entry.Id}", hookRip, regId, hook.RegisterOffset, expectedVtAddr, hook.VTableOffset, out ActiveCave? active, out message))
                 return false;
 
             lock (_sync) _cavesByEntry[entry.Id] = active!;
@@ -198,15 +214,9 @@ namespace ByteTools_Modding_Engine.Engine
             anchor.ModuleName = tempHook.ModuleName;
             anchor.CodeRva = tempHook.CodeRva;
 
-            if (IsHookSiteOccupied(hookRip))
-            {
-                message = "CODE SITE ALREADY HOOKED";
-                return false;
-            }
-
             ulong expectedVtAddr = ResolveVTableAddress(anchor.VTableModule, anchor.VTableRva);
 
-            if (!InstallCaveInternal(key, hookRip, regId, 0, expectedVtAddr, anchor.VTableOffset, out ActiveCave? active, out message))
+            if (!InstallCaveInternal(key, $"root:{key}", hookRip, regId, 0, expectedVtAddr, anchor.VTableOffset, out ActiveCave? active, out message))
                 return false;
 
             lock (_sync) _rootCavesByKey[key] = active!;
@@ -238,10 +248,22 @@ namespace ByteTools_Modding_Engine.Engine
                 }
             }
 
+            if (len <= 0 || len > 32)
+            {
+                message = "Invalid instruction length for NOP patch.";
+                return false;
+            }
+
+            string patchId = Guid.NewGuid().ToString("N");
+            string rangeKey = $"patch:{patchId}";
+            if (!TryReservePatchRange(rangeKey, address, len, out message))
+                return false;
+
             byte[]? orig = _process.ReadBytesExact(address, len);
             if (orig is null)
             {
-                message = $"COULD NOT READ {len} BYTES AT 0x{address:X}";
+                ReleasePatchRange(rangeKey);
+                message = $"Could not read {len} bytes at 0x{address:X}.";
                 return false;
             }
 
@@ -250,12 +272,14 @@ namespace ByteTools_Modding_Engine.Engine
 
             if (!PatchCodeSafe(address, nops, out string patchErr))
             {
+                ReleasePatchRange(rangeKey);
                 message = patchErr;
                 return false;
             }
 
             patch = new AppliedCodePatch
             {
+                Id = patchId,
                 Label = string.IsNullOrWhiteSpace(label) ? $"NOP_0x{address:X}" : label.Trim(),
                 Address = address,
                 OriginalBytes = orig,
@@ -294,9 +318,9 @@ namespace ByteTools_Modding_Engine.Engine
                 return false;
             }
 
-            if (IsHookSiteOccupied(hookRip))
+            if (regOffset < int.MinValue || regOffset > int.MaxValue)
             {
-                message = "CODE ADDRESS ALREADY HOOKED";
+                message = $"Register offset 0x{regOffset:X} exceeds 32-bit displacement range.";
                 return false;
             }
 
@@ -314,10 +338,16 @@ namespace ByteTools_Modding_Engine.Engine
                 return false;
             }
 
-            ulong caveBase = AllocateNearMemory(hookRip, 0x1000);
+            string patchId = Guid.NewGuid().ToString("N");
+            string rangeKey = $"patch:{patchId}";
+            if (!TryReservePatchRange(rangeKey, hookRip, stealLen, out message))
+                return false;
+
+            ulong caveBase = AllocateNearMemory(hookRip, 0x1000, readWriteExecute: false);
             if (caveBase == 0)
             {
-                message = "COULD NOT ALLOCATE CAVE WITHIN 2GB OF MODULE";
+                ReleasePatchRange(rangeKey);
+                message = "Could not allocate cave within 2 GB of module.";
                 return false;
             }
 
@@ -326,7 +356,8 @@ namespace ByteTools_Modding_Engine.Engine
                 if (!X64InstructionEngine.TryRelocateInstructions(stolenInstrs, caveBase, 64, out byte[] relocatedStolen, out string relocErr))
                 {
                     FreeCaveMemory(caveBase);
-                    message = $"RELOCATION FAILED: {relocErr}";
+                    ReleasePatchRange(rangeKey);
+                    message = $"Relocation failed: {relocErr}";
                     return false;
                 }
 
@@ -351,10 +382,11 @@ namespace ByteTools_Modding_Engine.Engine
                 BinaryPrimitives.WriteInt32LittleEndian(payload.AsSpan(p, 4), checked((int)(returnAddr - nextIp)));
                 p += 4;
 
-                if (!WriteAndFlushCave(caveBase, payload))
+                if (!WriteAndProtectCodePage(caveBase, payload, 0x1000))
                 {
                     FreeCaveMemory(caveBase);
-                    message = "FAILED TO WRITE OVERRIDE CAVE";
+                    ReleasePatchRange(rangeKey);
+                    message = "Failed to write or protect override cave.";
                     return false;
                 }
 
@@ -364,12 +396,14 @@ namespace ByteTools_Modding_Engine.Engine
                 if (!PatchCodeSafe(hookRip, jmpPatch, out string patchErr))
                 {
                     FreeCaveMemory(caveBase);
+                    ReleasePatchRange(rangeKey);
                     message = patchErr;
                     return false;
                 }
 
                 patch = new AppliedCodePatch
                 {
+                    Id = patchId,
                     Label = string.IsNullOrWhiteSpace(label) ? $"Override_0x{hookRip:X}" : label.Trim(),
                     Address = hookRip,
                     CaveBase = caveBase,
@@ -380,14 +414,15 @@ namespace ByteTools_Modding_Engine.Engine
                 };
 
                 lock (_sync) _patchesById[patch.Id] = patch;
-                message = $"OVERRIDE CAVE ACTIVE AT 0x{hookRip:X} -> [{registerName}+0x{regOffset:X}] = {ValueCodec.FormatNumber(valueType, overrideValue)}";
+                message = $"Override cave active at 0x{hookRip:X} -> [{registerName}+0x{regOffset:X}] = {ValueCodec.FormatNumber(valueType, overrideValue)}";
                 return true;
             }
             catch (Exception ex)
             {
                 FreeCaveMemory(caveBase);
+                ReleasePatchRange(rangeKey);
                 ExceptionHandler.LogError(ex);
-                message = $"OVERRIDE CAVE ERROR: {ex.Message}";
+                message = $"Override cave error: {ex.Message}";
                 return false;
             }
         }
@@ -398,41 +433,36 @@ namespace ByteTools_Modding_Engine.Engine
             lock (_sync)
             {
                 if (!_patchesById.TryGetValue(patchId, out patch)) return false;
-                _patchesById.Remove(patchId);
             }
 
-            if (!_process.IsAttached) return true;
+            if (_process.IsAttached && !PatchCodeSafe(patch.Address, patch.OriginalBytes, out _))
+                return false;
 
-            bool restored = PatchCodeSafe(patch.Address, patch.OriginalBytes, out _);
+            lock (_sync) _patchesById.Remove(patchId);
+            ReleasePatchRange($"patch:{patchId}");
+
             if (patch.CaveBase >= 0x10000UL)
-            {
-                Thread.Sleep(20);
-                FreeCaveMemory(patch.CaveBase);
-            }
-            return restored;
+                FreeCaveMemory(patch.CaveBase, 0x1000);
+            return true;
         }
 
         public int RemoveAllPatches()
         {
             List<AppliedCodePatch> list;
-            lock (_sync)
-            {
-                list = _patchesById.Values.ToList();
-                _patchesById.Clear();
-            }
+            lock (_sync) list = _patchesById.Values.ToList();
 
             int restored = 0;
             for (int i = list.Count - 1; i >= 0; i--)
             {
                 AppliedCodePatch p = list[i];
-                if (_process.IsAttached && PatchCodeSafe(p.Address, p.OriginalBytes, out _))
-                    restored++;
+                if (_process.IsAttached && !PatchCodeSafe(p.Address, p.OriginalBytes, out _))
+                    continue;
 
+                lock (_sync) _patchesById.Remove(p.Id);
+                ReleasePatchRange($"patch:{p.Id}");
                 if (p.CaveBase >= 0x10000UL)
-                {
-                    Thread.Sleep(15);
-                    FreeCaveMemory(p.CaveBase);
-                }
+                    FreeCaveMemory(p.CaveBase, 0x1000);
+                restored++;
             }
             return restored;
         }
@@ -493,9 +523,9 @@ namespace ByteTools_Modding_Engine.Engine
             lock (_sync)
             {
                 if (!_cavesByEntry.TryGetValue(entryId, out cave)) return;
-                _cavesByEntry.Remove(entryId);
             }
-            UninstallCave(cave);
+            if (UninstallCave(cave))
+                lock (_sync) _cavesByEntry.Remove(entryId);
         }
 
         public void RemoveRootAnchor(string anchorKey)
@@ -504,50 +534,67 @@ namespace ByteTools_Modding_Engine.Engine
             lock (_sync)
             {
                 if (!_rootCavesByKey.TryGetValue(anchorKey, out cave)) return;
-                _rootCavesByKey.Remove(anchorKey);
             }
-            UninstallCave(cave);
+            if (UninstallCave(cave))
+                lock (_sync) _rootCavesByKey.Remove(anchorKey);
         }
 
         public void RemoveAllRootAnchors()
         {
-            List<ActiveCave> list;
-            lock (_sync)
-            {
-                list = _rootCavesByKey.Values.ToList();
-                _rootCavesByKey.Clear();
-            }
-            for (int i = 0; i < list.Count; i++) UninstallCave(list[i]);
+            List<string> keys;
+            lock (_sync) keys = _rootCavesByKey.Keys.ToList();
+            for (int i = 0; i < keys.Count; i++) RemoveRootAnchor(keys[i]);
         }
 
         public void RemoveAll()
         {
             RemoveAllPatches();
 
-            List<ActiveCave> list;
+            List<string> entryKeys;
+            List<string> rootKeys;
             lock (_sync)
             {
-                list = _cavesByEntry.Values.Concat(_rootCavesByKey.Values).ToList();
-                _cavesByEntry.Clear();
-                _rootCavesByKey.Clear();
+                entryKeys = _cavesByEntry.Keys.ToList();
+                rootKeys = _rootCavesByKey.Keys.ToList();
             }
-            for (int i = 0; i < list.Count; i++) UninstallCave(list[i]);
+
+            for (int i = 0; i < entryKeys.Count; i++) RemoveForEntry(entryKeys[i]);
+            for (int i = 0; i < rootKeys.Count; i++) RemoveRootAnchor(rootKeys[i]);
+
+            if (!_process.IsAttached)
+            {
+                lock (_sync)
+                {
+                    _reservedRanges.Clear();
+                    _caveSizes.Clear();
+                    _quarantinedCaves.Clear();
+                }
+            }
+            else
+            {
+                DrainQuarantinedCaves();
+            }
         }
 
-        public ulong AllocateNearMemory(ulong targetRip, nuint size)
+        public ulong AllocateNearMemory(ulong targetRip, nuint size, bool readWriteExecute = true)
         {
-            if (!_process.IsAttached) return 0;
+            if (!_process.IsAttached || size == 0) return 0;
+            DrainQuarantinedCaves();
+
             nint hProc = OpenProcess(PROCESS_CAVE_ACCESS, false, _process.Pid);
             if (hProc == nint.Zero) return 0;
 
+            uint prot = readWriteExecute ? PAGE_EXECUTE_READWRITE : PAGE_READWRITE;
             try
             {
-                if (!_process.Is64Bit || targetRip == 0)
-                {
-                    nuint alloc = VirtualAllocEx(hProc, nuint.Zero, size, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
-                    return (ulong)alloc;
-                }
-                return AllocateNear(hProc, targetRip, size);
+                ulong alloc = (!_process.Is64Bit || targetRip == 0)
+                    ? (ulong)VirtualAllocEx(hProc, nuint.Zero, size, MEM_COMMIT | MEM_RESERVE, prot)
+                    : AllocateNear(hProc, targetRip, size, prot);
+
+                if (alloc >= 0x10000UL)
+                    lock (_sync) _caveSizes[alloc] = size;
+
+                return alloc;
             }
             finally
             {
@@ -555,15 +602,118 @@ namespace ByteTools_Modding_Engine.Engine
             }
         }
 
-        public void FreeCaveMemory(ulong caveBase)
+        public void FreeCaveMemory(ulong caveBase, nuint sizeHint = 0x1000)
         {
-            if (!_process.IsAttached || caveBase < 0x10000UL) return;
+            if (caveBase < 0x10000UL) return;
+
+            nuint size = sizeHint;
+            lock (_sync)
+            {
+                if (_caveSizes.TryGetValue(caveBase, out nuint tracked))
+                    size = tracked;
+            }
+
+            if (!_process.IsAttached)
+            {
+                lock (_sync) _caveSizes.Remove(caveBase);
+                return;
+            }
+
             nint hProc = OpenProcess(PROCESS_CAVE_ACCESS, false, _process.Pid);
             if (hProc == nint.Zero) return;
 
             try
             {
-                VirtualFreeEx(hProc, (nuint)caveBase, 0, MEM_RELEASE);
+                if (TryFreeCaveIfIdle(hProc, (uint)_process.Pid, caveBase, size))
+                {
+                    lock (_sync) _caveSizes.Remove(caveBase);
+                }
+                else
+                {
+                    lock (_sync) _quarantinedCaves.Add((caveBase, size));
+                }
+            }
+            finally
+            {
+                CloseHandle(hProc);
+            }
+        }
+
+        private void DrainQuarantinedCaves()
+        {
+            if (!_process.IsAttached)
+            {
+                lock (_sync) _quarantinedCaves.Clear();
+                return;
+            }
+
+            List<(ulong Base, nuint Size)> pending;
+            lock (_sync)
+            {
+                if (_quarantinedCaves.Count == 0) return;
+                pending = _quarantinedCaves.ToList();
+            }
+
+            nint hProc = OpenProcess(PROCESS_CAVE_ACCESS, false, _process.Pid);
+            if (hProc == nint.Zero) return;
+
+            try
+            {
+                for (int i = 0; i < pending.Count; i++)
+                {
+                    var (addr, sz) = pending[i];
+                    if (TryFreeCaveIfIdle(hProc, (uint)_process.Pid, addr, sz, maxAttempts: 1))
+                    {
+                        lock (_sync)
+                        {
+                            _quarantinedCaves.RemoveAll(q => q.Base == addr);
+                            _caveSizes.Remove(addr);
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                CloseHandle(hProc);
+            }
+        }
+
+        private bool TryFreeCaveIfIdle(nint hProc, uint pid, ulong caveBase, nuint size, int maxAttempts = 6)
+        {
+            bool is64 = _process.Is64Bit;
+            ulong end = unchecked(caveBase + (ulong)size);
+
+            for (int attempt = 0; attempt < maxAttempts; attempt++)
+            {
+                List<nint> suspended = SuspendTargetThreads(pid);
+                try
+                {
+                    if (!AnyThreadIpInRange(suspended, caveBase, end, is64))
+                        return VirtualFreeEx(hProc, (nuint)caveBase, 0, MEM_RELEASE);
+                }
+                finally
+                {
+                    ResumeThreads(suspended);
+                }
+
+                if (attempt + 1 < maxAttempts) Thread.Sleep(10);
+            }
+            return false;
+        }
+
+        private bool WriteAndProtectCodePage(ulong caveBase, byte[] codeBytes, nuint codePageSize)
+        {
+            if (!_process.WriteBytes(caveBase, codeBytes)) return false;
+
+            nint hProc = OpenProcess(PROCESS_CAVE_ACCESS, false, _process.Pid);
+            if (hProc == nint.Zero) return false;
+
+            try
+            {
+                if (!VirtualProtectEx(hProc, (nuint)caveBase, codePageSize, PAGE_EXECUTE_READ, out _))
+                    return false;
+                FlushInstructionCache(hProc, (nuint)caveBase, (nuint)codeBytes.Length);
+                return true;
             }
             finally
             {
@@ -625,14 +775,42 @@ namespace ByteTools_Modding_Engine.Engine
             return patchBytes;
         }
 
-        private bool IsHookSiteOccupied(ulong hookRip)
+        public bool TryReservePatchRange(string ownerKey, ulong address, int length, out string conflictError)
         {
+            conflictError = string.Empty;
+            if (string.IsNullOrWhiteSpace(ownerKey) || address < 0x10000UL || length <= 0)
+            {
+                conflictError = "Invalid patch range.";
+                return false;
+            }
+
+            ulong end = unchecked(address + (ulong)length);
+            if (end < address)
+            {
+                conflictError = "Patch range overflows address space.";
+                return false;
+            }
+
             lock (_sync)
             {
-                return _cavesByEntry.Values.Any(c => Math.Abs((long)c.HookRip - (long)hookRip) < 16) ||
-                       _rootCavesByKey.Values.Any(c => Math.Abs((long)c.HookRip - (long)hookRip) < 16) ||
-                       _patchesById.Values.Any(p => Math.Abs((long)p.Address - (long)hookRip) < 16);
+                foreach (var kv in _reservedRanges)
+                {
+                    if (kv.Key.Equals(ownerKey, StringComparison.Ordinal)) continue;
+                    if (kv.Value.Start < end && kv.Value.End > address)
+                    {
+                        conflictError = $"Patch range 0x{address:X}..0x{end:X} overlaps '{kv.Key}' (0x{kv.Value.Start:X}..0x{kv.Value.End:X}).";
+                        return false;
+                    }
+                }
+                _reservedRanges[ownerKey] = (address, end);
+                return true;
             }
+        }
+
+        public void ReleasePatchRange(string ownerKey)
+        {
+            if (string.IsNullOrWhiteSpace(ownerKey)) return;
+            lock (_sync) _reservedRanges.Remove(ownerKey);
         }
 
         private ulong ResolveVTableAddress(string vtModule, ulong vtRva)
@@ -649,6 +827,7 @@ namespace ByteTools_Modding_Engine.Engine
 
         private bool InstallCaveInternal(
             string key,
+            string rangeKey,
             ulong hookRip,
             int regId,
             long regOffset,
@@ -660,60 +839,82 @@ namespace ByteTools_Modding_Engine.Engine
             active = null;
             message = string.Empty;
 
+            if (expectedVtAddr != 0 && (vtOffset < int.MinValue || vtOffset > int.MaxValue))
+            {
+                message = "VTable offset exceeds 32-bit displacement range.";
+                return false;
+            }
+
             byte[]? probeCode = _process.ReadBytesExact(hookRip, 32);
             if (probeCode is null || !X64InstructionEngine.TryComputeStealInstructions(
                 probeCode, 0, hookRip, 5, 64, out int stealLen, out Instruction[] stolenInstrs))
             {
-                message = "HOOK SITE NOT SAFE FOR INLINE DETOUR";
+                message = "Hook site is not safe for inline detour.";
                 return false;
             }
+
+            if (!TryReservePatchRange(rangeKey, hookRip, stealLen, out message))
+                return false;
 
             nint hProc = OpenProcess(PROCESS_CAVE_ACCESS, false, _process.Pid);
             if (hProc == nint.Zero)
             {
-                message = "OPENPROCESS FAILED FOR CODE CAVE";
+                ReleasePatchRange(rangeKey);
+                message = "OpenProcess failed for code cave.";
                 return false;
             }
 
+            const nuint totalCaveSize = 0x2000;
+            ulong caveBase = 0;
+
             try
             {
-                ulong caveBase = AllocateNear(hProc, hookRip, 0x1000);
+                caveBase = AllocateNear(hProc, hookRip, totalCaveSize, PAGE_READWRITE);
                 if (caveBase == 0)
                 {
-                    message = "COULD NOT ALLOCATE CAVE WITHIN 2GB OF MODULE";
+                    ReleasePatchRange(rangeKey);
+                    message = "Could not allocate cave within 2 GB of module.";
                     return false;
                 }
 
                 byte[] originalBytes = probeCode.AsSpan(0, stealLen).ToArray();
-                if (!TryBuildCavePayload(caveBase, hookRip, stealLen, stolenInstrs, regId, expectedVtAddr, vtOffset, out byte[] cavePayload, out string buildErr))
+                if (!TryBuildCavePayload(caveBase, hookRip, stealLen, stolenInstrs, regId, expectedVtAddr, vtOffset, out byte[] codePayload, out byte[] dataPayload, out string buildErr))
                 {
                     VirtualFreeEx(hProc, (nuint)caveBase, 0, MEM_RELEASE);
+                    ReleasePatchRange(rangeKey);
                     message = buildErr;
                     return false;
                 }
 
-                if (!_process.WriteBytes(caveBase, cavePayload))
+                if (!_process.WriteBytes(caveBase, codePayload) ||
+                    !_process.WriteBytes(caveBase + 0x1000UL, dataPayload) ||
+                    !VirtualProtectEx(hProc, (nuint)caveBase, 0x1000, PAGE_EXECUTE_READ, out _))
                 {
                     VirtualFreeEx(hProc, (nuint)caveBase, 0, MEM_RELEASE);
-                    message = "FAILED TO WRITE CAVE MEMORY";
+                    ReleasePatchRange(rangeKey);
+                    message = "Failed writing or protecting cave memory.";
                     return false;
                 }
 
-                FlushInstructionCache(hProc, (nuint)caveBase, (nuint)cavePayload.Length);
+                FlushInstructionCache(hProc, (nuint)caveBase, (nuint)codePayload.Length);
 
                 byte[] patchBytes = BuildNearJumpPatch(hookRip, caveBase, stealLen);
                 if (!PatchCodeSafe(hProc, (uint)_process.Pid, hookRip, patchBytes))
                 {
                     VirtualFreeEx(hProc, (nuint)caveBase, 0, MEM_RELEASE);
-                    message = "FAILED TO PATCH GAME CODE";
+                    ReleasePatchRange(rangeKey);
+                    message = "Failed to patch game code safely (site may be active).";
                     return false;
                 }
 
+                lock (_sync) _caveSizes[caveBase] = totalCaveSize;
                 active = new ActiveCave
                 {
                     Key = key,
+                    RangeKey = rangeKey,
                     HookRip = hookRip,
                     CaveBase = caveBase,
+                    CaveSize = totalCaveSize,
                     OriginalBytes = originalBytes,
                     RegisterOffset = regOffset
                 };
@@ -721,8 +922,10 @@ namespace ByteTools_Modding_Engine.Engine
             }
             catch (Exception ex)
             {
+                if (caveBase >= 0x10000UL) VirtualFreeEx(hProc, (nuint)caveBase, 0, MEM_RELEASE);
+                ReleasePatchRange(rangeKey);
                 ExceptionHandler.LogError(ex);
-                message = $"CAVE ERROR: {ex.Message}";
+                message = $"Cave error: {ex.Message}";
                 return false;
             }
             finally
@@ -731,27 +934,21 @@ namespace ByteTools_Modding_Engine.Engine
             }
         }
 
-        private void UninstallCave(ActiveCave cave)
+        private bool UninstallCave(ActiveCave cave)
         {
-            if (!_process.IsAttached) return;
+            if (!_process.IsAttached)
+            {
+                ReleasePatchRange(cave.RangeKey);
+                lock (_sync) _caveSizes.Remove(cave.CaveBase);
+                return true;
+            }
 
-            nint hProc = OpenProcess(PROCESS_CAVE_ACCESS, false, _process.Pid);
-            if (hProc == nint.Zero) return;
+            if (!PatchCodeSafe(cave.HookRip, cave.OriginalBytes, out _))
+                return false;
 
-            try
-            {
-                PatchCodeSafe(hProc, (uint)_process.Pid, cave.HookRip, cave.OriginalBytes);
-                Thread.Sleep(20);
-                VirtualFreeEx(hProc, (nuint)cave.CaveBase, 0, MEM_RELEASE);
-            }
-            catch (Exception ex)
-            {
-                ExceptionHandler.LogError(ex);
-            }
-            finally
-            {
-                CloseHandle(hProc);
-            }
+            ReleasePatchRange(cave.RangeKey);
+            FreeCaveMemory(cave.CaveBase, cave.CaveSize);
+            return true;
         }
 
         private bool TryLocateHookRip(CodeHookSignature hook, out ulong hookRip)
@@ -803,81 +1000,84 @@ namespace ByteTools_Modding_Engine.Engine
             int regId,
             ulong expectedVtAddr,
             long vtOffset,
-            out byte[] payload,
+            out byte[] codePayload,
+            out byte[] dataPayload,
             out string error)
         {
             error = string.Empty;
-            payload = new byte[256];
+            codePayload = new byte[256];
+            dataPayload = new byte[16];
             int p = 0;
-            const int ptrSlotOff = 0xE0;
-            const int vtSlotOff = 0xE8;
+            const int ptrSlotOff = 0x1000;
+            const int vtSlotOff = 0x1008;
 
-            BinaryPrimitives.WriteUInt64LittleEndian(payload.AsSpan(ptrSlotOff, 8), 0UL);
-            BinaryPrimitives.WriteUInt64LittleEndian(payload.AsSpan(vtSlotOff, 8), expectedVtAddr);
+            BinaryPrimitives.WriteUInt64LittleEndian(dataPayload.AsSpan(0, 8), 0UL);
+            BinaryPrimitives.WriteUInt64LittleEndian(dataPayload.AsSpan(8, 8), expectedVtAddr);
 
             if (expectedVtAddr != 0)
             {
                 int sId = regId == 0 ? 2 : 0;
 
-                payload[p++] = 0x9C;
-                payload[p++] = (byte)(0x50 + sId);
+                codePayload[p++] = 0x9C;
+                codePayload[p++] = (byte)(0x50 + sId);
 
-                payload[p++] = (byte)(0x48 | ((regId >> 3) & 1));
-                payload[p++] = 0x81;
-                payload[p++] = (byte)(0xF8 | (regId & 7));
-                BinaryPrimitives.WriteUInt32LittleEndian(payload.AsSpan(p, 4), 0x10000U);
+                codePayload[p++] = (byte)(0x48 | ((regId >> 3) & 1));
+                codePayload[p++] = 0x81;
+                codePayload[p++] = (byte)(0xF8 | (regId & 7));
+                BinaryPrimitives.WriteInt32LittleEndian(codePayload.AsSpan(p, 4), 0x10000);
                 p += 4;
 
-                payload[p++] = 0x72;
+                codePayload[p++] = 0x72;
                 int jbDispPos = p++;
 
-                payload[p++] = (byte)(0x48 | ((regId >> 3) & 1));
-                payload[p++] = 0x8B;
-                payload[p++] = (byte)(0x80 | (sId << 3) | (regId & 7));
-                if ((regId & 7) == 4) payload[p++] = 0x24;
-                BinaryPrimitives.WriteInt32LittleEndian(payload.AsSpan(p, 4), (int)vtOffset);
+                codePayload[p++] = (byte)(0x48 | ((regId >> 3) & 1));
+                codePayload[p++] = 0x8B;
+                codePayload[p++] = (byte)(0x80 | (sId << 3) | (regId & 7));
+                if ((regId & 7) == 4) codePayload[p++] = 0x24;
+                BinaryPrimitives.WriteInt32LittleEndian(codePayload.AsSpan(p, 4), (int)vtOffset);
                 p += 4;
 
-                payload[p++] = 0x48;
-                payload[p++] = 0x3B;
-                payload[p++] = (byte)((sId << 3) | 5);
-                BinaryPrimitives.WriteInt32LittleEndian(payload.AsSpan(p, 4), vtSlotOff - (p + 4));
+                codePayload[p++] = 0x48;
+                codePayload[p++] = 0x3B;
+                codePayload[p++] = (byte)((sId << 3) | 5);
+                BinaryPrimitives.WriteInt32LittleEndian(codePayload.AsSpan(p, 4), vtSlotOff - (p + 4));
                 p += 4;
 
-                payload[p++] = 0x75;
-                payload[p++] = 0x07;
+                codePayload[p++] = 0x75;
+                int jnzDispPos = p++;
 
-                EmitStoreRegToSlot(payload, ref p, regId, ptrSlotOff);
+                EmitStoreRegToSlot(codePayload, ref p, regId, ptrSlotOff);
 
-                payload[jbDispPos] = (byte)(p - (jbDispPos + 1));
+                codePayload[jnzDispPos] = checked((byte)(p - (jnzDispPos + 1)));
+                codePayload[jbDispPos] = checked((byte)(p - (jbDispPos + 1)));
 
-                payload[p++] = (byte)(0x58 + sId);
-                payload[p++] = 0x9D;
+                codePayload[p++] = (byte)(0x58 + sId);
+                codePayload[p++] = 0x9D;
             }
             else
             {
-                EmitStoreRegToSlot(payload, ref p, regId, ptrSlotOff);
+                EmitStoreRegToSlot(codePayload, ref p, regId, ptrSlotOff);
             }
 
             if (!X64InstructionEngine.TryRelocateInstructions(stolenInstrs, caveBase + (ulong)p, 64, out byte[] relocated, out string relocErr))
             {
-                error = $"RELOCATION FAILED: {relocErr}";
+                error = $"Relocation failed: {relocErr}";
                 return false;
             }
 
-            if (p + relocated.Length + 5 > ptrSlotOff)
+            if (p + relocated.Length + 5 > codePayload.Length)
             {
-                error = "RELOCATED STOLEN BYTES EXCEEDED CAVE SLOT";
+                error = "Relocated stolen bytes exceeded cave buffer.";
                 return false;
             }
 
-            Buffer.BlockCopy(relocated, 0, payload, p, relocated.Length);
+            Buffer.BlockCopy(relocated, 0, codePayload, p, relocated.Length);
             p += relocated.Length;
 
-            payload[p++] = 0xE9;
+            codePayload[p++] = 0xE9;
             long returnAddr = (long)(hookRip + (ulong)originalStealLen);
             long nextIp = (long)(caveBase + (ulong)(p + 4));
-            BinaryPrimitives.WriteInt32LittleEndian(payload.AsSpan(p, 4), checked((int)(returnAddr - nextIp)));
+            BinaryPrimitives.WriteInt32LittleEndian(codePayload.AsSpan(p, 4), checked((int)(returnAddr - nextIp)));
 
             return true;
         }
@@ -893,30 +1093,77 @@ namespace ByteTools_Modding_Engine.Engine
 
         private bool PatchCodeSafe(nint hProc, uint pid, ulong address, byte[] bytes)
         {
-            List<nint> suspended = SuspendTargetThreads(pid);
-            try
-            {
-                if (!VirtualProtectEx(hProc, (nuint)address, (nuint)bytes.Length, PAGE_EXECUTE_READWRITE, out uint oldProt))
-                    return false;
+            if (bytes.Length == 0) return false;
+            ulong end = unchecked(address + (ulong)bytes.Length);
+            if (end < address) return false;
 
+            bool is64 = _process.Is64Bit;
+            for (int attempt = 0; attempt < 10; attempt++)
+            {
+                List<nint> suspended = SuspendTargetThreads(pid);
                 try
                 {
-                    if (!_process.WriteBytes(address, bytes)) return false;
-                    FlushInstructionCache(hProc, (nuint)address, (nuint)bytes.Length);
-                    return true;
+                    if (!AnyThreadIpInRange(suspended, address, end, is64))
+                        return ProtectWriteFlush(_process, hProc, address, bytes);
                 }
                 finally
                 {
-                    VirtualProtectEx(hProc, (nuint)address, (nuint)bytes.Length, oldProt, out _);
+                    ResumeThreads(suspended);
                 }
+
+                if (attempt + 1 < 10) Thread.Sleep(5);
+            }
+            return false;
+        }
+
+        private static bool ProtectWriteFlush(MemoryProcess process, nint hProc, ulong address, byte[] bytes)
+        {
+            var pages = new List<(ulong Base, ulong Size, uint OldProt)>(2);
+            ulong cur = address;
+            ulong end = address + (ulong)bytes.Length;
+            nuint mbiSize = (nuint)Marshal.SizeOf<MEMORY_BASIC_INFORMATION64>();
+
+            while (cur < end)
+            {
+                if (VirtualQueryEx(hProc, (nuint)cur, out MEMORY_BASIC_INFORMATION64 mbi, mbiSize) == 0 || mbi.RegionSize == 0)
+                    break;
+
+                ulong segEnd = Math.Min(end, mbi.BaseAddress + mbi.RegionSize);
+                ulong segLen = segEnd - cur;
+                if (!VirtualProtectEx(hProc, (nuint)cur, (nuint)segLen, PAGE_EXECUTE_READWRITE, out uint oldProt))
+                {
+                    RestorePages(hProc, pages);
+                    return false;
+                }
+                pages.Add((cur, segLen, oldProt));
+                cur = segEnd;
+            }
+
+            if (pages.Count == 0 || cur < end)
+            {
+                RestorePages(hProc, pages);
+                return false;
+            }
+
+            try
+            {
+                if (!process.WriteBytes(address, bytes)) return false;
+                FlushInstructionCache(hProc, (nuint)address, (nuint)bytes.Length);
+                return true;
             }
             finally
             {
-                ResumeThreads(suspended);
+                RestorePages(hProc, pages);
             }
         }
 
-        private static ulong AllocateNear(nint hProc, ulong targetRip, nuint size)
+        private static void RestorePages(nint hProc, List<(ulong Base, ulong Size, uint OldProt)> pages)
+        {
+            for (int i = pages.Count - 1; i >= 0; i--)
+                VirtualProtectEx(hProc, (nuint)pages[i].Base, (nuint)pages[i].Size, pages[i].OldProt, out _);
+        }
+
+        private static ulong AllocateNear(nint hProc, ulong targetRip, nuint size, uint protect = PAGE_EXECUTE_READWRITE)
         {
             const ulong maxDist = 0x70000000UL;
             ulong minAddr = targetRip > maxDist ? ((targetRip - maxDist) & ~0xFFFFUL) : 0x10000UL;
@@ -932,7 +1179,7 @@ namespace ByteTools_Modding_Engine.Engine
                     ulong aligned = (mbi.BaseAddress + 0xFFFFUL) & ~0xFFFFUL;
                     if (aligned + size <= mbi.BaseAddress + mbi.RegionSize)
                     {
-                        nuint alloc = VirtualAllocEx(hProc, (nuint)aligned, size, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+                        nuint alloc = VirtualAllocEx(hProc, (nuint)aligned, size, MEM_COMMIT | MEM_RESERVE, protect);
                         if (alloc != 0 && Math.Abs((long)(ulong)alloc - (long)targetRip) < 0x7FFF0000L)
                             return (ulong)alloc;
                     }
@@ -951,7 +1198,7 @@ namespace ByteTools_Modding_Engine.Engine
                     ulong aligned = (mbi.BaseAddress + 0xFFFFUL) & ~0xFFFFUL;
                     if (aligned + size <= mbi.BaseAddress + mbi.RegionSize)
                     {
-                        nuint alloc = VirtualAllocEx(hProc, (nuint)aligned, size, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+                        nuint alloc = VirtualAllocEx(hProc, (nuint)aligned, size, MEM_COMMIT | MEM_RESERVE, protect);
                         if (alloc != 0 && Math.Abs((long)(ulong)alloc - (long)targetRip) < 0x7FFF0000L)
                             return (ulong)alloc;
                     }
@@ -978,7 +1225,7 @@ namespace ByteTools_Modding_Engine.Engine
                     do
                     {
                         if (te.th32OwnerProcessID != pid) continue;
-                        nint hThread = OpenThread(THREAD_SUSPEND_RESUME, false, te.th32ThreadID);
+                        nint hThread = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT, false, te.th32ThreadID);
                         if (hThread != nint.Zero)
                         {
                             if (SuspendThread(hThread) != uint.MaxValue)
@@ -996,6 +1243,43 @@ namespace ByteTools_Modding_Engine.Engine
             }
 
             return handles;
+        }
+
+        private static bool AnyThreadIpInRange(List<nint> suspended, ulong start, ulong end, bool is64)
+        {
+            if (suspended.Count == 0) return false;
+            int ctxSize = is64 ? CONTEXT64_SIZE : WOW64_CONTEXT_SIZE;
+            nint raw = Marshal.AllocHGlobal(ctxSize + 16);
+            try
+            {
+                nint ctx = new((raw.ToInt64() + 15L) & ~15L);
+                for (int i = 0; i < suspended.Count; i++)
+                {
+                    for (int z = 0; z + 8 <= ctxSize; z += 8) Marshal.WriteInt64(ctx, z, 0L);
+                    for (int z = ctxSize & ~7; z < ctxSize; z++) Marshal.WriteByte(ctx, z, 0);
+
+                    ulong ip;
+                    if (is64)
+                    {
+                        Marshal.WriteInt32(ctx, OFF_CONTEXT_FLAGS, unchecked((int)CONTEXT_CONTROL));
+                        if (!GetThreadContext(suspended[i], ctx)) return true;
+                        ip = unchecked((ulong)Marshal.ReadInt64(ctx, OFF_RIP));
+                    }
+                    else
+                    {
+                        Marshal.WriteInt32(ctx, OFF_W64_FLAGS, unchecked((int)WOW64_CONTEXT_CONTROL));
+                        if (!Wow64GetThreadContext(suspended[i], ctx)) return true;
+                        ip = unchecked((uint)Marshal.ReadInt32(ctx, OFF_W64_EIP));
+                    }
+
+                    if (ip >= start && ip < end) return true;
+                }
+                return false;
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(raw);
+            }
         }
 
         private static void ResumeThreads(List<nint> handles)

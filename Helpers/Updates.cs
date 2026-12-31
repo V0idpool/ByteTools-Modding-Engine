@@ -1,8 +1,11 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -17,10 +20,19 @@ namespace ByteTools_Modding_Engine.Helpers
         private const string VersionUrl = "https://raw.githubusercontent.com/V0idpool/ByteTools-Modding-Engine/refs/heads/main/version.txt";
         private const string DownloadUrl = "https://github.com/V0idpool/ByteTools-Modding-Engine/releases";
 
-        private static readonly HttpClient SharedHttpClient = new()
+        private const int MaxResponseBytes = 64 * 1024;
+
+        private static readonly HttpClient SharedHttpClient = CreateHttpClient();
+
+        private static HttpClient CreateHttpClient()
         {
-            Timeout = TimeSpan.FromSeconds(5)
-        };
+            var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+            string ver = CurrentVersion is not null
+                ? $"{CurrentVersion.Major}.{CurrentVersion.Minor}.{CurrentVersion.Build}"
+                : "2.0.0";
+            client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("ByteTools", ver));
+            return client;
+        }
 
         private static readonly TimeSpan CheckCooldown = TimeSpan.FromSeconds(60);
         private static long _lastCheckTicks;
@@ -39,12 +51,29 @@ namespace ByteTools_Modding_Engine.Helpers
                 if (lastTicks > 0 && (nowTicks - lastTicks) < CheckCooldown.Ticks)
                     return;
 
-                Interlocked.Exchange(ref _lastCheckTicks, nowTicks);
-
-                using HttpResponseMessage response = await SharedHttpClient.GetAsync(VersionUrl);
+                using HttpResponseMessage response = await SharedHttpClient.GetAsync(
+                    VersionUrl, HttpCompletionOption.ResponseHeadersRead);
                 if (!response.IsSuccessStatusCode) return;
 
-                string rawContent = (await response.Content.ReadAsStringAsync()).Trim();
+                if (response.Content.Headers.ContentLength is long cl && cl > MaxResponseBytes)
+                    return;
+
+                string rawContent;
+                await using (Stream stream = await response.Content.ReadAsStreamAsync())
+                {
+                    byte[] buf = new byte[MaxResponseBytes + 1];
+                    int total = 0;
+                    while (total < buf.Length)
+                    {
+                        int n = await stream.ReadAsync(buf.AsMemory(total, buf.Length - total));
+                        if (n <= 0) break;
+                        total += n;
+                    }
+                    if (total > MaxResponseBytes) return;
+                    rawContent = Encoding.UTF8.GetString(buf, 0, total).Trim();
+                }
+
+                Interlocked.Exchange(ref _lastCheckTicks, nowTicks);
                 if (string.IsNullOrWhiteSpace(rawContent)) return;
 
                 string[] lines = rawContent.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
@@ -76,27 +105,27 @@ namespace ByteTools_Modding_Engine.Helpers
 
         private static void ShowUpdateAvailableDialog(string currentVer, string latestVer, string releaseNotes)
         {
+            Form? main = MainForm.Instance;
+            if (main is not null && (main.IsDisposed || !main.IsHandleCreated))
+                return;
+
             void OpenDialog()
             {
+                if (main is not null && main.IsDisposed) return;
+
                 using var dlg = new UpdateDlg(currentVer, latestVer, releaseNotes);
-                DialogResult result = MainForm.Instance is not null
-                    ? dlg.ShowDialog(MainForm.Instance)
+                DialogResult result = main is not null
+                    ? dlg.ShowDialog(main)
                     : dlg.ShowDialog();
 
                 if (result == DialogResult.OK)
-                {
-                    Process.Start(new ProcessStartInfo(DownloadUrl) { UseShellExecute = true });
-                }
+                    AboutForm.OpenExternalUrl(DownloadUrl);
             }
 
-            if (MainForm.Instance is not null && MainForm.Instance.InvokeRequired)
-            {
-                MainForm.Instance.BeginInvoke((Action)OpenDialog);
-            }
+            if (main is not null && main.InvokeRequired)
+                main.BeginInvoke((Action)OpenDialog);
             else
-            {
                 OpenDialog();
-            }
         }
     }
 }

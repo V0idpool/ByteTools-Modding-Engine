@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Buffers.Binary;
@@ -24,6 +24,7 @@ namespace ByteTools_Modding_Engine.Engine
             public Dictionary<string, ulong> AllocatedCaves { get; } = new(StringComparer.OrdinalIgnoreCase);
             public List<(ulong Address, byte[] OriginalBytes)> PatchedSites { get; } = new();
             public HashSet<string> RegisteredSymbols { get; } = new(StringComparer.OrdinalIgnoreCase);
+            public List<string> ReservedRangeKeys { get; } = new();
         }
 
         private sealed class ScriptBlock
@@ -384,6 +385,15 @@ namespace ByteTools_Modding_Engine.Engine
                         return FailAndCleanup(state, $"FAILED WRITING CAVE '{blk.TargetName}' AT 0x{blk.BaseAddress:X}", out message);
                 }
 
+                for (int i = 0; i < assembledPatches.Count; i++)
+                {
+                    var (blk, patchBytes) = assembledPatches[i];
+                    string rKey = $"aa:{scriptId}:{i}";
+                    if (!_caveManager.TryReservePatchRange(rKey, blk.BaseAddress, patchBytes.Length, out string conflict))
+                        return FailAndCleanup(state, conflict, out message);
+                    state.ReservedRangeKeys.Add(rKey);
+                }
+
                 foreach (var (blk, patchBytes) in assembledPatches)
                 {
                     byte[]? orig = _process.ReadBytesExact(blk.BaseAddress, patchBytes.Length);
@@ -460,20 +470,28 @@ namespace ByteTools_Modding_Engine.Engine
 
         private void RestoreState(ActiveScript state)
         {
+            bool allRestored = true;
             if (_process.IsAttached)
             {
                 for (int i = state.PatchedSites.Count - 1; i >= 0; i--)
                 {
                     var (addr, orig) = state.PatchedSites[i];
-                    _caveManager.PatchCodeSafe(addr, orig, out _);
+                    if (!_caveManager.PatchCodeSafe(addr, orig, out _))
+                        allRestored = false;
                 }
 
-                if (state.AllocatedCaves.Count > 0)
+                if (allRestored)
                 {
-                    Thread.Sleep(20);
                     foreach (ulong caveAddr in state.AllocatedCaves.Values)
                         _caveManager.FreeCaveMemory(caveAddr);
                 }
+            }
+
+            if (allRestored || !_process.IsAttached)
+            {
+                for (int i = 0; i < state.ReservedRangeKeys.Count; i++)
+                    _caveManager.ReleasePatchRange(state.ReservedRangeKeys[i]);
+                state.ReservedRangeKeys.Clear();
             }
 
             state.PatchedSites.Clear();

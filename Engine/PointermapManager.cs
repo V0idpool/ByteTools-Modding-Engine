@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Collections.Generic;
@@ -13,6 +13,7 @@ namespace ByteTools_Modding_Engine.Engine
     {
         private const uint FileMagic = 0x4D505642;
         private const ushort FormatVersion = 1;
+        private const int MaxStringBytes = 4096;
 
         public static PointermapSummary SavePointermap(
             string filePath,
@@ -78,19 +79,23 @@ namespace ByteTools_Modding_Engine.Engine
             if (magic != FileMagic || version != FormatVersion)
                 throw new InvalidDataException("Not a valid ByteTools Pointermap (.btptr) file.");
 
-            summary.ProcessName = br.ReadString();
+            summary.ProcessName = ReadBoundedString(br, fs, MaxStringBytes);
             summary.TargetAddress = br.ReadUInt64();
-            summary.CreatedUtc = new DateTime(br.ReadInt64(), DateTimeKind.Utc);
+            long ticks = br.ReadInt64();
+            if (ticks < DateTime.MinValue.Ticks || ticks > DateTime.MaxValue.Ticks)
+                throw new InvalidDataException("Pointermap timestamp is out of valid bounds.");
+            summary.CreatedUtc = new DateTime(ticks, DateTimeKind.Utc);
             int count = br.ReadInt32();
 
             if (count < 0 || count > 2_000_000)
                 throw new InvalidDataException("Pointermap chain count is out of valid bounds.");
 
-            chains.Capacity = count;
+            long maxPossible = Math.Max(0, (fs.Length - fs.Position) / 18);
+            chains.Capacity = (int)Math.Min(count, maxPossible);
             for (int i = 0; i < count; i++)
             {
-                string anchorKey = br.ReadString();
-                string moduleName = br.ReadString();
+                string anchorKey = ReadBoundedString(br, fs, MaxStringBytes);
+                string moduleName = ReadBoundedString(br, fs, MaxStringBytes);
                 ulong baseOffset = br.ReadUInt64();
                 int confidence = br.ReadInt32();
                 int offLen = br.ReadInt32();
@@ -227,6 +232,18 @@ namespace ByteTools_Modding_Engine.Engine
 
             string mainExe = string.IsNullOrWhiteSpace(sumA.ProcessName) ? string.Empty : sumA.ProcessName + ".exe";
             return SortChains(intersection, mainExe);
+        }
+
+        private static string ReadBoundedString(BinaryReader br, Stream stream, int maxBytes)
+        {
+            int byteLen = br.Read7BitEncodedInt();
+            if (byteLen < 0 || byteLen > maxBytes || stream.Position + byteLen > stream.Length)
+                throw new InvalidDataException("Corrupt or oversized string in pointermap.");
+            if (byteLen == 0) return string.Empty;
+            byte[] data = br.ReadBytes(byteLen);
+            if (data.Length != byteLen)
+                throw new InvalidDataException("Unexpected end of pointermap stream.");
+            return Encoding.UTF8.GetString(data);
         }
 
         private static string BuildCanonicalKey(PointerChain c)

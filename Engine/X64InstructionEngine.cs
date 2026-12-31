@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Collections.Generic;
@@ -68,6 +68,13 @@ namespace ByteTools_Modding_Engine.Engine
 
                 list.Add(instr);
                 total += instr.Length;
+
+                if (total < minBytes &&
+                    (instr.FlowControl == FlowControl.UnconditionalBranch ||
+                     instr.FlowControl == FlowControl.IndirectBranch))
+                {
+                    return false;
+                }
 
                 if (total > 28)
                     return false;

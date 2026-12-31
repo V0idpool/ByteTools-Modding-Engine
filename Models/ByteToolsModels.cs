@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Collections.Generic;
@@ -246,6 +246,7 @@ namespace ByteTools_Modding_Engine.Models
         public AobSignature? AobSignature { get; set; }
         public CodeHookSignature? CodeHook { get; set; }
         public bool Verified { get; set; }
+        public bool RequiresApproval { get; set; }
         public DateTime LastUpdatedUtc { get; set; } = DateTime.UtcNow;
 
         [JsonIgnore]
@@ -258,17 +259,26 @@ namespace ByteTools_Modding_Engine.Models
         public string AddressHex => CurrentAddress == 0 ? "UNRESOLVED" : $"0x{CurrentAddress:X}";
 
         [JsonIgnore]
+        public bool HasAnchoredReflectionPath => IsAnchoredReflectionPath(ReflectionPath);
+
+        [JsonIgnore]
         public bool IsPortable =>
+            HasAnchoredReflectionPath ||
             PointerChains.Count > 0 ||
             (CodeHook is not null && !string.IsNullOrWhiteSpace(CodeHook.Pattern)) ||
-            (AobSignature is not null && !string.IsNullOrWhiteSpace(AobSignature.Pattern)) ||
-            !string.IsNullOrWhiteSpace(ReflectionPath);
+            (AobSignature is not null && !string.IsNullOrWhiteSpace(AobSignature.Pattern));
 
         [JsonIgnore]
         public string PersistenceSummary
         {
             get
             {
+                if (HasAnchoredReflectionPath && TryParseAnchoredReflectionPath(ReflectionPath, out string reflAnchor, out _))
+                {
+                    if (reflAnchor.StartsWith("UNITY:", StringComparison.OrdinalIgnoreCase))
+                        return "UNITY REFLECT";
+                    return "UE REFLECT";
+                }
                 if (PointerChains.Count > 0)
                 {
                     string? anchor = PointerChains[0].AnchorKey;
@@ -276,6 +286,8 @@ namespace ByteTools_Modding_Engine.Models
                     {
                         if (anchor.StartsWith("UE:", StringComparison.OrdinalIgnoreCase))
                             return $"UE ANCHOR ({PointerChains.Count})";
+                        if (anchor.StartsWith("UNITY:", StringComparison.OrdinalIgnoreCase))
+                            return $"UNITY ANCHOR ({PointerChains.Count})";
                         if (anchor.StartsWith("CAVE:", StringComparison.OrdinalIgnoreCase))
                             return $"CAVE PTR ({PointerChains.Count})";
                         return $"ANCHOR ({PointerChains.Count})";
@@ -283,11 +295,99 @@ namespace ByteTools_Modding_Engine.Models
                     return $"PTR ({PointerChains.Count})";
                 }
                 if (CodeHook is not null && !string.IsNullOrWhiteSpace(CodeHook.Pattern)) return "CODE HOOK";
-                if (!string.IsNullOrWhiteSpace(ReflectionPath)) return "REFLECTION";
                 if (AobSignature is not null && !string.IsNullOrWhiteSpace(AobSignature.Pattern)) return "AOB";
                 if (!string.IsNullOrWhiteSpace(CeScript)) return "CE SCRIPT";
                 return "DYNAMIC";
             }
+        }
+
+        public static bool IsAnchoredReflectionPath(string? path)
+        {
+            return TryParseAnchoredReflectionPath(path, out _, out _);
+        }
+
+        public static bool TryParseAnchoredReflectionPath(
+            string? path,
+            out string anchorKey,
+            out List<string> segments)
+        {
+            anchorKey = string.Empty;
+            segments = new List<string>();
+
+            if (string.IsNullOrWhiteSpace(path)) return false;
+            string s = path.Trim();
+            if (!s.StartsWith('[')) return false;
+
+            int close = s.IndexOf(']');
+            if (close <= 2 || close >= s.Length - 2) return false;
+
+            string rawAnchor = s[1..close].Trim();
+            bool validAnchor =
+                rawAnchor.StartsWith("UE:", StringComparison.OrdinalIgnoreCase) ||
+                rawAnchor.StartsWith("UNITY:", StringComparison.OrdinalIgnoreCase) ||
+                rawAnchor.Equals("GEngine", StringComparison.OrdinalIgnoreCase) ||
+                rawAnchor.Equals("GWorld", StringComparison.OrdinalIgnoreCase) ||
+                rawAnchor.Equals("GameInstance", StringComparison.OrdinalIgnoreCase) ||
+                rawAnchor.Equals("LocalPlayer", StringComparison.OrdinalIgnoreCase) ||
+                rawAnchor.Equals("PlayerController", StringComparison.OrdinalIgnoreCase) ||
+                rawAnchor.Equals("Pawn", StringComparison.OrdinalIgnoreCase);
+
+            if (!validAnchor) return false;
+
+            int restStart = close + 1;
+            if (s[restStart] == '.') restStart++;
+            else if (s[restStart] != '[') return false;
+
+            var parsed = new List<string>(8);
+            var cur = new System.Text.StringBuilder(32);
+            int bracketDepth = 0;
+
+            for (int i = restStart; i < s.Length; i++)
+            {
+                char c = s[i];
+                if (c == '.' && bracketDepth == 0)
+                {
+                    if (cur.Length > 0)
+                    {
+                        parsed.Add(cur.ToString().Trim());
+                        cur.Clear();
+                    }
+                }
+                else if (c == '[' && bracketDepth == 0)
+                {
+                    if (cur.Length > 0)
+                    {
+                        parsed.Add(cur.ToString().Trim());
+                        cur.Clear();
+                    }
+                    bracketDepth++;
+                    cur.Append(c);
+                }
+                else if (c == ']' && bracketDepth > 0)
+                {
+                    bracketDepth--;
+                    cur.Append(c);
+                    if (bracketDepth == 0 && cur.Length > 0)
+                    {
+                        parsed.Add(cur.ToString().Trim());
+                        cur.Clear();
+                    }
+                }
+                else
+                {
+                    cur.Append(c);
+                }
+            }
+
+            if (cur.Length > 0)
+                parsed.Add(cur.ToString().Trim());
+
+            if (parsed.Count == 0 || bracketDepth != 0)
+                return false;
+
+            anchorKey = rawAnchor;
+            segments = parsed;
+            return true;
         }
     }
 
@@ -367,6 +467,8 @@ namespace ByteTools_Modding_Engine.Models
         public ulong Address { get; init; }
         public ScanValueType ValueType { get; init; }
         public byte[] OriginalBytes { get; init; } = Array.Empty<byte>();
+        public byte BitMask { get; init; }
+        public bool OldBitValue { get; init; }
         public string BeforeText { get; init; } = string.Empty;
         public string AfterText { get; init; } = string.Empty;
     }

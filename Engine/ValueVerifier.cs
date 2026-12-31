@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Collections.Generic;
@@ -390,15 +390,16 @@ namespace ByteTools_Modding_Engine.Engine
 
         private static async Task<bool> DelayCancellableAsync(int totalMs, CancellationToken ct)
         {
-            int elapsed = 0;
-            while (elapsed < totalMs)
+            if (ct.IsCancellationRequested) return false;
+            try
             {
-                if (ct.IsCancellationRequested) return false;
-                int step = Math.Min(25, totalMs - elapsed);
-                await Task.Delay(step);
-                elapsed += step;
+                await Task.Delay(Math.Max(0, totalMs), ct);
+                return !ct.IsCancellationRequested;
             }
-            return !ct.IsCancellationRequested;
+            catch (OperationCanceledException)
+            {
+                return false;
+            }
         }
     }
 }

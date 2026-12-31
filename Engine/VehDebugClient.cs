@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Buffers.Binary;
@@ -10,6 +10,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Win32.SafeHandles;
 using ByteTools_Modding_Engine.Helpers;
 using ByteTools_Modding_Engine.Models;
 
@@ -65,6 +66,12 @@ namespace ByteTools_Modding_Engine.Engine
 
         [DllImport("kernel32.dll", CharSet = CharSet.Ansi, SetLastError = true)]
         private static extern nint GetProcAddress(nint hModule, string procName);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool GetNamedPipeClientProcessId(SafePipeHandle Pipe, out uint ClientProcessId);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool GetExitCodeThread(nint hThread, out uint lpExitCode);
 
         private readonly MemoryProcess _process;
 
@@ -122,23 +129,31 @@ namespace ByteTools_Modding_Engine.Engine
                     PipeDirection.InOut,
                     1,
                     PipeTransmissionMode.Byte,
-                    PipeOptions.Asynchronous);
+                    PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
 
-                progress?.Report((5, $"INJECTING OPT-IN VEH AGENT ({Path.GetFileName(dllPath)})..."));
-                Task waitConnTask = pipe.WaitForConnectionAsync(ct);
+                progress?.Report((5, $"Injecting opt-in VEH agent ({Path.GetFileName(dllPath)})..."));
+                using var connectTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                using var linkedConn = CancellationTokenSource.CreateLinkedTokenSource(ct, connectTimeout.Token);
+                Task waitConnTask = pipe.WaitForConnectionAsync(linkedConn.Token);
 
                 if (!InjectDll(dllPath, is64, out string injectErr))
                     return (new List<CodeInspectorHit>(), injectErr);
 
-                using var connectTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-                using var linkedConn = CancellationTokenSource.CreateLinkedTokenSource(ct, connectTimeout.Token);
                 try
                 {
-                    await waitConnTask.WaitAsync(linkedConn.Token);
+                    await waitConnTask;
                 }
                 catch (OperationCanceledException)
                 {
-                    return (new List<CodeInspectorHit>(), "VEH AGENT TIMED OUT CONNECTING TO PIPE");
+                    return (new List<CodeInspectorHit>(), "VEH agent timed out connecting to pipe.");
+                }
+
+                if (!GetNamedPipeClientProcessId(pipe.SafePipeHandle, out uint clientPid) ||
+                    clientPid != (uint)_process.Pid)
+                {
+                    pipe.Disconnect();
+                    return (new List<CodeInspectorHit>(),
+                        $"Rejected unexpected VEH pipe client PID {clientPid} (expected {_process.Pid}).");
                 }
 
                 byte[] startCmd = BuildCommandPacket(1U, (uint)watchSize, watchMode == CodeWatchMode.WritesOnly ? 0U : 1U, targetAddress);
@@ -151,72 +166,98 @@ namespace ByteTools_Modding_Engine.Engine
                 int totalEvents = 0;
 
                 byte[] packetBuf = new byte[HIT_PACKET_BYTES];
-                string modeTag = watchMode == CodeWatchMode.WritesOnly ? "WRITES" : "ACCESSES";
+                int buffered = 0;
+                string modeTag = watchMode == CodeWatchMode.WritesOnly ? "writes" : "accesses";
 
-                while (!ct.IsCancellationRequested && pipe.IsConnected && Environment.TickCount64 < deadline)
+                using var loopCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                Task<int>? pendingRead = null;
+
+                try
                 {
-                    int remainingMs = (int)Math.Max(50, Math.Min(250, deadline - Environment.TickCount64));
-                    using var readCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                    readCts.CancelAfter(remainingMs);
-
-                    int read = 0;
-                    try
+                    while (!ct.IsCancellationRequested && pipe.IsConnected && Environment.TickCount64 < deadline)
                     {
-                        read = await ReadExactAsync(pipe, packetBuf, HIT_PACKET_BYTES, readCts.Token);
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        // Read timeout tick to refresh progress bar
-                    }
+                        pendingRead ??= pipe.ReadAsync(packetBuf, buffered, HIT_PACKET_BYTES - buffered, loopCts.Token);
 
-                    if (read == HIT_PACKET_BYTES &&
-                        BinaryPrimitives.ReadUInt32LittleEndian(packetBuf.AsSpan(0, 4)) == VEH_MAGIC)
-                    {
-                        bool pkt64 = BinaryPrimitives.ReadUInt32LittleEndian(packetBuf.AsSpan(4, 4)) != 0;
-                        ulong rip = BinaryPrimitives.ReadUInt64LittleEndian(packetBuf.AsSpan(8, 8));
-                        ulong rsp = BinaryPrimitives.ReadUInt64LittleEndian(packetBuf.AsSpan(16, 8));
+                        int remainingMs = (int)Math.Max(50, Math.Min(250, deadline - Environment.TickCount64));
+                        Task tickTask = Task.Delay(remainingMs, loopCts.Token);
+                        Task completed = await Task.WhenAny(pendingRead, tickTask);
 
-                        var regs = new Dictionary<string, ulong>(StringComparer.OrdinalIgnoreCase);
-                        string[] names = pkt64 ? RegNames64 : RegNames32;
-                        for (int i = 0; i < names.Length; i++)
+                        if (completed == pendingRead)
                         {
-                            ulong rv = BinaryPrimitives.ReadUInt64LittleEndian(packetBuf.AsSpan(24 + (i * 8), 8));
-                            regs[names[i]] = rv;
+                            int n;
+                            try
+                            {
+                                n = await pendingRead;
+                            }
+                            catch (OperationCanceledException)
+                            {
+                                pendingRead = null;
+                                break;
+                            }
+
+                            pendingRead = null;
+                            if (n <= 0) break;
+                            buffered += n;
+
+                            if (buffered == HIT_PACKET_BYTES)
+                            {
+                                buffered = 0;
+                                if (BinaryPrimitives.ReadUInt32LittleEndian(packetBuf.AsSpan(0, 4)) == VEH_MAGIC)
+                                {
+                                    bool pkt64 = BinaryPrimitives.ReadUInt32LittleEndian(packetBuf.AsSpan(4, 4)) != 0;
+                                    ulong rip = BinaryPrimitives.ReadUInt64LittleEndian(packetBuf.AsSpan(8, 8));
+                                    ulong rsp = BinaryPrimitives.ReadUInt64LittleEndian(packetBuf.AsSpan(16, 8));
+
+                                    var regs = new Dictionary<string, ulong>(StringComparer.OrdinalIgnoreCase);
+                                    string[] names = pkt64 ? RegNames64 : RegNames32;
+                                    for (int i = 0; i < names.Length; i++)
+                                        regs[names[i]] = BinaryPrimitives.ReadUInt64LittleEndian(packetBuf.AsSpan(24 + (i * 8), 8));
+
+                                    totalEvents++;
+                                    CodeBreakpointTracker.RecordInspectorHit(
+                                        _process, hitsByIp, rip, rsp, targetAddress, pkt64,
+                                        watchMode == CodeWatchMode.WritesOnly, regs, isPostTrap: true);
+
+                                    long now = Environment.TickCount64;
+                                    if (onHitsUpdated is not null && now - lastUiPush >= 150)
+                                    {
+                                        lastUiPush = now;
+                                        onHitsUpdated(CodeBreakpointTracker.SortInspectorHits(hitsByIp));
+                                    }
+                                }
+                            }
                         }
 
-                        totalEvents++;
-                        CodeBreakpointTracker.RecordInspectorHit(
-                            _process, hitsByIp, rip, rsp, targetAddress, pkt64,
-                            watchMode == CodeWatchMode.WritesOnly, regs, isPostTrap: true);
-
-                        long now = Environment.TickCount64;
-                        if (onHitsUpdated is not null && now - lastUiPush >= 150)
-                        {
-                            lastUiPush = now;
-                            onHitsUpdated(CodeBreakpointTracker.SortInspectorHits(hitsByIp));
-                        }
+                        long curTick = Environment.TickCount64;
+                        int remSec = Math.Max(0, (int)((deadline - curTick) / 1000L));
+                        int pct = (int)Math.Clamp(((curTick - startTick) * 100L) / Math.Max(1, deadline - startTick), 10, 99);
+                        progress?.Report((pct, $"VEH {modeTag} - {hitsByIp.Count} instruction(s), {totalEvents} hit(s) ({remSec}s left)"));
                     }
-
-                    long curTick = Environment.TickCount64;
-                    int remSec = Math.Max(0, (int)((deadline - curTick) / 1000L));
-                    int pct = (int)Math.Clamp(((curTick - startTick) * 100L) / Math.Max(1, deadline - startTick), 10, 99);
-                    progress?.Report((pct, $"VEH {modeTag}  |  {hitsByIp.Count} INSTRUCTION(S), {totalEvents} HIT(S)  |  {remSec}S LEFT"));
+                }
+                finally
+                {
+                    loopCts.Cancel();
+                    if (pendingRead is not null)
+                    {
+                        try { await pendingRead; } catch { }
+                    }
                 }
 
                 if (pipe.IsConnected)
                 {
                     try
                     {
+                        using var stopCts = new CancellationTokenSource(TimeSpan.FromMilliseconds(1500));
                         byte[] stopCmd = BuildCommandPacket(2U, 0, 0, 0);
-                        await pipe.WriteAsync(stopCmd, CancellationToken.None);
-                        await pipe.FlushAsync(CancellationToken.None);
+                        await pipe.WriteAsync(stopCmd, stopCts.Token);
+                        await pipe.FlushAsync(stopCts.Token);
                     }
                     catch { }
                 }
 
                 List<CodeInspectorHit> finalList = CodeBreakpointTracker.SortInspectorHits(hitsByIp);
                 onHitsUpdated?.Invoke(finalList);
-                string msg = $"VEH INSPECTOR DONE  |  {finalList.Count} INSTRUCTION(S), {totalEvents} HIT(S) (AGENT UNLOADED)";
+                string msg = $"VEH inspector done - {finalList.Count} instruction(s), {totalEvents} hit(s).";
                 progress?.Report((100, msg));
                 return (finalList, msg);
             }
@@ -230,17 +271,26 @@ namespace ByteTools_Modding_Engine.Engine
         private bool InjectDll(string fullDllPath, bool targetIs64Bit, out string error)
         {
             error = string.Empty;
+            string dllName = Path.GetFileName(fullDllPath);
+
+            _process.RefreshModules();
+            if (_process.GetModule(dllName) is not null)
+            {
+                error = $"VEH agent '{dllName}' is already loaded in the target process.";
+                return false;
+            }
+
             ulong loadLibraryAddr = ResolveRemoteLoadLibraryW(targetIs64Bit);
             if (loadLibraryAddr < 0x10000UL)
             {
-                error = "COULD NOT RESOLVE REMOTE LoadLibraryW ADDRESS";
+                error = "Could not resolve remote LoadLibraryW address.";
                 return false;
             }
 
             nint hProc = OpenProcess(PROCESS_INJECT_ACCESS, false, _process.Pid);
             if (hProc == nint.Zero)
             {
-                error = $"OPENPROCESS FAILED FOR VEH (WIN32 {Marshal.GetLastWin32Error()})";
+                error = $"OpenProcess failed for VEH (Win32 {Marshal.GetLastWin32Error()}).";
                 return false;
             }
 
@@ -251,30 +301,57 @@ namespace ByteTools_Modding_Engine.Engine
                 remoteMem = VirtualAllocEx(hProc, nuint.Zero, (nuint)pathBytes.Length, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
                 if (remoteMem == 0)
                 {
-                    error = "VIRTUALALLOCEX FAILED FOR VEH DLL PATH";
+                    error = "VirtualAllocEx failed for VEH DLL path.";
                     return false;
                 }
 
                 if (!WriteProcessMemory(hProc, remoteMem, pathBytes, (nuint)pathBytes.Length, out _))
                 {
-                    error = "WRITEPROCESSMEMORY FAILED FOR VEH DLL PATH";
+                    error = "WriteProcessMemory failed for VEH DLL path.";
                     return false;
                 }
 
                 nint hThread = CreateRemoteThread(hProc, nint.Zero, 0, (nuint)loadLibraryAddr, remoteMem, 0, out _);
                 if (hThread == nint.Zero)
                 {
-                    error = $"CREATEREMOTETHREAD FAILED FOR VEH (WIN32 {Marshal.GetLastWin32Error()})";
+                    error = $"CreateRemoteThread failed for VEH (Win32 {Marshal.GetLastWin32Error()}).";
                     return false;
                 }
 
+                uint waitRes;
+                bool loadedOk = false;
                 try
                 {
-                    WaitForSingleObject(hThread, 4000);
+                    waitRes = WaitForSingleObject(hThread, 4000);
+                    if (waitRes == WAIT_OBJECT_0)
+                    {
+                        if (GetExitCodeThread(hThread, out uint exitCode) && exitCode != 0)
+                        {
+                            loadedOk = true;
+                        }
+                        else
+                        {
+                            _process.RefreshModules();
+                            loadedOk = _process.GetModule(dllName) is not null;
+                        }
+                    }
                 }
                 finally
                 {
                     CloseHandle(hThread);
+                }
+
+                if (waitRes != WAIT_OBJECT_0)
+                {
+                    remoteMem = 0;
+                    error = "LoadLibraryW timed out in the target process (remote path buffer left allocated).";
+                    return false;
+                }
+
+                if (!loadedOk)
+                {
+                    error = $"LoadLibraryW failed to load '{dllName}' in the target process.";
+                    return false;
                 }
 
                 return true;
@@ -297,9 +374,13 @@ namespace ByteTools_Modding_Engine.Engine
             }
 
             _process.RefreshModules();
-            ModuleEntry? k32Mod = _process.GetModule("kernel32.dll");
-            if (k32Mod is null || k32Mod.BaseAddress < 0x10000UL) return 0;
+            ModuleEntry? k32Mod = _process.Modules.FirstOrDefault(m =>
+                m.Name.Equals("kernel32.dll", StringComparison.OrdinalIgnoreCase) &&
+                m.BaseAddress >= 0x10000UL &&
+                (m.BaseAddress < 0x100000000UL ||
+                 m.FilePath.Contains("SysWOW64", StringComparison.OrdinalIgnoreCase)));
 
+            if (k32Mod is null) return 0;
             return FindPe32ExportAddress(k32Mod.BaseAddress, "LoadLibraryW");
         }
 
@@ -309,41 +390,64 @@ namespace ByteTools_Modding_Engine.Engine
             if (dos is null || BinaryPrimitives.ReadUInt16LittleEndian(dos) != 0x5A4D) return 0;
 
             int eLfanew = BinaryPrimitives.ReadInt32LittleEndian(dos.AsSpan(0x3C, 4));
-            byte[]? nt = _process.ReadBytesExact(modBase + (ulong)eLfanew, 0xA0);
+            if (eLfanew < 0x40 || eLfanew > 0x100000) return 0;
+
+            byte[]? nt = _process.ReadBytesExact(modBase + (ulong)eLfanew, 0x80);
             if (nt is null || BinaryPrimitives.ReadUInt32LittleEndian(nt) != 0x00004550) return 0;
 
+            ushort optMagic = BinaryPrimitives.ReadUInt16LittleEndian(nt.AsSpan(0x18, 2));
+            if (optMagic != 0x010B) return 0;
+
             uint exportRva = BinaryPrimitives.ReadUInt32LittleEndian(nt.AsSpan(0x78, 4));
-            if (exportRva == 0) return 0;
+            uint exportSize = BinaryPrimitives.ReadUInt32LittleEndian(nt.AsSpan(0x7C, 4));
+            if (exportRva == 0 || exportSize < 40) return 0;
 
             byte[]? expDir = _process.ReadBytesExact(modBase + exportRva, 40);
             if (expDir is null) return 0;
 
+            uint numFuncs = BinaryPrimitives.ReadUInt32LittleEndian(expDir.AsSpan(20, 4));
             uint numNames = BinaryPrimitives.ReadUInt32LittleEndian(expDir.AsSpan(24, 4));
             uint addrFuncsRva = BinaryPrimitives.ReadUInt32LittleEndian(expDir.AsSpan(28, 4));
             uint addrNamesRva = BinaryPrimitives.ReadUInt32LittleEndian(expDir.AsSpan(32, 4));
             uint addrOrdsRva = BinaryPrimitives.ReadUInt32LittleEndian(expDir.AsSpan(36, 4));
 
-            if (numNames == 0 || numNames > 16384) return 0;
+            if (numNames == 0 || numNames > 16384 || numFuncs == 0) return 0;
 
             byte[]? namesBuf = _process.ReadBytesExact(modBase + addrNamesRva, (int)(numNames * 4));
             byte[]? ordsBuf = _process.ReadBytesExact(modBase + addrOrdsRva, (int)(numNames * 2));
             if (namesBuf is null || ordsBuf is null) return 0;
 
-            for (uint i = 0; i < numNames; i++)
+            int lo = 0;
+            int hi = (int)numNames - 1;
+            while (lo <= hi)
             {
-                uint nameRva = BinaryPrimitives.ReadUInt32LittleEndian(namesBuf.AsSpan((int)(i * 4), 4));
+                int mid = lo + ((hi - lo) / 2);
+                uint nameRva = BinaryPrimitives.ReadUInt32LittleEndian(namesBuf.AsSpan(mid * 4, 4));
                 byte[]? nameBytes = _process.ReadBytesExact(modBase + nameRva, exportName.Length + 1);
-                if (nameBytes is null || nameBytes[exportName.Length] != 0) continue;
+                if (nameBytes is null) return 0;
 
-                string candidate = Encoding.ASCII.GetString(nameBytes, 0, exportName.Length);
-                if (!candidate.Equals(exportName, StringComparison.Ordinal)) continue;
+                int zeroIdx = Array.IndexOf(nameBytes, (byte)0);
+                int cmpLen = zeroIdx >= 0 ? zeroIdx : nameBytes.Length;
+                string candidate = Encoding.ASCII.GetString(nameBytes, 0, cmpLen);
+                int cmp = string.CompareOrdinal(candidate, exportName);
 
-                ushort ordinal = BinaryPrimitives.ReadUInt16LittleEndian(ordsBuf.AsSpan((int)(i * 2), 2));
-                byte[]? fnRvaBytes = _process.ReadBytesExact(modBase + addrFuncsRva + (ulong)(ordinal * 4), 4);
-                if (fnRvaBytes is null) return 0;
+                if (cmp == 0 && zeroIdx == exportName.Length)
+                {
+                    ushort ordinal = BinaryPrimitives.ReadUInt16LittleEndian(ordsBuf.AsSpan(mid * 2, 2));
+                    if (ordinal >= numFuncs) return 0;
 
-                uint fnRva = BinaryPrimitives.ReadUInt32LittleEndian(fnRvaBytes);
-                return modBase + fnRva;
+                    byte[]? fnRvaBytes = _process.ReadBytesExact(modBase + addrFuncsRva + (ulong)(ordinal * 4), 4);
+                    if (fnRvaBytes is null) return 0;
+
+                    uint fnRva = BinaryPrimitives.ReadUInt32LittleEndian(fnRvaBytes);
+                    if (fnRva == 0 || (fnRva >= exportRva && fnRva < exportRva + exportSize))
+                        return 0;
+
+                    return modBase + fnRva;
+                }
+
+                if (cmp < 0) lo = mid + 1;
+                else hi = mid - 1;
             }
 
             return 0;
@@ -360,16 +464,5 @@ namespace ByteTools_Modding_Engine.Engine
             return buf;
         }
 
-        private static async Task<int> ReadExactAsync(Stream stream, byte[] buffer, int count, CancellationToken ct)
-        {
-            int offset = 0;
-            while (offset < count)
-            {
-                int n = await stream.ReadAsync(buffer.AsMemory(offset, count - offset), ct);
-                if (n <= 0) return offset;
-                offset += n;
-            }
-            return offset;
-        }
     }
 }

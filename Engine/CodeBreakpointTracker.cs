@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Buffers.Binary;
@@ -20,6 +20,9 @@ namespace ByteTools_Modding_Engine.Engine
     {
         private const uint TH32CS_SNAPTHREAD = 0x00000004;
         private const uint PROCESS_VM_OPERATION = 0x0008;
+        private const uint PROCESS_QUERY_INFORMATION = 0x0400;
+        private const uint MEM_COMMIT = 0x1000;
+        private const uint PAGE_NOACCESS = 0x01;
         private const uint THREAD_SUSPEND_RESUME = 0x0002;
         private const uint THREAD_GET_CONTEXT = 0x0008;
         private const uint THREAD_SET_CONTEXT = 0x0010;
@@ -85,6 +88,20 @@ namespace ByteTools_Modding_Engine.Engine
         };
 
         [StructLayout(LayoutKind.Sequential)]
+        private struct MEMORY_BASIC_INFORMATION64
+        {
+            public ulong BaseAddress;
+            public ulong AllocationBase;
+            public uint AllocationProtect;
+            public uint __alignment1;
+            public ulong RegionSize;
+            public uint State;
+            public uint Protect;
+            public uint Type;
+            public uint __alignment2;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
         private struct THREADENTRY32
         {
             public uint dwSize;
@@ -98,6 +115,9 @@ namespace ByteTools_Modding_Engine.Engine
 
         [DllImport("kernel32.dll", SetLastError = true)]
         private static extern nint OpenProcess(uint dwDesiredAccess, bool bInheritHandle, int dwProcessId);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern nuint VirtualQueryEx(nint hProcess, nuint lpAddress, out MEMORY_BASIC_INFORMATION64 lpBuffer, nuint dwLength);
 
         [DllImport("kernel32.dll", SetLastError = true)]
         private static extern bool VirtualProtectEx(nint hProcess, nuint lpAddress, nuint dwSize, uint flNewProtect, out uint lpflOldProtect);
@@ -626,7 +646,7 @@ namespace ByteTools_Modding_Engine.Engine
                 return (null, "ATTACH TO A 64-BIT GAME WITH A LIVE STAT FIRST");
 
             uint pid = (uint)_process.Pid;
-            nint hVmOp = OpenProcess(PROCESS_VM_OPERATION, false, _process.Pid);
+            nint hVmOp = OpenProcess(PROCESS_VM_OPERATION | PROCESS_QUERY_INFORMATION, false, _process.Pid);
 
             if (!DebugActiveProcess(pid))
             {
@@ -646,7 +666,8 @@ namespace ByteTools_Modding_Engine.Engine
             ulong guardPageBase = targetAddress & ~0xFFFUL;
             uint guardOrigProtect = 0;
             bool guardArmed = false;
-            uint rearmGuardTid = 0;
+            bool everArmedGuard = false;
+            var rearmGuardTids = new HashSet<uint>();
             int guardPageNoise = 0;
 
             byte[] evtBuf = new byte[256];
@@ -679,6 +700,8 @@ namespace ByteTools_Modding_Engine.Engine
                                 if (ArmPageGuard(hVmOp, guardPageBase, out guardOrigProtect))
                                 {
                                     guardArmed = true;
+                                    everArmedGuard = true;
+                                    _process.RegisterGuardPage(guardPageBase);
                                     deadline = Math.Max(deadline, Environment.TickCount64 + 15000L);
                                     progress?.Report((45, "RAM CHANGED WITHOUT DR0 HIT - SWITCHED TO PAGE_GUARD, CHANGE STAT ONCE MORE"));
                                     continue;
@@ -731,6 +754,11 @@ namespace ByteTools_Modding_Engine.Engine
                         {
                             ulong accessType = BinaryPrimitives.ReadUInt64LittleEndian(evtBuf.AsSpan(48, 8));
                             ulong faultAddr = BinaryPrimitives.ReadUInt64LittleEndian(evtBuf.AsSpan(56, 8));
+                            if ((faultAddr & ~0xFFFUL) != guardPageBase)
+                            {
+                                ContinueDebugEvent(evtPid, evtTid, DBG_EXCEPTION_NOT_HANDLED);
+                                continue;
+                            }
                             bool isTargetWrite = accessType == 1UL && faultAddr >= targetAddress && faultAddr < targetAddress + (ulong)watchSize;
 
                             if (isTargetWrite)
@@ -739,6 +767,7 @@ namespace ByteTools_Modding_Engine.Engine
                                 if (InspectHitAndBuildHook(evtTid, targetAddress, requireDr6Bit0: false, out CodeHookSignature? hook, out _, out string skipReason))
                                 {
                                     RestorePageGuard(hVmOp, guardPageBase, guardOrigProtect, ref guardArmed);
+                                    _process.UnregisterGuardPage(guardPageBase);
                                     ClearHwBpAllThreads(pid, is64: true);
                                     ContinueDebugEvent(evtPid, evtTid, DBG_CONTINUE);
                                     captured = hook;
@@ -757,6 +786,7 @@ namespace ByteTools_Modding_Engine.Engine
                             if (guardPageNoise >= 2500)
                             {
                                 RestorePageGuard(hVmOp, guardPageBase, guardOrigProtect, ref guardArmed);
+                                _process.UnregisterGuardPage(guardPageBase);
                                 resultMsg = string.IsNullOrEmpty(lastSkipReason)
                                     ? "PAGE TOO HOT FOR PAGE_GUARD TRAP"
                                     : lastSkipReason;
@@ -764,23 +794,24 @@ namespace ByteTools_Modding_Engine.Engine
                                 break;
                             }
 
-                            rearmGuardTid = evtTid;
+                            rearmGuardTids.Add(evtTid);
                             SetTrapFlag(evtTid, enable: true, is64: true);
                             continueStatus = DBG_CONTINUE;
                         }
                         else if (exCode == EXCEPTION_SINGLE_STEP)
                         {
-                            if (guardArmed && rearmGuardTid == evtTid)
+                            if (rearmGuardTids.Remove(evtTid))
                             {
-                                rearmGuardTid = 0;
                                 SetTrapFlag(evtTid, enable: false, is64: true);
-                                ReapplyPageGuard(hVmOp, guardPageBase, guardOrigProtect);
+                                if (guardArmed && rearmGuardTids.Count == 0)
+                                    ReapplyPageGuard(hVmOp, guardPageBase, guardOrigProtect);
                                 continueStatus = DBG_CONTINUE;
                             }
                             else if (InspectHitAndBuildHook(evtTid, targetAddress, requireDr6Bit0: true, out CodeHookSignature? hook, out bool wasOurBp, out string skipReason))
                             {
                                 dr0Hits++;
                                 RestorePageGuard(hVmOp, guardPageBase, guardOrigProtect, ref guardArmed);
+                                _process.UnregisterGuardPage(guardPageBase);
                                 ClearHwBpAllThreads(pid, is64: true);
                                 SetResumeFlag(evtTid, is64: true);
                                 ContinueDebugEvent(evtPid, evtTid, DBG_CONTINUE);
@@ -837,8 +868,10 @@ namespace ByteTools_Modding_Engine.Engine
             finally
             {
                 RestorePageGuard(hVmOp, guardPageBase, guardOrigProtect, ref guardArmed);
-                if (rearmGuardTid != 0) SetTrapFlag(rearmGuardTid, enable: false, is64: true);
-                CleanupAndDetachDebugger(pid, is64: true);
+                if (everArmedGuard) _process.UnregisterGuardPage(guardPageBase);
+                foreach (uint tid in rearmGuardTids)
+                    SetTrapFlag(tid, enable: false, is64: true, suspendFirst: true);
+                CleanupAndDetachDebugger(pid, is64: true, everArmedGuard ? guardPageBase : 0UL, rearmGuardTids);
                 if (hVmOp != nint.Zero) CloseHandle(hVmOp);
             }
 
@@ -1370,12 +1403,18 @@ namespace ByteTools_Modding_Engine.Engine
         {
             originalProtect = 0;
             if (hVmOp == nint.Zero) return false;
-            if (!VirtualProtectEx(hVmOp, (nuint)pageBase, 0x1000, 0x04 | PAGE_GUARD, out uint oldProt))
+
+            nuint mbiSize = (nuint)Marshal.SizeOf<MEMORY_BASIC_INFORMATION64>();
+            if (VirtualQueryEx(hVmOp, (nuint)pageBase, out MEMORY_BASIC_INFORMATION64 mbi, mbiSize) == 0)
+                return false;
+            if (mbi.State != MEM_COMMIT || (mbi.Protect & PAGE_NOACCESS) != 0 || (mbi.Protect & PAGE_GUARD) != 0)
+                return false;
+
+            uint baseProt = mbi.Protect & ~PAGE_GUARD;
+            if (!VirtualProtectEx(hVmOp, (nuint)pageBase, 0x1000, baseProt | PAGE_GUARD, out uint oldProt))
                 return false;
 
             originalProtect = oldProt & ~PAGE_GUARD;
-            if (originalProtect != 0x04)
-                VirtualProtectEx(hVmOp, (nuint)pageBase, 0x1000, originalProtect | PAGE_GUARD, out _);
             return true;
         }
 
@@ -1400,12 +1439,17 @@ namespace ByteTools_Modding_Engine.Engine
             return diff < 0x20000UL;
         }
 
-        private static void CleanupAndDetachDebugger(uint pid, bool is64)
+        private static void CleanupAndDetachDebugger(
+            uint pid,
+            bool is64,
+            ulong guardedPageBase = 0UL,
+            HashSet<uint>? pendingRearmTids = null)
         {
-            ClearHwBpAllThreads(pid, is64);
+            ClearHwBpAllThreads(pid, is64, suspendFirst: true);
 
             byte[] drainBuf = new byte[256];
             long drainEnd = Environment.TickCount64 + 80;
+            bool host64 = IntPtr.Size == 8;
             while (Environment.TickCount64 < drainEnd)
             {
                 if (!WaitForDebugEvent(drainBuf, 15)) break;
@@ -1416,20 +1460,40 @@ namespace ByteTools_Modding_Engine.Engine
 
                 if (evtCode == CREATE_PROCESS_DEBUG_EVENT || evtCode == LOAD_DLL_DEBUG_EVENT)
                 {
-                    nint hFile = (nint)BinaryPrimitives.ReadInt64LittleEndian(drainBuf.AsSpan(16, 8));
+                    nint hFile = host64
+                        ? (nint)BinaryPrimitives.ReadInt64LittleEndian(drainBuf.AsSpan(16, 8))
+                        : (nint)BinaryPrimitives.ReadInt32LittleEndian(drainBuf.AsSpan(12, 4));
                     if (hFile != nint.Zero) CloseHandle(hFile);
                 }
 
                 uint status = DBG_CONTINUE;
                 if (evtCode == EXCEPTION_DEBUG_EVENT)
                 {
-                    uint exCode = BinaryPrimitives.ReadUInt32LittleEndian(drainBuf.AsSpan(16, 4));
-                    if (exCode == EXCEPTION_SINGLE_STEP || exCode == STATUS_WX86_SINGLE_STEP || exCode == STATUS_GUARD_PAGE_VIOLATION)
+                    uint exCode = BinaryPrimitives.ReadUInt32LittleEndian(drainBuf.AsSpan(host64 ? 16 : 12, 4));
+                    if (exCode == STATUS_GUARD_PAGE_VIOLATION)
                     {
-                        ClearThreadHwBp(evtTid, is64);
-                        SetTrapFlag(evtTid, enable: false, is64);
-                        SetResumeFlag(evtTid, is64);
-                        status = DBG_CONTINUE;
+                        ulong faultAddr = host64
+                            ? BinaryPrimitives.ReadUInt64LittleEndian(drainBuf.AsSpan(56, 8))
+                            : BinaryPrimitives.ReadUInt32LittleEndian(drainBuf.AsSpan(36, 4));
+                        status = (guardedPageBase != 0 && (faultAddr & ~0xFFFUL) == guardedPageBase)
+                            ? DBG_CONTINUE
+                            : DBG_EXCEPTION_NOT_HANDLED;
+                    }
+                    else if (exCode == EXCEPTION_SINGLE_STEP || exCode == STATUS_WX86_SINGLE_STEP)
+                    {
+                        bool ours = (pendingRearmTids is not null && pendingRearmTids.Remove(evtTid)) ||
+                                    IsDr6Bit0Set(evtTid, is64);
+                        if (ours)
+                        {
+                            ClearThreadHwBp(evtTid, is64, suspendFirst: false);
+                            SetTrapFlag(evtTid, enable: false, is64, suspendFirst: false);
+                            SetResumeFlag(evtTid, is64);
+                            status = DBG_CONTINUE;
+                        }
+                        else
+                        {
+                            status = DBG_EXCEPTION_NOT_HANDLED;
+                        }
                     }
                     else
                     {
@@ -1441,6 +1505,34 @@ namespace ByteTools_Modding_Engine.Engine
             }
 
             DebugActiveProcessStop(pid);
+        }
+
+        private static bool IsDr6Bit0Set(uint threadId, bool is64)
+        {
+            nint hThread = OpenThread(THREAD_GET_CONTEXT, false, threadId);
+            if (hThread == nint.Zero) return false;
+            int ctxSize = is64 ? CONTEXT64_SIZE : WOW64_CONTEXT_SIZE;
+            nint rawBuf = Marshal.AllocHGlobal(ctxSize + 16);
+            try
+            {
+                nint ctx = Align16(rawBuf);
+                ZeroMemory(ctx, ctxSize);
+                if (is64)
+                {
+                    Marshal.WriteInt32(ctx, OFF_CONTEXT_FLAGS, unchecked((int)CONTEXT_DEBUG_ONLY));
+                    return GetThreadContext(hThread, ctx) && (unchecked((ulong)Marshal.ReadInt64(ctx, OFF_DR6)) & 1UL) != 0;
+                }
+                else
+                {
+                    Marshal.WriteInt32(ctx, OFF_W64_FLAGS, unchecked((int)WOW64_CONTEXT_DEBUG_ONLY));
+                    return Wow64GetThreadContext(hThread, ctx) && (unchecked((uint)Marshal.ReadInt32(ctx, OFF_W64_DR6)) & 1U) != 0;
+                }
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(rawBuf);
+                CloseHandle(hThread);
+            }
         }
 
         private static int ArmHwBpAllThreads(uint pid, ulong address, bool isExecute, CodeWatchMode mode, int byteSize, bool is64, uint breakThreadId)
@@ -1455,10 +1547,10 @@ namespace ByteTools_Modding_Engine.Engine
             return count;
         }
 
-        private static void ClearHwBpAllThreads(uint pid, bool is64)
+        private static void ClearHwBpAllThreads(uint pid, bool is64, bool suspendFirst = false)
         {
             foreach (uint tid in EnumerateProcessThreads(pid))
-                ClearThreadHwBp(tid, is64);
+                ClearThreadHwBp(tid, is64, suspendFirst);
         }
 
         private static bool SetThreadHwBp(uint threadId, ulong address, bool isExecute, CodeWatchMode mode, int byteSize, bool is64, bool suspendFirst)
@@ -1522,15 +1614,17 @@ namespace ByteTools_Modding_Engine.Engine
             }
         }
 
-        private static void ClearThreadHwBp(uint threadId, bool is64)
+        private static void ClearThreadHwBp(uint threadId, bool is64, bool suspendFirst = false)
         {
             nint hThread = OpenThread(THREAD_ACCESS, false, threadId);
             if (hThread == nint.Zero) return;
 
             int ctxSize = is64 ? CONTEXT64_SIZE : WOW64_CONTEXT_SIZE;
             nint rawBuf = Marshal.AllocHGlobal(ctxSize + 16);
+            bool suspended = false;
             try
             {
+                if (suspendFirst && SuspendThread(hThread) != uint.MaxValue) suspended = true;
                 nint ctx = Align16(rawBuf);
                 ZeroMemory(ctx, ctxSize);
 
@@ -1563,6 +1657,7 @@ namespace ByteTools_Modding_Engine.Engine
             }
             finally
             {
+                if (suspended) ResumeThread(hThread);
                 Marshal.FreeHGlobal(rawBuf);
                 CloseHandle(hThread);
             }
@@ -1610,15 +1705,17 @@ namespace ByteTools_Modding_Engine.Engine
             }
         }
 
-        private static void SetTrapFlag(uint threadId, bool enable, bool is64)
+        private static void SetTrapFlag(uint threadId, bool enable, bool is64, bool suspendFirst = false)
         {
             nint hThread = OpenThread(THREAD_ACCESS, false, threadId);
             if (hThread == nint.Zero) return;
 
             int ctxSize = is64 ? CONTEXT64_SIZE : WOW64_CONTEXT_SIZE;
             nint rawBuf = Marshal.AllocHGlobal(ctxSize + 16);
+            bool suspended = false;
             try
             {
+                if (suspendFirst && SuspendThread(hThread) != uint.MaxValue) suspended = true;
                 nint ctx = Align16(rawBuf);
                 ZeroMemory(ctx, ctxSize);
 
@@ -1649,6 +1746,7 @@ namespace ByteTools_Modding_Engine.Engine
             }
             finally
             {
+                if (suspended) ResumeThread(hThread);
                 Marshal.FreeHGlobal(rawBuf);
                 CloseHandle(hThread);
             }

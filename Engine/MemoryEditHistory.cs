@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Collections.Generic;
@@ -68,6 +68,8 @@ namespace ByteTools_Modding_Engine.Engine
                 Address = address,
                 ValueType = ScanValueType.Byte,
                 OriginalBytes = beforeBytes,
+                BitMask = bitMask,
+                OldBitValue = oldBit,
                 BeforeText = oldBit ? "1 (bit)" : "0 (bit)",
                 AfterText = newValue ? "1 (bit)" : "0 (bit)"
             });
@@ -87,8 +89,7 @@ namespace ByteTools_Modding_Engine.Engine
                 _history.RemoveAt(_history.Count - 1);
             }
 
-            if (snap.OriginalBytes.Length == 0) return false;
-            bool ok = _process.WriteBytes(snap.Address, snap.OriginalBytes);
+            bool ok = RestoreSnapshot(snap);
             if (ok) restored = snap;
             return ok;
         }
@@ -108,12 +109,18 @@ namespace ByteTools_Modding_Engine.Engine
             int restoredCount = 0;
             for (int i = toRestore.Count - 1; i >= 0; i--)
             {
-                MemoryEditSnapshot snap = toRestore[i];
-                if (snap.OriginalBytes.Length > 0 && _process.WriteBytes(snap.Address, snap.OriginalBytes))
+                if (RestoreSnapshot(toRestore[i]))
                     restoredCount++;
             }
 
             return restoredCount;
+        }
+
+        private bool RestoreSnapshot(MemoryEditSnapshot snap)
+        {
+            if (snap.BitMask != 0 && snap.BitMask != 0xFF)
+                return _process.WriteBit(snap.Address, snap.BitMask, snap.OldBitValue);
+            return snap.OriginalBytes.Length > 0 && _process.WriteBytes(snap.Address, snap.OriginalBytes);
         }
 
         public IReadOnlyList<MemoryEditSnapshot> GetRecent(int max = 50)

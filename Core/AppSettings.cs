@@ -14,6 +14,7 @@ namespace ByteTools_Modding_Engine.Core
         public bool AutoVerifyCandidates { get; set; } = true;
         public bool AutoClimbPointers { get; set; } = false;
         public bool AutoAnchorUnrealEngine { get; set; } = true;
+        public bool AutoAnchorUnityEngine { get; set; } = true;
         public bool ScanMappedMemory { get; set; } = false;
         public bool SkipUnpagedMemory { get; set; } = false;
         public bool EnableVehDebugger { get; set; } = false;

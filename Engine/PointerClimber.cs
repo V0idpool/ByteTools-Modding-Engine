@@ -631,6 +631,7 @@ namespace ByteTools_Modding_Engine.Engine
         {
             if (string.IsNullOrWhiteSpace(key)) return false;
             return key.StartsWith("CAVE:", StringComparison.OrdinalIgnoreCase) ||
+                   key.StartsWith("UNITY:", StringComparison.OrdinalIgnoreCase) ||
                    key.Equals("UE:LocalPlayer", StringComparison.OrdinalIgnoreCase) ||
                    key.Equals("UE:GameInstance", StringComparison.OrdinalIgnoreCase);
         }
@@ -640,7 +641,9 @@ namespace ByteTools_Modding_Engine.Engine
             if (string.IsNullOrWhiteSpace(key)) return 0;
             if (key.StartsWith("CAVE:", StringComparison.OrdinalIgnoreCase)) return 5;
             if (key.Equals("UE:LocalPlayer", StringComparison.OrdinalIgnoreCase)) return 4;
+            if (key.StartsWith("UNITY:Singleton:", StringComparison.OrdinalIgnoreCase)) return 4;
             if (key.Equals("UE:GameInstance", StringComparison.OrdinalIgnoreCase)) return 3;
+            if (key.StartsWith("UNITY:", StringComparison.OrdinalIgnoreCase)) return 3;
             if (key.Equals("UE:PlayerController", StringComparison.OrdinalIgnoreCase)) return 2;
             if (key.Equals("UE:GWorld", StringComparison.OrdinalIgnoreCase)) return 1;
             return 1;

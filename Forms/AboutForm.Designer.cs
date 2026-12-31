@@ -1,4 +1,4 @@
-﻿#pragma warning disable WFO1000
+#pragma warning disable WFO1000
 #nullable enable
 
 using System.Drawing;
@@ -19,7 +19,6 @@ namespace ByteTools_Modding_Engine
         private BTPanel pnlDetails = null!;
         private BTPanel pnlSupport = null!;
         private BTButton btnDonate = null!;
-        private BTButton btnPatreon = null!;
         private BTButton btnSourceCode = null!;
         private BTButton btnClose = null!;
         private BTNotesView txtAboutInfo;
@@ -61,20 +60,20 @@ namespace ByteTools_Modding_Engine
             frameAbout.AllowMaximize = false;
             frameAbout.AppIcon = Properties.Resources.btlogo1;
             frameAbout.AppIconSize = 28;
-            frameAbout.AppTitle = "ABOUT BYTETOOLS";
-            frameAbout.BackColor = Color.FromArgb(9, 9, 12);
+            frameAbout.AppTitle = "About ByteTools";
+            frameAbout.BackColor = Color.FromArgb(11, 12, 16);
             frameAbout.Controls.Add(pnlSupport);
             frameAbout.Controls.Add(pnlDetails);
             frameAbout.Controls.Add(pnlBrand);
             frameAbout.Dock = DockStyle.Fill;
             frameAbout.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            frameAbout.ForeColor = Color.FromArgb(238, 238, 242);
+            frameAbout.ForeColor = Color.FromArgb(238, 240, 244);
             frameAbout.Location = new Point(0, 0);
             frameAbout.Name = "frameAbout";
             frameAbout.Padding = new Padding(1, 45, 1, 1);
             frameAbout.Size = new Size(560, 517);
-            frameAbout.StatusBadge = "V2.2.0";
-            frameAbout.StatusColor = Color.FromArgb(52, 204, 126);
+            frameAbout.StatusBadge = "v2.2.0";
+            frameAbout.StatusColor = Color.FromArgb(48, 186, 118);
             frameAbout.TabIndex = 0;
             // 
             // pnlSupport
@@ -86,9 +85,9 @@ namespace ByteTools_Modding_Engine
             pnlSupport.Controls.Add(btnSourceCode);
             pnlSupport.Controls.Add(btnDonate);
             pnlSupport.Font = new Font("Segoe UI", 9F);
-            pnlSupport.ForeColor = Color.FromArgb(238, 238, 242);
+            pnlSupport.ForeColor = Color.FromArgb(238, 240, 244);
             pnlSupport.HeaderMeta = "";
-            pnlSupport.HeaderTitle = "SUPPORT DEVELOPMENT";
+            pnlSupport.HeaderTitle = "Support";
             pnlSupport.Location = new Point(14, 390);
             pnlSupport.Name = "pnlSupport";
             pnlSupport.Padding = new Padding(12, 38, 12, 12);
@@ -101,12 +100,12 @@ namespace ByteTools_Modding_Engine
             btnDocs.BackColor = Color.Transparent;
             btnDocs.ChamferSize = 6;
             btnDocs.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnDocs.Icon = BTIcon.Pin;
-            btnDocs.Location = new Point(298, 43);
+            btnDocs.Icon = BTIcon.Globe;
+            btnDocs.Location = new Point(298, 44);
             btnDocs.Name = "btnDocs";
             btnDocs.Size = new Size(110, 34);
             btnDocs.TabIndex = 4;
-            btnDocs.Text = "DOCS";
+            btnDocs.Text = "Docs";
             btnDocs.Tone = BTButtonTone.Secondary;
             btnDocs.Click += btnDocs_Click;
             // 
@@ -119,7 +118,7 @@ namespace ByteTools_Modding_Engine
             btnClose.Name = "btnClose";
             btnClose.Size = new Size(106, 34);
             btnClose.TabIndex = 3;
-            btnClose.Text = "CLOSE";
+            btnClose.Text = "Close";
             btnClose.Tone = BTButtonTone.Ghost;
             btnClose.Click += btnClose_Click;
             // 
@@ -133,7 +132,7 @@ namespace ByteTools_Modding_Engine
             btnSourceCode.Name = "btnSourceCode";
             btnSourceCode.Size = new Size(137, 34);
             btnSourceCode.TabIndex = 2;
-            btnSourceCode.Text = "SOURCE CODE";
+            btnSourceCode.Text = "Source Code";
             btnSourceCode.Tone = BTButtonTone.Secondary;
             btnSourceCode.Click += btnSourceCode_Click;
             // 
@@ -147,7 +146,7 @@ namespace ByteTools_Modding_Engine
             btnDonate.Name = "btnDonate";
             btnDonate.Size = new Size(137, 34);
             btnDonate.TabIndex = 0;
-            btnDonate.Text = "DONATE";
+            btnDonate.Text = "Donate";
             btnDonate.Tone = BTButtonTone.Primary;
             btnDonate.Click += btnDonate_Click;
             // 
@@ -157,9 +156,9 @@ namespace ByteTools_Modding_Engine
             pnlDetails.ChamferSize = 8;
             pnlDetails.Controls.Add(txtAboutInfo);
             pnlDetails.Font = new Font("Segoe UI", 9F);
-            pnlDetails.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlDetails.HeaderMeta = "SINGLE-PLAYER ONLY  |  GPLv3";
-            pnlDetails.HeaderTitle = "ABOUT BYTETOOLS";
+            pnlDetails.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlDetails.HeaderMeta = "Single-player only · GPLv3";
+            pnlDetails.HeaderTitle = "About";
             pnlDetails.Location = new Point(14, 206);
             pnlDetails.Name = "pnlDetails";
             pnlDetails.Padding = new Padding(12, 38, 12, 12);
@@ -169,9 +168,9 @@ namespace ByteTools_Modding_Engine
             // 
             // txtAboutInfo
             // 
-            txtAboutInfo.BackColor = Color.FromArgb(11, 11, 15);
+            txtAboutInfo.BackColor = Color.FromArgb(13, 14, 19);
             txtAboutInfo.Font = new Font("Segoe UI", 8.75F);
-            txtAboutInfo.ForeColor = Color.FromArgb(240, 241, 246);
+            txtAboutInfo.ForeColor = Color.FromArgb(238, 240, 244);
             txtAboutInfo.Location = new Point(12, 41);
             txtAboutInfo.Name = "txtAboutInfo";
             txtAboutInfo.Size = new Size(508, 120);
@@ -186,7 +185,7 @@ namespace ByteTools_Modding_Engine
             pnlBrand.Controls.Add(lblTitle);
             pnlBrand.Controls.Add(picLogo);
             pnlBrand.Font = new Font("Segoe UI", 9F);
-            pnlBrand.ForeColor = Color.FromArgb(238, 238, 242);
+            pnlBrand.ForeColor = Color.FromArgb(238, 240, 244);
             pnlBrand.HeaderMeta = "";
             pnlBrand.HeaderTitle = "";
             pnlBrand.Location = new Point(14, 56);
@@ -199,7 +198,7 @@ namespace ByteTools_Modding_Engine
             // lblTagline
             // 
             lblTagline.Font = new Font("Segoe UI", 8.5F);
-            lblTagline.ForeColor = Color.FromArgb(168, 172, 186);
+            lblTagline.ForeColor = Color.FromArgb(164, 169, 182);
             lblTagline.Location = new Point(96, 66);
             lblTagline.Name = "lblTagline";
             lblTagline.Size = new Size(422, 59);
@@ -208,19 +207,19 @@ namespace ByteTools_Modding_Engine
             // 
             // lblStudio
             // 
-            lblStudio.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            lblStudio.ForeColor = Color.FromArgb(228, 56, 72);
+            lblStudio.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            lblStudio.ForeColor = Color.FromArgb(224, 54, 70);
             lblStudio.Location = new Point(96, 44);
             lblStudio.Name = "lblStudio";
             lblStudio.Size = new Size(422, 18);
             lblStudio.TabIndex = 3;
-            lblStudio.Text = "GAME MODDING TOOL";
+            lblStudio.Text = "Single-Player Modding Engine";
             lblStudio.UseMnemonic = false;
             // 
             // lblTitle
             // 
             lblTitle.Font = new Font("Segoe UI", 13.5F, FontStyle.Bold);
-            lblTitle.ForeColor = Color.FromArgb(240, 241, 246);
+            lblTitle.ForeColor = Color.FromArgb(238, 240, 244);
             lblTitle.Location = new Point(94, 14);
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(314, 28);
@@ -242,7 +241,7 @@ namespace ByteTools_Modding_Engine
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(9, 9, 12);
+            BackColor = Color.FromArgb(11, 12, 16);
             ClientSize = new Size(560, 517);
             Controls.Add(frameAbout);
             FormBorderStyle = FormBorderStyle.None;

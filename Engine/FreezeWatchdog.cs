@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Collections.Generic;
@@ -16,6 +16,7 @@ namespace ByteTools_Modding_Engine.Engine
         private readonly CodeCaveManager? _caveManager;
         private readonly object _entriesLock = new();
         private readonly List<WatchEntry> _entries = new();
+        private WatchEntry[] _snapshot = Array.Empty<WatchEntry>();
         private CancellationTokenSource? _cts;
         private Thread? _worker;
 
@@ -28,10 +29,9 @@ namespace ByteTools_Modding_Engine.Engine
             _caveManager = caveManager;
         }
 
-        public IReadOnlyList<WatchEntry> GetSnapshot()
-        {
-            lock (_entriesLock) return _entries.ToList();
-        }
+        private void RebuildSnapshotLocked() => _snapshot = _entries.ToArray();
+
+        public IReadOnlyList<WatchEntry> GetSnapshot() => Volatile.Read(ref _snapshot);
 
         public void SetEntries(IEnumerable<WatchEntry> entries)
         {
@@ -39,6 +39,7 @@ namespace ByteTools_Modding_Engine.Engine
             {
                 _entries.Clear();
                 _entries.AddRange(entries);
+                RebuildSnapshotLocked();
             }
         }
 
@@ -49,120 +50,137 @@ namespace ByteTools_Modding_Engine.Engine
                 int idx = _entries.FindIndex(e => e.Id == entry.Id);
                 if (idx >= 0) _entries[idx] = entry;
                 else _entries.Add(entry);
+                RebuildSnapshotLocked();
             }
         }
 
         public void RemoveEntry(string id)
         {
-            lock (_entriesLock) _entries.RemoveAll(e => e.Id == id);
+            lock (_entriesLock)
+            {
+                _entries.RemoveAll(e => e.Id == id);
+                RebuildSnapshotLocked();
+            }
         }
 
         public void Clear()
         {
-            lock (_entriesLock) _entries.Clear();
+            lock (_entriesLock)
+            {
+                _entries.Clear();
+                RebuildSnapshotLocked();
+            }
         }
 
         public void Start()
         {
             Stop();
             var cts = new CancellationTokenSource();
-            _cts = cts;
-            _worker = new Thread(() => RunLoop(cts.Token))
+            Volatile.Write(ref _cts, cts);
+            var worker = new Thread(() => RunLoop(cts))
             {
                 IsBackground = true,
                 Priority = ThreadPriority.BelowNormal
             };
-            _worker.Start();
+            Volatile.Write(ref _worker, worker);
+            worker.Start();
         }
 
         public void Stop()
         {
-            CancellationTokenSource? cts = _cts;
-            Thread? worker = _worker;
-            _cts = null;
-            _worker = null;
+            CancellationTokenSource? cts = Interlocked.Exchange(ref _cts, null);
+            Thread? worker = Interlocked.Exchange(ref _worker, null);
 
             if (cts is not null)
             {
-                try { cts.Cancel(); } catch { }
+                try { cts.Cancel(); } catch (ObjectDisposedException) { }
             }
 
-            if (worker is not null && worker.IsAlive)
+            if (worker is not null && worker.IsAlive && Thread.CurrentThread != worker)
             {
                 try { worker.Join(500); } catch { }
             }
-
-            cts?.Dispose();
         }
 
-        private void RunLoop(CancellationToken ct)
+        private void RunLoop(CancellationTokenSource cts)
         {
+            CancellationToken ct = cts.Token;
             bool wasAttached = _process.IsAttached;
             int tickCounter = 0;
+            bool anyChanged = false;
 
-            while (!ct.IsCancellationRequested)
+            try
             {
-                try
+                while (!ct.IsCancellationRequested)
                 {
-                    if (!_process.IsAttached)
+                    try
                     {
-                        if (wasAttached)
+                        if (!_process.IsAttached)
                         {
-                            wasAttached = false;
-                            TargetProcessExited?.Invoke();
+                            if (wasAttached)
+                            {
+                                wasAttached = false;
+                                TargetProcessExited?.Invoke();
+                            }
+                            if (ct.WaitHandle.WaitOne(250)) break;
+                            continue;
                         }
-                        if (ct.WaitHandle.WaitOne(250)) break;
-                        continue;
+
+                        wasAttached = true;
+                        tickCounter++;
+                        bool recheckPointers = (tickCounter % 15) == 0;
+
+                        WatchEntry[] list = Volatile.Read(ref _snapshot);
+                        bool safeBounds = AppSettings.Current.SafeFreezeBounds;
+
+                        for (int i = 0; i < list.Length && !ct.IsCancellationRequested; i++)
+                        {
+                            if (ProcessEntryTick(list[i], recheckPointers, safeBounds))
+                                anyChanged = true;
+                        }
+
+                        if (anyChanged && (tickCounter % 3) == 0)
+                        {
+                            anyChanged = false;
+                            EntriesUpdated?.Invoke();
+                        }
                     }
-
-                    wasAttached = true;
-                    tickCounter++;
-                    bool recheckPointers = (tickCounter % 15) == 0;
-
-                    List<WatchEntry> list;
-                    lock (_entriesLock) list = _entries.ToList();
-
-                    bool safeBounds = AppSettings.Current.SafeFreezeBounds;
-
-                    for (int i = 0; i < list.Count && !ct.IsCancellationRequested; i++)
+                    catch (Exception ex)
                     {
-                        ProcessEntryTick(list[i], recheckPointers, safeBounds);
+                        ExceptionHandler.LogError(ex);
                     }
 
-                    if ((tickCounter % 3) == 0)
-                    {
-                        EntriesUpdated?.Invoke();
-                    }
+                    if (ct.WaitHandle.WaitOne(Math.Clamp(AppSettings.Current.FreezeIntervalMs, 15, 1000)))
+                        break;
                 }
-                catch (Exception ex)
-                {
-                    ExceptionHandler.LogError(ex);
-                }
-
-                if (ct.WaitHandle.WaitOne(Math.Clamp(AppSettings.Current.FreezeIntervalMs, 15, 1000)))
-                    break;
+            }
+            finally
+            {
+                cts.Dispose();
             }
         }
 
-        private void ProcessEntryTick(WatchEntry entry, bool recheckPointers, bool safeBounds)
+        private bool ProcessEntryTick(WatchEntry entry, bool recheckPointers, bool safeBounds)
         {
             lock (entry.SyncRoot)
             {
-                if (_caveManager is not null && _caveManager.TryReadCapturedAddress(entry.Id, out ulong caveAddr))
-                {
-                    entry.CurrentAddress = caveAddr;
-                }
+                ulong prevAddr = entry.CurrentAddress;
+                string prevVal = entry.CurrentValue;
+                bool prevPaused = entry.FreezePausedByWatchdog;
 
-                if ((entry.CurrentAddress < 0x10000UL || recheckPointers) && entry.PointerChains.Count > 0)
-                {
+                if (_caveManager is not null && _caveManager.TryReadCapturedAddress(entry.Id, out ulong caveAddr))
+                    entry.CurrentAddress = caveAddr;
+
+                if (entry.CurrentAddress < 0x10000UL && entry.PointerChains.Count > 0)
                     TryHealPointerLocked(entry);
-                }
+                else if (recheckPointers && entry.PointerChains.Count > 0)
+                    TryRefreshPrimaryChainLocked(entry);
 
                 if (entry.CurrentAddress < 0x10000UL)
                 {
-                    entry.CurrentValue = "UNRESOLVED";
+                    entry.CurrentValue = "Unresolved";
                     entry.FreezePausedByWatchdog = entry.Frozen;
-                    return;
+                    return HasChanged(entry, prevAddr, prevVal, prevPaused);
                 }
 
                 if (entry.IsBitField)
@@ -172,9 +190,9 @@ namespace ByteTools_Modding_Engine.Engine
                         if (!(entry.PointerChains.Count > 0 && TryHealPointerLocked(entry) &&
                               _process.ReadBit(entry.CurrentAddress, entry.BitMask, out liveBit)))
                         {
-                            entry.CurrentValue = "UNREADABLE";
+                            entry.CurrentValue = "Unreadable";
                             entry.FreezePausedByWatchdog = entry.Frozen;
-                            return;
+                            return HasChanged(entry, prevAddr, prevVal, prevPaused);
                         }
                     }
 
@@ -182,7 +200,8 @@ namespace ByteTools_Modding_Engine.Engine
 
                     if (entry.Frozen && !string.IsNullOrWhiteSpace(entry.FrozenValue))
                     {
-                        bool targetBit = entry.FrozenValue is "1" or "true" or "True" or "TRUE";
+                        string trimmed = entry.FrozenValue.Trim();
+                        bool targetBit = trimmed == "1" || trimmed.Equals("true", StringComparison.OrdinalIgnoreCase);
                         if (liveBit != targetBit)
                         {
                             _process.WriteBit(entry.CurrentAddress, entry.BitMask, targetBit);
@@ -192,48 +211,84 @@ namespace ByteTools_Modding_Engine.Engine
 
                     entry.CurrentValue = liveBit ? "1" : "0";
                     entry.LastUpdatedUtc = DateTime.UtcNow;
-                    return;
+                    return HasChanged(entry, prevAddr, prevVal, prevPaused);
                 }
+
                 if (!_process.ReadValue(entry.CurrentAddress, entry.ValueType, out double liveVal, out _))
                 {
-                    if (entry.PointerChains.Count > 0 && TryHealPointerLocked(entry))
+                    if (!(entry.PointerChains.Count > 0 && TryHealPointerLocked(entry) &&
+                          _process.ReadValue(entry.CurrentAddress, entry.ValueType, out liveVal, out _)))
                     {
-                        if (!_process.ReadValue(entry.CurrentAddress, entry.ValueType, out liveVal, out _))
-                        {
-                            entry.CurrentValue = "UNREADABLE";
-                            entry.FreezePausedByWatchdog = entry.Frozen;
-                            return;
-                        }
-                    }
-                    else
-                    {
-                        entry.CurrentValue = "UNREADABLE";
+                        entry.CurrentValue = "Unreadable";
                         entry.FreezePausedByWatchdog = entry.Frozen;
-                        return;
+                        return HasChanged(entry, prevAddr, prevVal, prevPaused);
                     }
                 }
 
                 if (safeBounds && !IsWithinSanityBounds(entry, liveVal))
                 {
-                    entry.CurrentValue = ValueCodec.FormatNumber(entry.ValueType, liveVal);
-                    entry.FreezePausedByWatchdog = entry.Frozen;
-                    return;
+                    if (entry.PointerChains.Count > 0 && TryHealPointerLocked(entry) &&
+                        _process.ReadValue(entry.CurrentAddress, entry.ValueType, out double healedVal, out _) &&
+                        IsWithinSanityBounds(entry, healedVal))
+                    {
+                        liveVal = healedVal;
+                    }
+                    else
+                    {
+                        entry.CurrentValue = ValueCodec.FormatNumber(entry.ValueType, liveVal);
+                        entry.FreezePausedByWatchdog = entry.Frozen;
+                        return HasChanged(entry, prevAddr, prevVal, prevPaused);
+                    }
                 }
 
                 entry.FreezePausedByWatchdog = false;
 
                 if (entry.Frozen && !string.IsNullOrWhiteSpace(entry.FrozenValue) &&
-                    ValueCodec.TryParseDouble(entry.FrozenValue, out double desired) &&
-                    Math.Abs(liveVal - desired) > 0.001)
+                    ValueCodec.TryParseDouble(entry.FrozenValue, out double desired))
                 {
-                    _process.WriteNumber(entry.CurrentAddress, entry.ValueType, desired);
-                    liveVal = desired;
+                    if (safeBounds && !IsWithinSanityBounds(entry, desired))
+                        entry.FreezePausedByWatchdog = true;
+                    else if (Math.Abs(liveVal - desired) > 0.001)
+                    {
+                        _process.WriteNumber(entry.CurrentAddress, entry.ValueType, desired);
+                        liveVal = desired;
+                    }
                 }
 
                 entry.CurrentValue = ValueCodec.FormatNumber(entry.ValueType, liveVal);
                 entry.LastUpdatedUtc = DateTime.UtcNow;
+                return HasChanged(entry, prevAddr, prevVal, prevPaused);
             }
         }
+
+        private void TryRefreshPrimaryChainLocked(WatchEntry entry)
+        {
+            PointerChain primary = entry.PointerChains[0];
+            if (!_process.ResolvePointerChain(primary, out ulong resolved) || resolved == entry.CurrentAddress)
+                return;
+
+            if (entry.IsBitField)
+            {
+                if (_process.ReadBit(resolved, entry.BitMask, out bool bitVal))
+                {
+                    entry.CurrentAddress = resolved;
+                    primary.LastValidValue = bitVal ? "1" : "0";
+                }
+                return;
+            }
+
+            if (_process.ReadValue(resolved, entry.ValueType, out double val, out _) &&
+                IsWithinSanityBounds(entry, val))
+            {
+                entry.CurrentAddress = resolved;
+                primary.LastValidValue = ValueCodec.FormatNumber(entry.ValueType, val);
+            }
+        }
+
+        private static bool HasChanged(WatchEntry e, ulong prevAddr, string prevVal, bool prevPaused) =>
+            e.CurrentAddress != prevAddr ||
+            !string.Equals(e.CurrentValue, prevVal, StringComparison.Ordinal) ||
+            e.FreezePausedByWatchdog != prevPaused;
 
         private bool TryHealPointerLocked(WatchEntry entry)
         {

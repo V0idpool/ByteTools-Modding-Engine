@@ -1,4 +1,4 @@
-﻿#pragma warning disable WFO1000
+#pragma warning disable WFO1000
 #nullable enable
 
 using System.Drawing;
@@ -19,6 +19,8 @@ namespace ByteTools_Modding_Engine
         private ToolStripMenuItem mHitNudge = null!;
         private ToolStripMenuItem mHitTrace = null!;
         private ToolStripMenuItem mHitDissect = null!;
+        private ToolStripMenuItem mHitBrowseMem = null!;
+        private ToolStripMenuItem mHitFindUnityObj = null!;
         private ToolStripSeparator mHitSep2 = null!;
         private ToolStripMenuItem mHitCopy = null!;
         private ToolStripMenuItem mHitSelectAll = null!;
@@ -31,11 +33,19 @@ namespace ByteTools_Modding_Engine
         private ToolStripMenuItem mWatchPersist = null!;
         private ToolStripMenuItem mWatchTrace = null!;
         private ToolStripMenuItem mWatchDissect = null!;
+        private ToolStripMenuItem mWatchBrowseMem = null!;
+        private ToolStripMenuItem mWatchFindUnityObj = null!;
         private ToolStripSeparator mWatchSep2 = null!;
         private ToolStripMenuItem mWatchCopy = null!;
         private ToolStripMenuItem mWatchSelectAll = null!;
         private ToolStripSeparator mWatchSep3 = null!;
         private ToolStripMenuItem mWatchDelete = null!;
+        private BTContextMenu ctxGridCodeHits = null!;
+        private ToolStripMenuItem mCodeBrowseMem = null!;
+        private ToolStripMenuItem mCodeInspectBase = null!;
+        private ToolStripMenuItem mCodeNop = null!;
+        private ToolStripSeparator mCodeSep1 = null!;
+        private ToolStripMenuItem mCodeCopyAddr = null!;
         private DataGridViewTextBoxColumn colHitAddress = null!;
         private DataGridViewTextBoxColumn colHitType = null!;
         private DataGridViewTextBoxColumn colHitValue = null!;
@@ -233,6 +243,34 @@ namespace ByteTools_Modding_Engine
         private BTButton btnUeOpenSelectedObj = null!;
         private BTPanel pnlUeTreeHost = null!;
         private TreeView treeUeObjects = null!;
+        private BTButton btnModeUnityTree = null!;
+        private BTButton btnUnityInitReflect = null!;
+        private Panel pnlDissectUnityContainer = null!;
+        private BTPanel pnlUnityTreeTop = null!;
+        private BTTextBox txtUnityRootExpr = null!;
+        private BTButton btnUnityInspectRoot = null!;
+        private BTButton btnUnityLoadSingletons = null!;
+        private BTButton btnUnityLoadScene = null!;
+        private BTButton btnUnityRefreshTree = null!;
+        private BTToggle tglUnityLiveRefresh = null!;
+        private BTButton btnUnityOpenRaw = null!;
+        private BTTextBox txtUnityPropFilter = null!;
+        private BTButton btnUnityFindProp = null!;
+        private BTTextBox txtUnityEditVal = null!;
+        private BTButton btnUnityWriteVal = null!;
+        private BTButton btnUnityAddChain = null!;
+        private BTButton btnUnityDumpClass = null!;
+        private Label lblUnityNodeInfo = null!;
+        private BTComboBox cmbUnitySearchScope = null!;
+        private BTTextBox txtUnityObjSearch = null!;
+        private BTButton btnUnityObjSearch = null!;
+        private BTComboBox cmbUnityObjResults = null!;
+        private BTButton btnUnityOpenSelectedObj = null!;
+        private BTPanel pnlUnityTreeHost = null!;
+        private TreeView treeUnityObjects = null!;
+        private BTButton btnDumpUnitySdk = null!;
+        private BTButton btnDumpUnityJson = null!;
+        private BTToggle tglAutoUnityAnchor = null!;
         private Panel pnlPageCodeLab = null!;
         private BTPanel pnlCodeTop = null!;
         private BTTextBox txtCodeWatchAddr = null!;
@@ -368,9 +406,6 @@ namespace ByteTools_Modding_Engine
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle5 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle6 = new DataGridViewCellStyle();
@@ -383,6 +418,9 @@ namespace ByteTools_Modding_Engine
             DataGridViewCellStyle dataGridViewCellStyle13 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle14 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle15 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle16 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle17 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle18 = new DataGridViewCellStyle();
@@ -399,6 +437,64 @@ namespace ByteTools_Modding_Engine
             aboutButton = new BTButton();
             pnlContent = new Panel();
             pnlPages = new Panel();
+            pnlPageWatch = new Panel();
+            pnlWatchGridHost = new BTPanel();
+            gridWatch = new BTDataGrid();
+            colWatchFreeze = new DataGridViewTextBoxColumn();
+            colWatchGroup = new DataGridViewTextBoxColumn();
+            colWatchLabel = new DataGridViewTextBoxColumn();
+            colWatchType = new DataGridViewTextBoxColumn();
+            colWatchValue = new DataGridViewTextBoxColumn();
+            colWatchHotkey = new DataGridViewTextBoxColumn();
+            colWatchAddress = new DataGridViewTextBoxColumn();
+            colWatchPersist = new DataGridViewTextBoxColumn();
+            colWatchStatus = new DataGridViewTextBoxColumn();
+            ctxGridWatch = new BTContextMenu();
+            mWatchChange = new ToolStripMenuItem();
+            mWatchRename = new ToolStripMenuItem();
+            mWatchFreeze = new ToolStripMenuItem();
+            mWatchSep1 = new ToolStripSeparator();
+            mWatchPersist = new ToolStripMenuItem();
+            mWatchTrace = new ToolStripMenuItem();
+            mWatchDissect = new ToolStripMenuItem();
+            mWatchFindUnityObj = new ToolStripMenuItem();
+            mWatchBrowseMem = new ToolStripMenuItem();
+            mWatchSep2 = new ToolStripSeparator();
+            mWatchCopy = new ToolStripMenuItem();
+            mWatchSelectAll = new ToolStripMenuItem();
+            mWatchSep3 = new ToolStripSeparator();
+            mWatchDelete = new ToolStripMenuItem();
+            pnlTableBar = new Panel();
+            lblTableSummary = new Label();
+            btnMakePortable = new BTButton();
+            btnExportCt = new BTButton();
+            btnExportBvt = new BTButton();
+            btnImportTable = new BTButton();
+            cmbWatchGroupFilter = new BTComboBox();
+            pnlWatchTop = new BTPanel();
+            btnRemoveWatch = new BTButton();
+            btnRunCtScript = new BTButton();
+            btnDissectWatch = new BTButton();
+            btnTraceWatchWriter = new BTButton();
+            btnReResolveAll = new BTButton();
+            btnClimbPointer = new BTButton();
+            btnUndoWrite = new BTButton();
+            btnToggleFreeze = new BTButton();
+            btnSetWatchValue = new BTButton();
+            btnRestoreAllWrites = new BTButton();
+            btnApplyHotkey = new BTButton();
+            txtHotkeyStep = new BTTextBox();
+            lblHotkeyStep = new Label();
+            cmbHotkeyAction = new BTComboBox();
+            lblHotkeyAction = new Label();
+            hkWatchEntry = new BTHotkeyBox();
+            lblWatchHotkey = new Label();
+            txtWatchValue = new BTTextBox();
+            lblWatchValue = new Label();
+            txtWatchLabel = new BTTextBox();
+            lblWatchLabel = new Label();
+            txtWatchGroup = new BTTextBox();
+            lblWatchGroup = new Label();
             pnlPageEasy = new Panel();
             pnlEasyResults = new BTPanel();
             gridHits = new BTDataGrid();
@@ -415,6 +511,8 @@ namespace ByteTools_Modding_Engine
             mHitNudge = new ToolStripMenuItem();
             mHitTrace = new ToolStripMenuItem();
             mHitDissect = new ToolStripMenuItem();
+            mHitFindUnityObj = new ToolStripMenuItem();
+            mHitBrowseMem = new ToolStripMenuItem();
             mHitSep2 = new ToolStripSeparator();
             mHitCopy = new ToolStripMenuItem();
             mHitSelectAll = new ToolStripMenuItem();
@@ -460,64 +558,91 @@ namespace ByteTools_Modding_Engine
             lblStatName = new Label();
             presetBar = new BTPresetChipBar();
             wizBanner = new BTWizardBanner();
-            pnlPageSettings = new Panel();
-            pnlProfilesPanel = new BTPanel();
-            gridProfiles = new BTDataGrid();
-            colProfGame = new DataGridViewTextBoxColumn();
-            colProfExe = new DataGridViewTextBoxColumn();
-            colProfEngine = new DataGridViewTextBoxColumn();
-            colProfCount = new DataGridViewTextBoxColumn();
-            colProfAuthor = new DataGridViewTextBoxColumn();
-            colProfUpdated = new DataGridViewTextBoxColumn();
-            pnlProfileBar = new Panel();
-            btnDeleteProfile = new BTButton();
-            btnExportProfile = new BTButton();
-            btnImportProfile = new BTButton();
-            btnRefreshProfiles = new BTButton();
-            pnlSettingsTabHost = new Panel();
-            pnlSettingsGeneral = new BTPanel();
-            txtDefaultAuthor = new BTTextBox();
-            lblDefaultAuthor = new Label();
-            tglAutoUnrealAnchor = new BTToggle();
-            tglAutoLoadProfiles = new BTToggle();
-            tglAutoClimb = new BTToggle();
-            tglAutoVerify = new BTToggle();
-            tglSafeFreeze = new BTToggle();
-            pnlSettingsPerf = new BTPanel();
-            numScanChunkMb = new BTNumericStepper();
-            lblChunkMb = new Label();
-            numFreezeMs = new BTNumericStepper();
-            lblFreezeMs = new Label();
-            tglScanMappedMemory = new BTToggle();
-            tglSkipUnpagedMemory = new BTToggle();
-            pnlSettingsVeh = new BTPanel();
-            lblVehStatusNote = new Label();
-            tglEnableVehDebugger = new BTToggle();
-            pnlSettingsHotkeys = new BTPanel();
-            tglHotkeyBeep = new BTToggle();
-            tglGlobalHotkeys = new BTToggle();
-            hkScanReset = new BTHotkeyBox();
-            lblHkScanReset = new Label();
-            hkScanUnchanged = new BTHotkeyBox();
-            lblHkScanUnchanged = new Label();
-            hkScanChanged = new BTHotkeyBox();
-            lblHkScanChanged = new Label();
-            hkScanDecreased = new BTHotkeyBox();
-            lblHkScanDecreased = new Label();
-            hkScanIncreased = new BTHotkeyBox();
-            lblHkScanIncreased = new Label();
-            hkScanUnknown = new BTHotkeyBox();
-            lblHkScanUnknown = new Label();
-            hkOverlayToggle = new BTHotkeyBox();
-            lblHkOverlayToggle = new Label();
-            pnlSettingsTabBar = new Panel();
-            btnCheckUpdates = new BTButton();
-            btnSaveSettings = new BTButton();
-            btnSetTabVeh = new BTButton();
-            btnSetTabHotkeys = new BTButton();
-            btnSetTabPerf = new BTButton();
-            btnSetTabGeneral = new BTButton();
+            pnlPageCodeLab = new Panel();
+            pnlCodeBottom = new Panel();
+            pnlAaStudioHost = new BTPanel();
+            txtAaScript = new TextBox();
+            pnlAaBar = new Panel();
+            btnAaTemplate = new BTButton();
+            btnLoadCtScript = new BTButton();
+            btnStopAaScript = new BTButton();
+            btnRunAaScript = new BTButton();
+            pnlCodeTraceHost = new BTPanel();
+            txtCodeDisasm = new TextBox();
+            pnlCodeHitsHost = new BTPanel();
+            gridCodeHits = new BTDataGrid();
+            colCodeHitsCount = new DataGridViewTextBoxColumn();
+            colCodeHitsLocation = new DataGridViewTextBoxColumn();
+            colCodeHitsInstruction = new DataGridViewTextBoxColumn();
+            colCodeHitsBytes = new DataGridViewTextBoxColumn();
+            colCodeHitsBaseReg = new DataGridViewTextBoxColumn();
+            colCodeHitsOffset = new DataGridViewTextBoxColumn();
+            ctxGridCodeHits = new BTContextMenu();
+            mCodeBrowseMem = new ToolStripMenuItem();
+            mCodeInspectBase = new ToolStripMenuItem();
+            mCodeNop = new ToolStripMenuItem();
+            mCodeSep1 = new ToolStripSeparator();
+            mCodeCopyAddr = new ToolStripMenuItem();
+            pnlCodeTop = new BTPanel();
+            btnCodeRestorePatches = new BTButton();
+            btnCodeMakeRoot = new BTButton();
+            btnCodeInspectBase = new BTButton();
+            btnCodeOverride = new BTButton();
+            txtCodeOverrideVal = new BTTextBox();
+            btnCodeNop = new BTButton();
+            lblCodeEngineMode = new Label();
+            btnStopCodeWatch = new BTButton();
+            btnStartCodeWatch = new BTButton();
+            numCodeWatchSec = new BTNumericStepper();
+            cmbCodeWatchMode = new BTComboBox();
+            txtCodeWatchAddr = new BTTextBox();
             pnlPageDissect = new Panel();
+            pnlDissectUeContainer = new Panel();
+            pnlUeTreeHost = new BTPanel();
+            treeUeObjects = new TreeView();
+            pnlUeTreeTop = new BTPanel();
+            btnUeOpenSelectedObj = new BTButton();
+            cmbUeObjResults = new BTComboBox();
+            btnUeObjSearch = new BTButton();
+            txtUeObjSearch = new BTTextBox();
+            lblUeNodeInfo = new Label();
+            btnUeAddChain = new BTButton();
+            btnUeWriteVal = new BTButton();
+            txtUeEditVal = new BTTextBox();
+            btnUeFindProp = new BTButton();
+            txtUePropFilter = new BTTextBox();
+            btnUeOpenRaw = new BTButton();
+            tglUeLiveRefresh = new BTToggle();
+            btnUeRefreshTree = new BTButton();
+            btnUeQuickPawn = new BTButton();
+            btnUeQuickWorld = new BTButton();
+            btnUeQuickEngine = new BTButton();
+            btnUeInspectRoot = new BTButton();
+            txtUeRootExpr = new BTTextBox();
+            btnUeDumpClassH = new BTButton();
+            pnlDissectUnityContainer = new Panel();
+            pnlUnityTreeHost = new BTPanel();
+            treeUnityObjects = new TreeView();
+            pnlUnityTreeTop = new BTPanel();
+            btnUnityOpenSelectedObj = new BTButton();
+            cmbUnityObjResults = new BTComboBox();
+            btnUnityObjSearch = new BTButton();
+            txtUnityObjSearch = new BTTextBox();
+            cmbUnitySearchScope = new BTComboBox();
+            lblUnityNodeInfo = new Label();
+            btnUnityDumpClass = new BTButton();
+            btnUnityAddChain = new BTButton();
+            btnUnityWriteVal = new BTButton();
+            txtUnityEditVal = new BTTextBox();
+            btnUnityFindProp = new BTButton();
+            txtUnityPropFilter = new BTTextBox();
+            btnUnityOpenRaw = new BTButton();
+            tglUnityLiveRefresh = new BTToggle();
+            btnUnityRefreshTree = new BTButton();
+            btnUnityLoadScene = new BTButton();
+            btnUnityLoadSingletons = new BTButton();
+            btnUnityInspectRoot = new BTButton();
+            txtUnityRootExpr = new BTTextBox();
             pnlDissectRawContainer = new Panel();
             pnlDissectGridHost = new BTPanel();
             gridDissect = new BTDataGrid();
@@ -552,90 +677,71 @@ namespace ByteTools_Modding_Engine
             txtDissectAddr = new BTTextBox();
             btnDissectCopyCs = new BTButton();
             btnDissectCopyCpp = new BTButton();
-            pnlDissectUeContainer = new Panel();
-            pnlUeTreeHost = new BTPanel();
-            treeUeObjects = new TreeView();
-            pnlUeTreeTop = new BTPanel();
-            btnUeOpenSelectedObj = new BTButton();
-            cmbUeObjResults = new BTComboBox();
-            btnUeObjSearch = new BTButton();
-            txtUeObjSearch = new BTTextBox();
-            lblUeNodeInfo = new Label();
-            btnUeAddChain = new BTButton();
-            btnUeWriteVal = new BTButton();
-            txtUeEditVal = new BTTextBox();
-            btnUeFindProp = new BTButton();
-            txtUePropFilter = new BTTextBox();
-            btnUeOpenRaw = new BTButton();
-            tglUeLiveRefresh = new BTToggle();
-            btnUeRefreshTree = new BTButton();
-            btnUeQuickPawn = new BTButton();
-            btnUeQuickWorld = new BTButton();
-            btnUeQuickEngine = new BTButton();
-            btnUeInspectRoot = new BTButton();
-            txtUeRootExpr = new BTTextBox();
-            btnUeDumpClassH = new BTButton();
             pnlDissectModeBar = new Panel();
             lblUeReflectStatus = new Label();
+            btnUnityInitReflect = new BTButton();
             btnUeInitReflect = new BTButton();
+            btnModeUnityTree = new BTButton();
             btnModeUeTree = new BTButton();
             btnModeRawStruct = new BTButton();
-            pnlPageWatch = new Panel();
-            pnlWatchGridHost = new BTPanel();
-            gridWatch = new BTDataGrid();
-            colWatchFreeze = new DataGridViewTextBoxColumn();
-            colWatchGroup = new DataGridViewTextBoxColumn();
-            colWatchLabel = new DataGridViewTextBoxColumn();
-            colWatchType = new DataGridViewTextBoxColumn();
-            colWatchValue = new DataGridViewTextBoxColumn();
-            colWatchHotkey = new DataGridViewTextBoxColumn();
-            colWatchAddress = new DataGridViewTextBoxColumn();
-            colWatchPersist = new DataGridViewTextBoxColumn();
-            colWatchStatus = new DataGridViewTextBoxColumn();
-            ctxGridWatch = new BTContextMenu();
-            mWatchChange = new ToolStripMenuItem();
-            mWatchRename = new ToolStripMenuItem();
-            mWatchFreeze = new ToolStripMenuItem();
-            mWatchSep1 = new ToolStripSeparator();
-            mWatchPersist = new ToolStripMenuItem();
-            mWatchTrace = new ToolStripMenuItem();
-            mWatchDissect = new ToolStripMenuItem();
-            mWatchSep2 = new ToolStripSeparator();
-            mWatchCopy = new ToolStripMenuItem();
-            mWatchSelectAll = new ToolStripMenuItem();
-            mWatchSep3 = new ToolStripSeparator();
-            mWatchDelete = new ToolStripMenuItem();
-            pnlTableBar = new Panel();
-            lblTableSummary = new Label();
-            btnMakePortable = new BTButton();
-            btnExportCt = new BTButton();
-            btnExportBvt = new BTButton();
-            btnImportTable = new BTButton();
-            cmbWatchGroupFilter = new BTComboBox();
-            pnlWatchTop = new BTPanel();
-            btnRemoveWatch = new BTButton();
-            btnRunCtScript = new BTButton();
-            btnDissectWatch = new BTButton();
-            btnTraceWatchWriter = new BTButton();
-            btnReResolveAll = new BTButton();
-            btnClimbPointer = new BTButton();
-            btnUndoWrite = new BTButton();
-            btnToggleFreeze = new BTButton();
-            btnSetWatchValue = new BTButton();
-            btnRestoreAllWrites = new BTButton();
-            btnApplyHotkey = new BTButton();
-            txtHotkeyStep = new BTTextBox();
-            lblHotkeyStep = new Label();
-            cmbHotkeyAction = new BTComboBox();
-            lblHotkeyAction = new Label();
-            hkWatchEntry = new BTHotkeyBox();
-            lblWatchHotkey = new Label();
-            txtWatchValue = new BTTextBox();
-            lblWatchValue = new Label();
-            txtWatchLabel = new BTTextBox();
-            lblWatchLabel = new Label();
-            txtWatchGroup = new BTTextBox();
-            lblWatchGroup = new Label();
+            pnlPageSettings = new Panel();
+            pnlProfilesPanel = new BTPanel();
+            gridProfiles = new BTDataGrid();
+            colProfGame = new DataGridViewTextBoxColumn();
+            colProfExe = new DataGridViewTextBoxColumn();
+            colProfEngine = new DataGridViewTextBoxColumn();
+            colProfCount = new DataGridViewTextBoxColumn();
+            colProfAuthor = new DataGridViewTextBoxColumn();
+            colProfUpdated = new DataGridViewTextBoxColumn();
+            pnlProfileBar = new Panel();
+            btnDeleteProfile = new BTButton();
+            btnExportProfile = new BTButton();
+            btnImportProfile = new BTButton();
+            btnRefreshProfiles = new BTButton();
+            pnlSettingsTabHost = new Panel();
+            pnlSettingsGeneral = new BTPanel();
+            txtDefaultAuthor = new BTTextBox();
+            lblDefaultAuthor = new Label();
+            tglAutoUnrealAnchor = new BTToggle();
+            tglAutoLoadProfiles = new BTToggle();
+            tglAutoClimb = new BTToggle();
+            tglAutoVerify = new BTToggle();
+            tglSafeFreeze = new BTToggle();
+            tglAutoUnityAnchor = new BTToggle();
+            pnlSettingsPerf = new BTPanel();
+            numScanChunkMb = new BTNumericStepper();
+            lblChunkMb = new Label();
+            numFreezeMs = new BTNumericStepper();
+            lblFreezeMs = new Label();
+            tglScanMappedMemory = new BTToggle();
+            tglSkipUnpagedMemory = new BTToggle();
+            pnlSettingsVeh = new BTPanel();
+            lblVehStatusNote = new Label();
+            tglEnableVehDebugger = new BTToggle();
+            pnlSettingsHotkeys = new BTPanel();
+            tglHotkeyBeep = new BTToggle();
+            tglGlobalHotkeys = new BTToggle();
+            hkScanReset = new BTHotkeyBox();
+            lblHkScanReset = new Label();
+            hkScanUnchanged = new BTHotkeyBox();
+            lblHkScanUnchanged = new Label();
+            hkScanChanged = new BTHotkeyBox();
+            lblHkScanChanged = new Label();
+            hkScanDecreased = new BTHotkeyBox();
+            lblHkScanDecreased = new Label();
+            hkScanIncreased = new BTHotkeyBox();
+            lblHkScanIncreased = new Label();
+            hkScanUnknown = new BTHotkeyBox();
+            lblHkScanUnknown = new Label();
+            hkOverlayToggle = new BTHotkeyBox();
+            lblHkOverlayToggle = new Label();
+            pnlSettingsTabBar = new Panel();
+            btnCheckUpdates = new BTButton();
+            btnSaveSettings = new BTButton();
+            btnSetTabVeh = new BTButton();
+            btnSetTabHotkeys = new BTButton();
+            btnSetTabPerf = new BTButton();
+            btnSetTabGeneral = new BTButton();
             pnlPageTools = new Panel();
             pnlAobPanel = new BTPanel();
             gridAob = new BTDataGrid();
@@ -668,38 +774,6 @@ namespace ByteTools_Modding_Engine
             numPtrOffset = new BTNumericStepper();
             numPtrDepth = new BTNumericStepper();
             txtPtrTargetAddr = new BTTextBox();
-            pnlPageCodeLab = new Panel();
-            pnlCodeBottom = new Panel();
-            pnlAaStudioHost = new BTPanel();
-            txtAaScript = new TextBox();
-            pnlAaBar = new Panel();
-            btnAaTemplate = new BTButton();
-            btnLoadCtScript = new BTButton();
-            btnStopAaScript = new BTButton();
-            btnRunAaScript = new BTButton();
-            pnlCodeTraceHost = new BTPanel();
-            txtCodeDisasm = new TextBox();
-            pnlCodeHitsHost = new BTPanel();
-            gridCodeHits = new BTDataGrid();
-            colCodeHitsCount = new DataGridViewTextBoxColumn();
-            colCodeHitsLocation = new DataGridViewTextBoxColumn();
-            colCodeHitsInstruction = new DataGridViewTextBoxColumn();
-            colCodeHitsBytes = new DataGridViewTextBoxColumn();
-            colCodeHitsBaseReg = new DataGridViewTextBoxColumn();
-            colCodeHitsOffset = new DataGridViewTextBoxColumn();
-            pnlCodeTop = new BTPanel();
-            btnCodeRestorePatches = new BTButton();
-            btnCodeMakeRoot = new BTButton();
-            btnCodeInspectBase = new BTButton();
-            btnCodeOverride = new BTButton();
-            txtCodeOverrideVal = new BTTextBox();
-            btnCodeNop = new BTButton();
-            lblCodeEngineMode = new Label();
-            btnStopCodeWatch = new BTButton();
-            btnStartCodeWatch = new BTButton();
-            numCodeWatchSec = new BTNumericStepper();
-            cmbCodeWatchMode = new BTComboBox();
-            txtCodeWatchAddr = new BTTextBox();
             pnlPageDumper = new Panel();
             pnlDumpModulesHost = new BTPanel();
             gridDumpModules = new BTDataGrid();
@@ -724,6 +798,8 @@ namespace ByteTools_Modding_Engine
             cmbDumpModule = new BTComboBox();
             btnDumpUsmap = new BTButton();
             btnDumpUeSdk = new BTButton();
+            btnDumpUnityJson = new BTButton();
+            btnDumpUnitySdk = new BTButton();
             pnlStatusBar = new Panel();
             prgScan = new BTProgressBar();
             btnCancelOp = new BTButton();
@@ -736,7 +812,6 @@ namespace ByteTools_Modding_Engine
             bmacLink = new LinkLabel();
             label2 = new Label();
             btDivider1 = new BTDivider();
-            lblProToolChk = new Label();
             btnQuickSave = new BTButton();
             lblRailInfo = new Label();
             bdgEngine = new BTBadge();
@@ -752,6 +827,12 @@ namespace ByteTools_Modding_Engine
             frameRoot.SuspendLayout();
             pnlContent.SuspendLayout();
             pnlPages.SuspendLayout();
+            pnlPageWatch.SuspendLayout();
+            pnlWatchGridHost.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)gridWatch).BeginInit();
+            ctxGridWatch.SuspendLayout();
+            pnlTableBar.SuspendLayout();
+            pnlWatchTop.SuspendLayout();
             pnlPageEasy.SuspendLayout();
             pnlEasyResults.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)gridHits).BeginInit();
@@ -759,6 +840,27 @@ namespace ByteTools_Modding_Engine
             pnlHitActions.SuspendLayout();
             pnlBisectBar.SuspendLayout();
             pnlEasyControls.SuspendLayout();
+            pnlPageCodeLab.SuspendLayout();
+            pnlCodeBottom.SuspendLayout();
+            pnlAaStudioHost.SuspendLayout();
+            pnlAaBar.SuspendLayout();
+            pnlCodeTraceHost.SuspendLayout();
+            pnlCodeHitsHost.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)gridCodeHits).BeginInit();
+            ctxGridCodeHits.SuspendLayout();
+            pnlCodeTop.SuspendLayout();
+            pnlPageDissect.SuspendLayout();
+            pnlDissectUeContainer.SuspendLayout();
+            pnlUeTreeHost.SuspendLayout();
+            pnlUeTreeTop.SuspendLayout();
+            pnlDissectUnityContainer.SuspendLayout();
+            pnlUnityTreeHost.SuspendLayout();
+            pnlUnityTreeTop.SuspendLayout();
+            pnlDissectRawContainer.SuspendLayout();
+            pnlDissectGridHost.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)gridDissect).BeginInit();
+            pnlDissectTop.SuspendLayout();
+            pnlDissectModeBar.SuspendLayout();
             pnlPageSettings.SuspendLayout();
             pnlProfilesPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)gridProfiles).BeginInit();
@@ -769,21 +871,6 @@ namespace ByteTools_Modding_Engine
             pnlSettingsVeh.SuspendLayout();
             pnlSettingsHotkeys.SuspendLayout();
             pnlSettingsTabBar.SuspendLayout();
-            pnlPageDissect.SuspendLayout();
-            pnlDissectRawContainer.SuspendLayout();
-            pnlDissectGridHost.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)gridDissect).BeginInit();
-            pnlDissectTop.SuspendLayout();
-            pnlDissectUeContainer.SuspendLayout();
-            pnlUeTreeHost.SuspendLayout();
-            pnlUeTreeTop.SuspendLayout();
-            pnlDissectModeBar.SuspendLayout();
-            pnlPageWatch.SuspendLayout();
-            pnlWatchGridHost.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)gridWatch).BeginInit();
-            ctxGridWatch.SuspendLayout();
-            pnlTableBar.SuspendLayout();
-            pnlWatchTop.SuspendLayout();
             pnlPageTools.SuspendLayout();
             pnlAobPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)gridAob).BeginInit();
@@ -792,14 +879,6 @@ namespace ByteTools_Modding_Engine
             ((System.ComponentModel.ISupportInitialize)gridPointers).BeginInit();
             pnlRootAnchorBar.SuspendLayout();
             pnlPtrBar.SuspendLayout();
-            pnlPageCodeLab.SuspendLayout();
-            pnlCodeBottom.SuspendLayout();
-            pnlAaStudioHost.SuspendLayout();
-            pnlAaBar.SuspendLayout();
-            pnlCodeTraceHost.SuspendLayout();
-            pnlCodeHitsHost.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)gridCodeHits).BeginInit();
-            pnlCodeTop.SuspendLayout();
             pnlPageDumper.SuspendLayout();
             pnlDumpModulesHost.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)gridDumpModules).BeginInit();
@@ -821,43 +900,44 @@ namespace ByteTools_Modding_Engine
             // 
             // frameRoot
             // 
-            frameRoot.AllowMaximize = true;
+            frameRoot.AllowMaximize = false;
             frameRoot.AppIcon = Properties.Resources.btlogo1;
             frameRoot.AppIconSize = 30;
-            frameRoot.AppTitle = "ByteTools | Modding Engine";
-            frameRoot.BackColor = Color.FromArgb(9, 9, 12);
+            frameRoot.AppTitle = "ByteTools";
+            frameRoot.BackColor = Color.FromArgb(11, 12, 16);
             frameRoot.Controls.Add(aboutButton);
             frameRoot.Controls.Add(pnlContent);
             frameRoot.Controls.Add(pnlRail);
             frameRoot.Dock = DockStyle.Fill;
             frameRoot.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            frameRoot.ForeColor = Color.FromArgb(238, 238, 242);
+            frameRoot.ForeColor = Color.FromArgb(238, 240, 244);
             frameRoot.Location = new Point(0, 0);
             frameRoot.MinimumSize = new Size(1240, 740);
             frameRoot.Name = "frameRoot";
             frameRoot.Padding = new Padding(1, 45, 1, 1);
             frameRoot.Size = new Size(1340, 780);
-            frameRoot.StatusBadge = "DETACHED";
-            frameRoot.StatusColor = Color.FromArgb(106, 108, 120);
+            frameRoot.StatusBadge = "Detached";
+            frameRoot.StatusColor = Color.FromArgb(108, 113, 128);
             frameRoot.TabIndex = 0;
             // 
             // aboutButton
             // 
             aboutButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             aboutButton.BackColor = Color.Transparent;
-            aboutButton.ChamferSize = 14;
-            aboutButton.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            aboutButton.Location = new Point(979, 6);
+            aboutButton.ChamferSize = 5;
+            aboutButton.Font = new Font("Segoe UI", 8.25F);
+            aboutButton.Icon = BTIcon.Info;
+            aboutButton.Location = new Point(1109, 8);
             aboutButton.Name = "aboutButton";
-            aboutButton.Size = new Size(130, 34);
+            aboutButton.Size = new Size(86, 28);
             aboutButton.TabIndex = 26;
-            aboutButton.Text = "About ByteTools";
-            aboutButton.Tone = BTButtonTone.Danger;
+            aboutButton.Text = "About";
+            aboutButton.Tone = BTButtonTone.Ghost;
             aboutButton.Click += aboutButton_Click;
             // 
             // pnlContent
             // 
-            pnlContent.BackColor = Color.FromArgb(9, 9, 12);
+            pnlContent.BackColor = Color.FromArgb(11, 12, 16);
             pnlContent.Controls.Add(pnlPages);
             pnlContent.Controls.Add(pnlStatusBar);
             pnlContent.Controls.Add(pnlAttachBar);
@@ -870,13 +950,13 @@ namespace ByteTools_Modding_Engine
             // 
             // pnlPages
             // 
-            pnlPages.BackColor = Color.FromArgb(9, 9, 12);
-            pnlPages.Controls.Add(pnlPageEasy);
+            pnlPages.BackColor = Color.FromArgb(11, 12, 16);
             pnlPages.Controls.Add(pnlPageSettings);
-            pnlPages.Controls.Add(pnlPageDissect);
             pnlPages.Controls.Add(pnlPageWatch);
-            pnlPages.Controls.Add(pnlPageTools);
+            pnlPages.Controls.Add(pnlPageEasy);
             pnlPages.Controls.Add(pnlPageCodeLab);
+            pnlPages.Controls.Add(pnlPageDissect);
+            pnlPages.Controls.Add(pnlPageTools);
             pnlPages.Controls.Add(pnlPageDumper);
             pnlPages.Dock = DockStyle.Fill;
             pnlPages.Location = new Point(12, 58);
@@ -885,9 +965,667 @@ namespace ByteTools_Modding_Engine
             pnlPages.Size = new Size(1102, 636);
             pnlPages.TabIndex = 0;
             // 
+            // pnlPageWatch
+            // 
+            pnlPageWatch.BackColor = Color.FromArgb(11, 12, 16);
+            pnlPageWatch.Controls.Add(pnlWatchGridHost);
+            pnlPageWatch.Controls.Add(pnlWatchTop);
+            pnlPageWatch.Dock = DockStyle.Fill;
+            pnlPageWatch.Location = new Point(0, 8);
+            pnlPageWatch.Name = "pnlPageWatch";
+            pnlPageWatch.Size = new Size(1102, 620);
+            pnlPageWatch.TabIndex = 1;
+            pnlPageWatch.Visible = false;
+            // 
+            // pnlWatchGridHost
+            // 
+            pnlWatchGridHost.BackColor = Color.Transparent;
+            pnlWatchGridHost.ChamferSize = 8;
+            pnlWatchGridHost.Controls.Add(gridWatch);
+            pnlWatchGridHost.Controls.Add(pnlTableBar);
+            pnlWatchGridHost.Dock = DockStyle.Fill;
+            pnlWatchGridHost.Font = new Font("Segoe UI", 9F);
+            pnlWatchGridHost.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlWatchGridHost.HeaderMeta = "";
+            pnlWatchGridHost.HeaderTitle = "Cheat Table";
+            pnlWatchGridHost.Location = new Point(0, 148);
+            pnlWatchGridHost.Name = "pnlWatchGridHost";
+            pnlWatchGridHost.Padding = new Padding(12, 38, 12, 12);
+            pnlWatchGridHost.ShowHeader = true;
+            pnlWatchGridHost.Size = new Size(1102, 472);
+            pnlWatchGridHost.TabIndex = 0;
+            // 
+            // gridWatch
+            // 
+            gridWatch.AllowUserToAddRows = false;
+            gridWatch.AllowUserToDeleteRows = false;
+            gridWatch.AllowUserToResizeRows = false;
+            dataGridViewCellStyle4.BackColor = Color.FromArgb(16, 18, 24);
+            dataGridViewCellStyle4.ForeColor = Color.FromArgb(238, 240, 244);
+            dataGridViewCellStyle4.SelectionBackColor = Color.FromArgb(46, 20, 25);
+            dataGridViewCellStyle4.SelectionForeColor = Color.White;
+            gridWatch.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle4;
+            gridWatch.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            gridWatch.BackgroundColor = Color.FromArgb(13, 14, 19);
+            gridWatch.BorderStyle = BorderStyle.None;
+            gridWatch.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            gridWatch.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle5.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle5.BackColor = Color.FromArgb(24, 26, 33);
+            dataGridViewCellStyle5.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
+            dataGridViewCellStyle5.ForeColor = Color.FromArgb(164, 169, 182);
+            dataGridViewCellStyle5.Padding = new Padding(8, 0, 8, 0);
+            dataGridViewCellStyle5.SelectionBackColor = Color.FromArgb(24, 26, 33);
+            dataGridViewCellStyle5.SelectionForeColor = Color.FromArgb(164, 169, 182);
+            gridWatch.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle5;
+            gridWatch.ColumnHeadersHeight = 34;
+            gridWatch.Columns.AddRange(new DataGridViewColumn[] { colWatchFreeze, colWatchGroup, colWatchLabel, colWatchType, colWatchValue, colWatchHotkey, colWatchAddress, colWatchPersist, colWatchStatus });
+            gridWatch.ContextMenuStrip = ctxGridWatch;
+            dataGridViewCellStyle6.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle6.BackColor = Color.FromArgb(13, 14, 19);
+            dataGridViewCellStyle6.Font = new Font("Consolas", 8.75F);
+            dataGridViewCellStyle6.ForeColor = Color.FromArgb(238, 240, 244);
+            dataGridViewCellStyle6.Padding = new Padding(8, 0, 8, 0);
+            dataGridViewCellStyle6.SelectionBackColor = Color.FromArgb(46, 20, 25);
+            dataGridViewCellStyle6.SelectionForeColor = Color.White;
+            dataGridViewCellStyle6.WrapMode = DataGridViewTriState.False;
+            gridWatch.DefaultCellStyle = dataGridViewCellStyle6;
+            gridWatch.Dock = DockStyle.Fill;
+            gridWatch.EnableHeadersVisualStyles = false;
+            gridWatch.GridColor = Color.FromArgb(34, 37, 46);
+            gridWatch.Location = new Point(12, 78);
+            gridWatch.Name = "gridWatch";
+            gridWatch.ReadOnly = true;
+            gridWatch.RowHeadersVisible = false;
+            gridWatch.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            gridWatch.Size = new Size(1078, 382);
+            gridWatch.TabIndex = 0;
+            gridWatch.CellDoubleClick += gridWatch_CellDoubleClick;
+            gridWatch.CellMouseDown += Grid_CellMouseDown;
+            gridWatch.SelectionChanged += gridWatch_SelectionChanged;
+            // 
+            // colWatchFreeze
+            // 
+            colWatchFreeze.FillWeight = 8F;
+            colWatchFreeze.HeaderText = "Lock";
+            colWatchFreeze.Name = "colWatchFreeze";
+            colWatchFreeze.ReadOnly = true;
+            // 
+            // colWatchGroup
+            // 
+            colWatchGroup.FillWeight = 11F;
+            colWatchGroup.HeaderText = "Group";
+            colWatchGroup.Name = "colWatchGroup";
+            colWatchGroup.ReadOnly = true;
+            // 
+            // colWatchLabel
+            // 
+            colWatchLabel.FillWeight = 18F;
+            colWatchLabel.HeaderText = "Stat";
+            colWatchLabel.Name = "colWatchLabel";
+            colWatchLabel.ReadOnly = true;
+            // 
+            // colWatchType
+            // 
+            colWatchType.FillWeight = 7F;
+            colWatchType.HeaderText = "Type";
+            colWatchType.Name = "colWatchType";
+            colWatchType.ReadOnly = true;
+            // 
+            // colWatchValue
+            // 
+            colWatchValue.FillWeight = 13F;
+            colWatchValue.HeaderText = "Value";
+            colWatchValue.Name = "colWatchValue";
+            colWatchValue.ReadOnly = true;
+            // 
+            // colWatchHotkey
+            // 
+            colWatchHotkey.FillWeight = 9F;
+            colWatchHotkey.HeaderText = "Hotkey";
+            colWatchHotkey.Name = "colWatchHotkey";
+            colWatchHotkey.ReadOnly = true;
+            // 
+            // colWatchAddress
+            // 
+            colWatchAddress.FillWeight = 14F;
+            colWatchAddress.HeaderText = "Address";
+            colWatchAddress.Name = "colWatchAddress";
+            colWatchAddress.ReadOnly = true;
+            // 
+            // colWatchPersist
+            // 
+            colWatchPersist.FillWeight = 11F;
+            colWatchPersist.HeaderText = "Persist";
+            colWatchPersist.Name = "colWatchPersist";
+            colWatchPersist.ReadOnly = true;
+            // 
+            // colWatchStatus
+            // 
+            colWatchStatus.FillWeight = 9F;
+            colWatchStatus.HeaderText = "Status";
+            colWatchStatus.Name = "colWatchStatus";
+            colWatchStatus.ReadOnly = true;
+            // 
+            // ctxGridWatch
+            // 
+            ctxGridWatch.BackColor = Color.FromArgb(30, 33, 42);
+            ctxGridWatch.Font = new Font("Segoe UI", 9F);
+            ctxGridWatch.ForeColor = Color.FromArgb(238, 240, 244);
+            ctxGridWatch.Items.AddRange(new ToolStripItem[] { mWatchChange, mWatchRename, mWatchFreeze, mWatchSep1, mWatchPersist, mWatchTrace, mWatchDissect, mWatchFindUnityObj, mWatchBrowseMem, mWatchSep2, mWatchCopy, mWatchSelectAll, mWatchSep3, mWatchDelete });
+            ctxGridWatch.Name = "ctxGridWatch";
+            ctxGridWatch.ShowImageMargin = false;
+            ctxGridWatch.Size = new Size(233, 264);
+            ctxGridWatch.Opening += ctxGridWatch_Opening;
+            // 
+            // mWatchChange
+            // 
+            mWatchChange.Name = "mWatchChange";
+            mWatchChange.Size = new Size(232, 22);
+            mWatchChange.Text = "Change / Set Value...";
+            mWatchChange.Click += mWatchChange_Click;
+            // 
+            // mWatchRename
+            // 
+            mWatchRename.Name = "mWatchRename";
+            mWatchRename.Size = new Size(232, 22);
+            mWatchRename.Text = "Edit Name / Group / Hotkey...";
+            mWatchRename.Click += mWatchRename_Click;
+            // 
+            // mWatchFreeze
+            // 
+            mWatchFreeze.Name = "mWatchFreeze";
+            mWatchFreeze.Size = new Size(232, 22);
+            mWatchFreeze.Text = "Toggle Freeze / Script";
+            mWatchFreeze.Click += mWatchFreeze_Click;
+            // 
+            // mWatchSep1
+            // 
+            mWatchSep1.Name = "mWatchSep1";
+            mWatchSep1.Size = new Size(229, 6);
+            // 
+            // mWatchPersist
+            // 
+            mWatchPersist.Name = "mWatchPersist";
+            mWatchPersist.Size = new Size(232, 22);
+            mWatchPersist.Text = "Auto Persist (Pointer / Code Hook)";
+            mWatchPersist.Click += mWatchPersist_Click;
+            // 
+            // mWatchTrace
+            // 
+            mWatchTrace.Name = "mWatchTrace";
+            mWatchTrace.Size = new Size(232, 22);
+            mWatchTrace.Text = "Find What Writes (Code Lab)";
+            mWatchTrace.Click += mWatchTrace_Click;
+            // 
+            // mWatchDissect
+            // 
+            mWatchDissect.Name = "mWatchDissect";
+            mWatchDissect.Size = new Size(232, 22);
+            mWatchDissect.Text = "Inspect in Struct Dissector";
+            mWatchDissect.Click += mWatchDissect_Click;
+            // 
+            // mWatchFindUnityObj
+            // 
+            mWatchFindUnityObj.Name = "mWatchFindUnityObj";
+            mWatchFindUnityObj.Size = new Size(232, 22);
+            mWatchFindUnityObj.Text = "Find Owning Unity Object";
+            mWatchFindUnityObj.Click += mWatchFindUnityObj_Click;
+            // 
+            // mWatchBrowseMem
+            // 
+            mWatchBrowseMem.Name = "mWatchBrowseMem";
+            mWatchBrowseMem.Size = new Size(232, 22);
+            mWatchBrowseMem.Text = "Browse Memory Region";
+            mWatchBrowseMem.Click += mWatchBrowseMem_Click;
+            // 
+            // mWatchSep2
+            // 
+            mWatchSep2.Name = "mWatchSep2";
+            mWatchSep2.Size = new Size(229, 6);
+            // 
+            // mWatchCopy
+            // 
+            mWatchCopy.Name = "mWatchCopy";
+            mWatchCopy.Size = new Size(232, 22);
+            mWatchCopy.Text = "Copy Address(es)";
+            mWatchCopy.Click += mWatchCopy_Click;
+            // 
+            // mWatchSelectAll
+            // 
+            mWatchSelectAll.Name = "mWatchSelectAll";
+            mWatchSelectAll.Size = new Size(232, 22);
+            mWatchSelectAll.Text = "Select All (Ctrl+A)";
+            mWatchSelectAll.Click += mWatchSelectAll_Click;
+            // 
+            // mWatchSep3
+            // 
+            mWatchSep3.Name = "mWatchSep3";
+            mWatchSep3.Size = new Size(229, 6);
+            // 
+            // mWatchDelete
+            // 
+            mWatchDelete.Name = "mWatchDelete";
+            mWatchDelete.Size = new Size(232, 22);
+            mWatchDelete.Text = "Delete Selected";
+            mWatchDelete.Click += mWatchDelete_Click;
+            // 
+            // pnlTableBar
+            // 
+            pnlTableBar.BackColor = Color.Transparent;
+            pnlTableBar.Controls.Add(lblTableSummary);
+            pnlTableBar.Controls.Add(btnMakePortable);
+            pnlTableBar.Controls.Add(btnExportCt);
+            pnlTableBar.Controls.Add(btnExportBvt);
+            pnlTableBar.Controls.Add(btnImportTable);
+            pnlTableBar.Controls.Add(cmbWatchGroupFilter);
+            pnlTableBar.Dock = DockStyle.Top;
+            pnlTableBar.Location = new Point(12, 38);
+            pnlTableBar.Name = "pnlTableBar";
+            pnlTableBar.Size = new Size(1078, 40);
+            pnlTableBar.TabIndex = 1;
+            // 
+            // lblTableSummary
+            // 
+            lblTableSummary.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblTableSummary.Font = new Font("Segoe UI", 8F);
+            lblTableSummary.ForeColor = Color.FromArgb(164, 169, 182);
+            lblTableSummary.Location = new Point(811, 8);
+            lblTableSummary.Name = "lblTableSummary";
+            lblTableSummary.Size = new Size(263, 20);
+            lblTableSummary.TabIndex = 5;
+            lblTableSummary.Text = "0 stats · 0 portable";
+            lblTableSummary.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // btnMakePortable
+            // 
+            btnMakePortable.BackColor = Color.Transparent;
+            btnMakePortable.ChamferSize = 6;
+            btnMakePortable.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnMakePortable.Location = new Point(627, 2);
+            btnMakePortable.Name = "btnMakePortable";
+            btnMakePortable.Size = new Size(176, 32);
+            btnMakePortable.TabIndex = 4;
+            btnMakePortable.Text = "Make Portable";
+            btnMakePortable.Tone = BTButtonTone.Secondary;
+            btnMakePortable.Click += btnMakePortable_Click;
+            // 
+            // btnExportCt
+            // 
+            btnExportCt.BackColor = Color.Transparent;
+            btnExportCt.ChamferSize = 6;
+            btnExportCt.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnExportCt.Icon = BTIcon.Share;
+            btnExportCt.Location = new Point(495, 2);
+            btnExportCt.Name = "btnExportCt";
+            btnExportCt.Size = new Size(124, 32);
+            btnExportCt.TabIndex = 3;
+            btnExportCt.Text = "Export .ct";
+            btnExportCt.Tone = BTButtonTone.Secondary;
+            btnExportCt.Click += btnExportCt_Click;
+            // 
+            // btnExportBvt
+            // 
+            btnExportBvt.BackColor = Color.Transparent;
+            btnExportBvt.ChamferSize = 6;
+            btnExportBvt.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnExportBvt.Icon = BTIcon.Share;
+            btnExportBvt.Location = new Point(339, 2);
+            btnExportBvt.Name = "btnExportBvt";
+            btnExportBvt.Size = new Size(148, 32);
+            btnExportBvt.TabIndex = 2;
+            btnExportBvt.Text = "Export .btt";
+            btnExportBvt.Tone = BTButtonTone.Secondary;
+            btnExportBvt.Click += btnExportBvt_Click;
+            // 
+            // btnImportTable
+            // 
+            btnImportTable.BackColor = Color.Transparent;
+            btnImportTable.ChamferSize = 6;
+            btnImportTable.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnImportTable.Icon = BTIcon.Import;
+            btnImportTable.Location = new Point(173, 2);
+            btnImportTable.Name = "btnImportTable";
+            btnImportTable.Size = new Size(158, 32);
+            btnImportTable.TabIndex = 1;
+            btnImportTable.Text = "Import .btt / .ct";
+            btnImportTable.Tone = BTButtonTone.Secondary;
+            btnImportTable.Click += btnImportTable_Click;
+            // 
+            // cmbWatchGroupFilter
+            // 
+            cmbWatchGroupFilter.BackColor = Color.FromArgb(13, 14, 19);
+            cmbWatchGroupFilter.DrawMode = DrawMode.OwnerDrawFixed;
+            cmbWatchGroupFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbWatchGroupFilter.Font = new Font("Segoe UI", 9F);
+            cmbWatchGroupFilter.ForeColor = Color.FromArgb(238, 240, 244);
+            cmbWatchGroupFilter.ItemHeight = 26;
+            cmbWatchGroupFilter.Items.AddRange(new object[] { "[ALL GROUPS]" });
+            cmbWatchGroupFilter.Location = new Point(0, 2);
+            cmbWatchGroupFilter.Name = "cmbWatchGroupFilter";
+            cmbWatchGroupFilter.Size = new Size(165, 32);
+            cmbWatchGroupFilter.TabIndex = 0;
+            cmbWatchGroupFilter.SelectedIndexChanged += cmbWatchGroupFilter_SelectedIndexChanged;
+            // 
+            // pnlWatchTop
+            // 
+            pnlWatchTop.BackColor = Color.Transparent;
+            pnlWatchTop.ChamferSize = 8;
+            pnlWatchTop.Controls.Add(btnRemoveWatch);
+            pnlWatchTop.Controls.Add(btnRunCtScript);
+            pnlWatchTop.Controls.Add(btnDissectWatch);
+            pnlWatchTop.Controls.Add(btnTraceWatchWriter);
+            pnlWatchTop.Controls.Add(btnReResolveAll);
+            pnlWatchTop.Controls.Add(btnClimbPointer);
+            pnlWatchTop.Controls.Add(btnUndoWrite);
+            pnlWatchTop.Controls.Add(btnToggleFreeze);
+            pnlWatchTop.Controls.Add(btnSetWatchValue);
+            pnlWatchTop.Controls.Add(btnRestoreAllWrites);
+            pnlWatchTop.Controls.Add(btnApplyHotkey);
+            pnlWatchTop.Controls.Add(txtHotkeyStep);
+            pnlWatchTop.Controls.Add(lblHotkeyStep);
+            pnlWatchTop.Controls.Add(cmbHotkeyAction);
+            pnlWatchTop.Controls.Add(lblHotkeyAction);
+            pnlWatchTop.Controls.Add(hkWatchEntry);
+            pnlWatchTop.Controls.Add(lblWatchHotkey);
+            pnlWatchTop.Controls.Add(txtWatchValue);
+            pnlWatchTop.Controls.Add(lblWatchValue);
+            pnlWatchTop.Controls.Add(txtWatchLabel);
+            pnlWatchTop.Controls.Add(lblWatchLabel);
+            pnlWatchTop.Controls.Add(txtWatchGroup);
+            pnlWatchTop.Controls.Add(lblWatchGroup);
+            pnlWatchTop.Dock = DockStyle.Top;
+            pnlWatchTop.Font = new Font("Segoe UI", 9F);
+            pnlWatchTop.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlWatchTop.HeaderMeta = "";
+            pnlWatchTop.HeaderTitle = "Stat Editor & Hotkeys";
+            pnlWatchTop.Location = new Point(0, 0);
+            pnlWatchTop.Name = "pnlWatchTop";
+            pnlWatchTop.Padding = new Padding(12, 38, 12, 12);
+            pnlWatchTop.ShowHeader = true;
+            pnlWatchTop.Size = new Size(1102, 148);
+            pnlWatchTop.TabIndex = 1;
+            // 
+            // btnRemoveWatch
+            // 
+            btnRemoveWatch.BackColor = Color.Transparent;
+            btnRemoveWatch.ChamferSize = 6;
+            btnRemoveWatch.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnRemoveWatch.Icon = BTIcon.Delete;
+            btnRemoveWatch.Location = new Point(990, 98);
+            btnRemoveWatch.Name = "btnRemoveWatch";
+            btnRemoveWatch.Size = new Size(100, 34);
+            btnRemoveWatch.TabIndex = 22;
+            btnRemoveWatch.Text = "Delete";
+            btnRemoveWatch.Tone = BTButtonTone.Danger;
+            btnRemoveWatch.Click += btnRemoveWatch_Click;
+            // 
+            // btnRunCtScript
+            // 
+            btnRunCtScript.BackColor = Color.Transparent;
+            btnRunCtScript.ChamferSize = 6;
+            btnRunCtScript.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnRunCtScript.Location = new Point(850, 98);
+            btnRunCtScript.Name = "btnRunCtScript";
+            btnRunCtScript.Size = new Size(134, 34);
+            btnRunCtScript.TabIndex = 21;
+            btnRunCtScript.Text = "Toggle Script";
+            btnRunCtScript.Tone = BTButtonTone.Secondary;
+            btnRunCtScript.Click += btnRunCtScript_Click;
+            // 
+            // btnDissectWatch
+            // 
+            btnDissectWatch.BackColor = Color.Transparent;
+            btnDissectWatch.ChamferSize = 6;
+            btnDissectWatch.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnDissectWatch.Location = new Point(726, 98);
+            btnDissectWatch.Name = "btnDissectWatch";
+            btnDissectWatch.Size = new Size(118, 34);
+            btnDissectWatch.TabIndex = 20;
+            btnDissectWatch.Text = "Dissector";
+            btnDissectWatch.Tone = BTButtonTone.Secondary;
+            btnDissectWatch.Click += btnDissectWatch_Click;
+            // 
+            // btnTraceWatchWriter
+            // 
+            btnTraceWatchWriter.BackColor = Color.Transparent;
+            btnTraceWatchWriter.ChamferSize = 6;
+            btnTraceWatchWriter.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnTraceWatchWriter.Location = new Point(602, 98);
+            btnTraceWatchWriter.Name = "btnTraceWatchWriter";
+            btnTraceWatchWriter.Size = new Size(118, 34);
+            btnTraceWatchWriter.TabIndex = 19;
+            btnTraceWatchWriter.Text = "Find Writer";
+            btnTraceWatchWriter.Tone = BTButtonTone.Secondary;
+            btnTraceWatchWriter.Click += btnTraceWatchWriter_Click;
+            // 
+            // btnReResolveAll
+            // 
+            btnReResolveAll.BackColor = Color.Transparent;
+            btnReResolveAll.ChamferSize = 6;
+            btnReResolveAll.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnReResolveAll.Location = new Point(502, 98);
+            btnReResolveAll.Name = "btnReResolveAll";
+            btnReResolveAll.Size = new Size(94, 34);
+            btnReResolveAll.TabIndex = 18;
+            btnReResolveAll.Text = "Heal All";
+            btnReResolveAll.Tone = BTButtonTone.Ghost;
+            btnReResolveAll.Click += btnReResolveAll_Click;
+            // 
+            // btnClimbPointer
+            // 
+            btnClimbPointer.BackColor = Color.Transparent;
+            btnClimbPointer.ChamferSize = 6;
+            btnClimbPointer.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnClimbPointer.Location = new Point(376, 98);
+            btnClimbPointer.Name = "btnClimbPointer";
+            btnClimbPointer.Size = new Size(120, 34);
+            btnClimbPointer.TabIndex = 17;
+            btnClimbPointer.Text = "Auto Persist";
+            btnClimbPointer.Tone = BTButtonTone.Secondary;
+            btnClimbPointer.Click += btnClimbPointer_Click;
+            // 
+            // btnUndoWrite
+            // 
+            btnUndoWrite.BackColor = Color.Transparent;
+            btnUndoWrite.ChamferSize = 6;
+            btnUndoWrite.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUndoWrite.Icon = BTIcon.Undo;
+            btnUndoWrite.Location = new Point(258, 98);
+            btnUndoWrite.Name = "btnUndoWrite";
+            btnUndoWrite.Size = new Size(112, 34);
+            btnUndoWrite.TabIndex = 16;
+            btnUndoWrite.Text = "Undo";
+            btnUndoWrite.Tone = BTButtonTone.Secondary;
+            btnUndoWrite.Click += btnUndoWrite_Click;
+            // 
+            // btnToggleFreeze
+            // 
+            btnToggleFreeze.BackColor = Color.Transparent;
+            btnToggleFreeze.ChamferSize = 6;
+            btnToggleFreeze.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnToggleFreeze.Location = new Point(126, 98);
+            btnToggleFreeze.Name = "btnToggleFreeze";
+            btnToggleFreeze.Size = new Size(126, 34);
+            btnToggleFreeze.TabIndex = 15;
+            btnToggleFreeze.Text = "Toggle Freeze";
+            btnToggleFreeze.Tone = BTButtonTone.Success;
+            btnToggleFreeze.Click += btnToggleFreeze_Click;
+            // 
+            // btnSetWatchValue
+            // 
+            btnSetWatchValue.BackColor = Color.Transparent;
+            btnSetWatchValue.ChamferSize = 6;
+            btnSetWatchValue.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnSetWatchValue.Location = new Point(12, 98);
+            btnSetWatchValue.Name = "btnSetWatchValue";
+            btnSetWatchValue.Size = new Size(108, 34);
+            btnSetWatchValue.TabIndex = 14;
+            btnSetWatchValue.Text = "Set Value";
+            btnSetWatchValue.Tone = BTButtonTone.Primary;
+            btnSetWatchValue.Click += btnSetWatchValue_Click;
+            // 
+            // btnRestoreAllWrites
+            // 
+            btnRestoreAllWrites.BackColor = Color.Transparent;
+            btnRestoreAllWrites.ChamferSize = 6;
+            btnRestoreAllWrites.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnRestoreAllWrites.Icon = BTIcon.Undo;
+            btnRestoreAllWrites.Location = new Point(976, 55);
+            btnRestoreAllWrites.Name = "btnRestoreAllWrites";
+            btnRestoreAllWrites.Size = new Size(114, 32);
+            btnRestoreAllWrites.TabIndex = 13;
+            btnRestoreAllWrites.Text = "Restore All";
+            btnRestoreAllWrites.Tone = BTButtonTone.Ghost;
+            btnRestoreAllWrites.Click += btnRestoreAllWrites_Click;
+            // 
+            // btnApplyHotkey
+            // 
+            btnApplyHotkey.BackColor = Color.Transparent;
+            btnApplyHotkey.ChamferSize = 6;
+            btnApplyHotkey.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnApplyHotkey.Location = new Point(848, 55);
+            btnApplyHotkey.Name = "btnApplyHotkey";
+            btnApplyHotkey.Size = new Size(122, 32);
+            btnApplyHotkey.TabIndex = 12;
+            btnApplyHotkey.Text = "Save Info";
+            btnApplyHotkey.Tone = BTButtonTone.Secondary;
+            btnApplyHotkey.Click += btnApplyHotkey_Click;
+            // 
+            // txtHotkeyStep
+            // 
+            txtHotkeyStep.BackColor = Color.Transparent;
+            txtHotkeyStep.Location = new Point(756, 55);
+            txtHotkeyStep.Name = "txtHotkeyStep";
+            txtHotkeyStep.PlaceholderText = "100";
+            txtHotkeyStep.ReadOnly = false;
+            txtHotkeyStep.Size = new Size(84, 32);
+            txtHotkeyStep.TabIndex = 11;
+            txtHotkeyStep.Text = "100";
+            txtHotkeyStep.UseMonospace = true;
+            // 
+            // lblHotkeyStep
+            // 
+            lblHotkeyStep.Font = new Font("Segoe UI", 8F);
+            lblHotkeyStep.ForeColor = Color.FromArgb(108, 113, 128);
+            lblHotkeyStep.Location = new Point(756, 38);
+            lblHotkeyStep.Name = "lblHotkeyStep";
+            lblHotkeyStep.Size = new Size(84, 16);
+            lblHotkeyStep.TabIndex = 10;
+            lblHotkeyStep.Text = "Add step";
+            // 
+            // cmbHotkeyAction
+            // 
+            cmbHotkeyAction.BackColor = Color.FromArgb(13, 14, 19);
+            cmbHotkeyAction.DrawMode = DrawMode.OwnerDrawFixed;
+            cmbHotkeyAction.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbHotkeyAction.Font = new Font("Segoe UI", 9F);
+            cmbHotkeyAction.ForeColor = Color.FromArgb(238, 240, 244);
+            cmbHotkeyAction.ItemHeight = 26;
+            cmbHotkeyAction.Items.AddRange(new object[] { "Toggle Freeze", "Set Value", "Add Step (+N)" });
+            cmbHotkeyAction.Location = new Point(604, 55);
+            cmbHotkeyAction.Name = "cmbHotkeyAction";
+            cmbHotkeyAction.Size = new Size(144, 32);
+            cmbHotkeyAction.TabIndex = 9;
+            // 
+            // lblHotkeyAction
+            // 
+            lblHotkeyAction.Font = new Font("Segoe UI", 8F);
+            lblHotkeyAction.ForeColor = Color.FromArgb(108, 113, 128);
+            lblHotkeyAction.Location = new Point(604, 38);
+            lblHotkeyAction.Name = "lblHotkeyAction";
+            lblHotkeyAction.Size = new Size(144, 16);
+            lblHotkeyAction.TabIndex = 8;
+            lblHotkeyAction.Text = "Hotkey action";
+            // 
+            // hkWatchEntry
+            // 
+            hkWatchEntry.BackColor = Color.Transparent;
+            hkWatchEntry.Font = new Font("Consolas", 8.5F, FontStyle.Bold);
+            hkWatchEntry.Hotkey = "";
+            hkWatchEntry.Location = new Point(470, 55);
+            hkWatchEntry.Name = "hkWatchEntry";
+            hkWatchEntry.Size = new Size(126, 32);
+            hkWatchEntry.TabIndex = 7;
+            hkWatchEntry.CaptureStateChanged += HotkeyBox_CaptureStateChanged;
+            // 
+            // lblWatchHotkey
+            // 
+            lblWatchHotkey.Font = new Font("Segoe UI", 8F);
+            lblWatchHotkey.ForeColor = Color.FromArgb(108, 113, 128);
+            lblWatchHotkey.Location = new Point(468, 38);
+            lblWatchHotkey.Name = "lblWatchHotkey";
+            lblWatchHotkey.Size = new Size(137, 16);
+            lblWatchHotkey.TabIndex = 6;
+            lblWatchHotkey.Text = "Hotkey (right-click clear)";
+            // 
+            // txtWatchValue
+            // 
+            txtWatchValue.BackColor = Color.Transparent;
+            txtWatchValue.Location = new Point(330, 55);
+            txtWatchValue.Name = "txtWatchValue";
+            txtWatchValue.PlaceholderText = "9999";
+            txtWatchValue.ReadOnly = false;
+            txtWatchValue.Size = new Size(132, 32);
+            txtWatchValue.TabIndex = 5;
+            txtWatchValue.UseMonospace = true;
+            txtWatchValue.KeyDown += txtWatchValue_KeyDown;
+            // 
+            // lblWatchValue
+            // 
+            lblWatchValue.Font = new Font("Segoe UI", 8F);
+            lblWatchValue.ForeColor = Color.FromArgb(108, 113, 128);
+            lblWatchValue.Location = new Point(330, 38);
+            lblWatchValue.Name = "lblWatchValue";
+            lblWatchValue.Size = new Size(132, 16);
+            lblWatchValue.TabIndex = 4;
+            lblWatchValue.Text = "New value";
+            // 
+            // txtWatchLabel
+            // 
+            txtWatchLabel.BackColor = Color.Transparent;
+            txtWatchLabel.Location = new Point(146, 55);
+            txtWatchLabel.Name = "txtWatchLabel";
+            txtWatchLabel.PlaceholderText = "Selected stat";
+            txtWatchLabel.ReadOnly = false;
+            txtWatchLabel.Size = new Size(176, 32);
+            txtWatchLabel.TabIndex = 3;
+            txtWatchLabel.UseMonospace = false;
+            // 
+            // lblWatchLabel
+            // 
+            lblWatchLabel.Font = new Font("Segoe UI", 8F);
+            lblWatchLabel.ForeColor = Color.FromArgb(108, 113, 128);
+            lblWatchLabel.Location = new Point(146, 38);
+            lblWatchLabel.Name = "lblWatchLabel";
+            lblWatchLabel.Size = new Size(176, 16);
+            lblWatchLabel.TabIndex = 2;
+            lblWatchLabel.Text = "Stat name";
+            // 
+            // txtWatchGroup
+            // 
+            txtWatchGroup.BackColor = Color.Transparent;
+            txtWatchGroup.Location = new Point(12, 55);
+            txtWatchGroup.Name = "txtWatchGroup";
+            txtWatchGroup.PlaceholderText = "Player, Combat...";
+            txtWatchGroup.ReadOnly = false;
+            txtWatchGroup.Size = new Size(126, 32);
+            txtWatchGroup.TabIndex = 1;
+            txtWatchGroup.UseMonospace = false;
+            // 
+            // lblWatchGroup
+            // 
+            lblWatchGroup.Font = new Font("Segoe UI", 8F);
+            lblWatchGroup.ForeColor = Color.FromArgb(108, 113, 128);
+            lblWatchGroup.Location = new Point(12, 38);
+            lblWatchGroup.Name = "lblWatchGroup";
+            lblWatchGroup.Size = new Size(126, 16);
+            lblWatchGroup.TabIndex = 0;
+            lblWatchGroup.Text = "Group";
+            // 
             // pnlPageEasy
             // 
-            pnlPageEasy.BackColor = Color.FromArgb(9, 9, 12);
+            pnlPageEasy.BackColor = Color.FromArgb(11, 12, 16);
             pnlPageEasy.Controls.Add(pnlEasyResults);
             pnlPageEasy.Controls.Add(pnlBisectBar);
             pnlPageEasy.Controls.Add(pnlEasyControls);
@@ -906,9 +1644,9 @@ namespace ByteTools_Modding_Engine
             pnlEasyResults.Controls.Add(pnlHitActions);
             pnlEasyResults.Dock = DockStyle.Fill;
             pnlEasyResults.Font = new Font("Segoe UI", 9F);
-            pnlEasyResults.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlEasyResults.HeaderMeta = "DOUBLE-CLICK TO ADD OR MULTI-SELECT MULTIPLE |  CLICK FIND WRITER TO TRACE OBFUSCATED/HUD COPIES";
-            pnlEasyResults.HeaderTitle = "CANDIDATE ADDRESSES";
+            pnlEasyResults.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlEasyResults.HeaderMeta = "";
+            pnlEasyResults.HeaderTitle = "Candidate Addresses";
             pnlEasyResults.Location = new Point(0, 314);
             pnlEasyResults.Name = "pnlEasyResults";
             pnlEasyResults.Padding = new Padding(12, 38, 12, 12);
@@ -921,39 +1659,39 @@ namespace ByteTools_Modding_Engine
             gridHits.AllowUserToAddRows = false;
             gridHits.AllowUserToDeleteRows = false;
             gridHits.AllowUserToResizeRows = false;
-            dataGridViewCellStyle1.BackColor = Color.FromArgb(15, 15, 20);
-            dataGridViewCellStyle1.ForeColor = Color.FromArgb(238, 238, 242);
-            dataGridViewCellStyle1.SelectionBackColor = Color.FromArgb(48, 18, 24);
-            dataGridViewCellStyle1.SelectionForeColor = Color.White;
-            gridHits.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle7.BackColor = Color.FromArgb(16, 18, 24);
+            dataGridViewCellStyle7.ForeColor = Color.FromArgb(238, 240, 244);
+            dataGridViewCellStyle7.SelectionBackColor = Color.FromArgb(46, 20, 25);
+            dataGridViewCellStyle7.SelectionForeColor = Color.White;
+            gridHits.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle7;
             gridHits.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            gridHits.BackgroundColor = Color.FromArgb(11, 11, 15);
+            gridHits.BackgroundColor = Color.FromArgb(13, 14, 19);
             gridHits.BorderStyle = BorderStyle.None;
             gridHits.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
             gridHits.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = Color.FromArgb(33, 33, 42);
-            dataGridViewCellStyle2.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            dataGridViewCellStyle2.ForeColor = Color.FromArgb(164, 166, 178);
-            dataGridViewCellStyle2.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle2.SelectionBackColor = Color.FromArgb(33, 33, 42);
-            dataGridViewCellStyle2.SelectionForeColor = Color.FromArgb(164, 166, 178);
-            gridHits.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle8.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle8.BackColor = Color.FromArgb(24, 26, 33);
+            dataGridViewCellStyle8.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
+            dataGridViewCellStyle8.ForeColor = Color.FromArgb(164, 169, 182);
+            dataGridViewCellStyle8.Padding = new Padding(8, 0, 8, 0);
+            dataGridViewCellStyle8.SelectionBackColor = Color.FromArgb(24, 26, 33);
+            dataGridViewCellStyle8.SelectionForeColor = Color.FromArgb(164, 169, 182);
+            gridHits.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle8;
             gridHits.ColumnHeadersHeight = 34;
             gridHits.Columns.AddRange(new DataGridViewColumn[] { colHitAddress, colHitType, colHitValue, colHitPrev, colHitStatus, colHitLocation });
             gridHits.ContextMenuStrip = ctxGridHits;
-            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle3.BackColor = Color.FromArgb(11, 11, 15);
-            dataGridViewCellStyle3.Font = new Font("Consolas", 8.75F);
-            dataGridViewCellStyle3.ForeColor = Color.FromArgb(238, 238, 242);
-            dataGridViewCellStyle3.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle3.SelectionBackColor = Color.FromArgb(48, 18, 24);
-            dataGridViewCellStyle3.SelectionForeColor = Color.White;
-            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.False;
-            gridHits.DefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle9.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle9.BackColor = Color.FromArgb(13, 14, 19);
+            dataGridViewCellStyle9.Font = new Font("Consolas", 8.75F);
+            dataGridViewCellStyle9.ForeColor = Color.FromArgb(238, 240, 244);
+            dataGridViewCellStyle9.Padding = new Padding(8, 0, 8, 0);
+            dataGridViewCellStyle9.SelectionBackColor = Color.FromArgb(46, 20, 25);
+            dataGridViewCellStyle9.SelectionForeColor = Color.White;
+            dataGridViewCellStyle9.WrapMode = DataGridViewTriState.False;
+            gridHits.DefaultCellStyle = dataGridViewCellStyle9;
             gridHits.Dock = DockStyle.Fill;
             gridHits.EnableHeadersVisualStyles = false;
-            gridHits.GridColor = Color.FromArgb(30, 30, 38);
+            gridHits.GridColor = Color.FromArgb(34, 37, 46);
             gridHits.Location = new Point(12, 78);
             gridHits.Name = "gridHits";
             gridHits.ReadOnly = true;
@@ -967,54 +1705,54 @@ namespace ByteTools_Modding_Engine
             // colHitAddress
             // 
             colHitAddress.FillWeight = 16F;
-            colHitAddress.HeaderText = "ADDRESS";
+            colHitAddress.HeaderText = "Address";
             colHitAddress.Name = "colHitAddress";
             colHitAddress.ReadOnly = true;
             // 
             // colHitType
             // 
             colHitType.FillWeight = 8F;
-            colHitType.HeaderText = "TYPE";
+            colHitType.HeaderText = "Type";
             colHitType.Name = "colHitType";
             colHitType.ReadOnly = true;
             // 
             // colHitValue
             // 
             colHitValue.FillWeight = 14F;
-            colHitValue.HeaderText = "LIVE VALUE";
+            colHitValue.HeaderText = "Value";
             colHitValue.Name = "colHitValue";
             colHitValue.ReadOnly = true;
             // 
             // colHitPrev
             // 
             colHitPrev.FillWeight = 12F;
-            colHitPrev.HeaderText = "PREVIOUS";
+            colHitPrev.HeaderText = "Previous";
             colHitPrev.Name = "colHitPrev";
             colHitPrev.ReadOnly = true;
             // 
             // colHitStatus
             // 
             colHitStatus.FillWeight = 15F;
-            colHitStatus.HeaderText = "VERIFY";
+            colHitStatus.HeaderText = "Status";
             colHitStatus.Name = "colHitStatus";
             colHitStatus.ReadOnly = true;
             // 
             // colHitLocation
             // 
             colHitLocation.FillWeight = 35F;
-            colHitLocation.HeaderText = "LOCATION / CAUSALITY";
+            colHitLocation.HeaderText = "Location";
             colHitLocation.Name = "colHitLocation";
             colHitLocation.ReadOnly = true;
             // 
             // ctxGridHits
             // 
-            ctxGridHits.BackColor = Color.FromArgb(20, 22, 29);
+            ctxGridHits.BackColor = Color.FromArgb(30, 33, 42);
             ctxGridHits.Font = new Font("Segoe UI", 9F);
-            ctxGridHits.ForeColor = Color.FromArgb(240, 241, 246);
-            ctxGridHits.Items.AddRange(new ToolStripItem[] { mHitAdd, mHitAddEdit, mHitSep1, mHitNudge, mHitTrace, mHitDissect, mHitSep2, mHitCopy, mHitSelectAll, mHitPurge });
+            ctxGridHits.ForeColor = Color.FromArgb(238, 240, 244);
+            ctxGridHits.Items.AddRange(new ToolStripItem[] { mHitAdd, mHitAddEdit, mHitSep1, mHitNudge, mHitTrace, mHitDissect, mHitFindUnityObj, mHitBrowseMem, mHitSep2, mHitCopy, mHitSelectAll, mHitPurge });
             ctxGridHits.Name = "ctxGridHits";
             ctxGridHits.ShowImageMargin = false;
-            ctxGridHits.Size = new Size(217, 192);
+            ctxGridHits.Size = new Size(217, 236);
             ctxGridHits.Opening += ctxGridHits_Opening;
             // 
             // mHitAdd
@@ -1056,6 +1794,20 @@ namespace ByteTools_Modding_Engine
             mHitDissect.Size = new Size(216, 22);
             mHitDissect.Text = "Inspect in Struct Dissector";
             mHitDissect.Click += mHitDissect_Click;
+            // 
+            // mHitFindUnityObj
+            // 
+            mHitFindUnityObj.Name = "mHitFindUnityObj";
+            mHitFindUnityObj.Size = new Size(216, 22);
+            mHitFindUnityObj.Text = "Find Owning Unity Object";
+            mHitFindUnityObj.Click += mHitFindUnityObj_Click;
+            // 
+            // mHitBrowseMem
+            // 
+            mHitBrowseMem.Name = "mHitBrowseMem";
+            mHitBrowseMem.Size = new Size(216, 22);
+            mHitBrowseMem.Text = "Browse Memory Region";
+            mHitBrowseMem.Click += mHitBrowseMem_Click;
             // 
             // mHitSep2
             // 
@@ -1101,13 +1853,13 @@ namespace ByteTools_Modding_Engine
             // lblHitCount
             // 
             lblHitCount.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            lblHitCount.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            lblHitCount.ForeColor = Color.FromArgb(164, 166, 178);
+            lblHitCount.Font = new Font("Segoe UI", 8F);
+            lblHitCount.ForeColor = Color.FromArgb(164, 169, 182);
             lblHitCount.Location = new Point(820, 9);
             lblHitCount.Name = "lblHitCount";
             lblHitCount.Size = new Size(254, 20);
             lblHitCount.TabIndex = 5;
-            lblHitCount.Text = "0 CANDIDATES";
+            lblHitCount.Text = "0 candidates";
             lblHitCount.TextAlign = ContentAlignment.MiddleRight;
             // 
             // btnPurgeMirrors
@@ -1115,12 +1867,11 @@ namespace ByteTools_Modding_Engine
             btnPurgeMirrors.BackColor = Color.Transparent;
             btnPurgeMirrors.ChamferSize = 6;
             btnPurgeMirrors.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnPurgeMirrors.Icon = BTIcon.Filter;
             btnPurgeMirrors.Location = new Point(676, 2);
             btnPurgeMirrors.Name = "btnPurgeMirrors";
             btnPurgeMirrors.Size = new Size(138, 32);
             btnPurgeMirrors.TabIndex = 4;
-            btnPurgeMirrors.Text = "HIDE FAKES";
+            btnPurgeMirrors.Text = "Hide Fakes";
             btnPurgeMirrors.Tone = BTButtonTone.Ghost;
             btnPurgeMirrors.Click += btnPurgeMirrors_Click;
             // 
@@ -1129,12 +1880,11 @@ namespace ByteTools_Modding_Engine
             btnDissectHit.BackColor = Color.Transparent;
             btnDissectHit.ChamferSize = 6;
             btnDissectHit.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnDissectHit.Icon = BTIcon.View;
             btnDissectHit.Location = new Point(532, 2);
             btnDissectHit.Name = "btnDissectHit";
             btnDissectHit.Size = new Size(138, 32);
             btnDissectHit.TabIndex = 3;
-            btnDissectHit.Text = "INSPECT STRUCT";
+            btnDissectHit.Text = "Inspect Struct";
             btnDissectHit.Tone = BTButtonTone.Secondary;
             btnDissectHit.Click += btnDissectHit_Click;
             // 
@@ -1143,13 +1893,12 @@ namespace ByteTools_Modding_Engine
             btnTraceHitWriter.BackColor = Color.Transparent;
             btnTraceHitWriter.ChamferSize = 6;
             btnTraceHitWriter.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnTraceHitWriter.Icon = BTIcon.Bug;
             btnTraceHitWriter.Location = new Point(347, 2);
             btnTraceHitWriter.Name = "btnTraceHitWriter";
             btnTraceHitWriter.Size = new Size(179, 32);
             btnTraceHitWriter.TabIndex = 2;
-            btnTraceHitWriter.Text = "FIND WRITER / TRACE";
-            btnTraceHitWriter.Tone = BTButtonTone.Primary;
+            btnTraceHitWriter.Text = "Find Writer";
+            btnTraceHitWriter.Tone = BTButtonTone.Secondary;
             btnTraceHitWriter.Click += btnTraceHitWriter_Click;
             // 
             // btnTestNudge
@@ -1157,12 +1906,11 @@ namespace ByteTools_Modding_Engine
             btnTestNudge.BackColor = Color.Transparent;
             btnTestNudge.ChamferSize = 6;
             btnTestNudge.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnTestNudge.Icon = BTIcon.Compare;
             btnTestNudge.Location = new Point(202, 2);
             btnTestNudge.Name = "btnTestNudge";
             btnTestNudge.Size = new Size(139, 32);
             btnTestNudge.TabIndex = 1;
-            btnTestNudge.Text = "TEST NUDGE (-1)";
+            btnTestNudge.Text = "Test Nudge (-1)";
             btnTestNudge.Tone = BTButtonTone.Secondary;
             btnTestNudge.Click += btnTestNudge_Click;
             // 
@@ -1176,13 +1924,13 @@ namespace ByteTools_Modding_Engine
             btnAddSelected.Name = "btnAddSelected";
             btnAddSelected.Size = new Size(196, 32);
             btnAddSelected.TabIndex = 0;
-            btnAddSelected.Text = "ADD TO TABLE + AUTO PTR";
+            btnAddSelected.Text = "Add to Table";
             btnAddSelected.Tone = BTButtonTone.Success;
             btnAddSelected.Click += btnAddSelected_Click;
             // 
             // pnlBisectBar
             // 
-            pnlBisectBar.BackColor = Color.FromArgb(48, 18, 24);
+            pnlBisectBar.BackColor = Color.FromArgb(46, 20, 25);
             pnlBisectBar.Controls.Add(btnBisectCancel);
             pnlBisectBar.Controls.Add(btnBisectUndo);
             pnlBisectBar.Controls.Add(btnBisectNo);
@@ -1206,7 +1954,7 @@ namespace ByteTools_Modding_Engine
             btnBisectCancel.Name = "btnBisectCancel";
             btnBisectCancel.Size = new Size(88, 34);
             btnBisectCancel.TabIndex = 4;
-            btnBisectCancel.Text = "CANCEL";
+            btnBisectCancel.Text = "Cancel";
             btnBisectCancel.Tone = BTButtonTone.Ghost;
             btnBisectCancel.Click += btnBisectCancel_Click;
             // 
@@ -1221,7 +1969,7 @@ namespace ByteTools_Modding_Engine
             btnBisectUndo.Name = "btnBisectUndo";
             btnBisectUndo.Size = new Size(90, 34);
             btnBisectUndo.TabIndex = 3;
-            btnBisectUndo.Text = "UNDO";
+            btnBisectUndo.Text = "Undo";
             btnBisectUndo.Tone = BTButtonTone.Secondary;
             btnBisectUndo.Click += btnBisectUndo_Click;
             // 
@@ -1231,13 +1979,12 @@ namespace ByteTools_Modding_Engine
             btnBisectNo.BackColor = Color.Transparent;
             btnBisectNo.ChamferSize = 6;
             btnBisectNo.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnBisectNo.Icon = BTIcon.Cancel;
             btnBisectNo.Location = new Point(764, 6);
             btnBisectNo.Name = "btnBisectNo";
             btnBisectNo.Size = new Size(132, 34);
             btnBisectNo.TabIndex = 2;
-            btnBisectNo.Text = "NO CHANGE";
-            btnBisectNo.Tone = BTButtonTone.Primary;
+            btnBisectNo.Text = "No Change";
+            btnBisectNo.Tone = BTButtonTone.Secondary;
             btnBisectNo.Click += btnBisectNo_Click;
             // 
             // btnBisectYes
@@ -1246,25 +1993,24 @@ namespace ByteTools_Modding_Engine
             btnBisectYes.BackColor = Color.Transparent;
             btnBisectYes.ChamferSize = 6;
             btnBisectYes.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnBisectYes.Icon = BTIcon.Check;
             btnBisectYes.Location = new Point(610, 6);
             btnBisectYes.Name = "btnBisectYes";
             btnBisectYes.Size = new Size(146, 34);
             btnBisectYes.TabIndex = 1;
-            btnBisectYes.Text = "YES, IT CHANGED";
+            btnBisectYes.Text = "Yes, Changed";
             btnBisectYes.Tone = BTButtonTone.Success;
             btnBisectYes.Click += btnBisectYes_Click;
             // 
             // lblBisectPrompt
             // 
             lblBisectPrompt.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            lblBisectPrompt.Font = new Font("Consolas", 8.5F, FontStyle.Bold);
-            lblBisectPrompt.ForeColor = Color.FromArgb(238, 238, 242);
+            lblBisectPrompt.Font = new Font("Segoe UI", 8F);
+            lblBisectPrompt.ForeColor = Color.FromArgb(238, 240, 244);
             lblBisectPrompt.Location = new Point(12, 11);
             lblBisectPrompt.Name = "lblBisectPrompt";
             lblBisectPrompt.Size = new Size(590, 24);
             lblBisectPrompt.TabIndex = 0;
-            lblBisectPrompt.Text = "BISECT STEP 1  |  DID THE STAT CHANGE IN-GAME?";
+            lblBisectPrompt.Text = "Bisect step 1 - did the stat change in-game?";
             lblBisectPrompt.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // pnlEasyControls
@@ -1299,9 +2045,9 @@ namespace ByteTools_Modding_Engine
             pnlEasyControls.Controls.Add(presetBar);
             pnlEasyControls.Dock = DockStyle.Top;
             pnlEasyControls.Font = new Font("Segoe UI", 9F);
-            pnlEasyControls.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlEasyControls.HeaderMeta = "MULTI-TYPE + SCALED + FORMULA + CAUSAL MIRROR FILTER";
-            pnlEasyControls.HeaderTitle = "GUIDED STAT FINDER";
+            pnlEasyControls.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlEasyControls.HeaderMeta = "";
+            pnlEasyControls.HeaderTitle = "Guided Stat Finder";
             pnlEasyControls.Location = new Point(0, 34);
             pnlEasyControls.Name = "pnlEasyControls";
             pnlEasyControls.Padding = new Padding(12, 38, 12, 12);
@@ -1313,12 +2059,12 @@ namespace ByteTools_Modding_Engine
             // 
             lblEasyHint.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblEasyHint.Font = new Font("Segoe UI", 8.5F);
-            lblEasyHint.ForeColor = Color.FromArgb(164, 166, 178);
+            lblEasyHint.ForeColor = Color.FromArgb(164, 169, 182);
             lblEasyHint.Location = new Point(12, 204);
             lblEasyHint.Name = "lblEasyHint";
             lblEasyHint.Size = new Size(1078, 22);
             lblEasyHint.TabIndex = 25;
-            lblEasyHint.Text = "Step 1: Select your running single-player game above and click ATTACH GAME.";
+            lblEasyHint.Text = "Step 1: Select a running single-player game above and click Attach Game.";
             // 
             // btnResetScan
             // 
@@ -1329,7 +2075,7 @@ namespace ByteTools_Modding_Engine
             btnResetScan.Name = "btnResetScan";
             btnResetScan.Size = new Size(112, 34);
             btnResetScan.TabIndex = 24;
-            btnResetScan.Text = "NEW SCAN";
+            btnResetScan.Text = "New Scan";
             btnResetScan.Tone = BTButtonTone.Ghost;
             btnResetScan.Click += btnResetScan_Click;
             // 
@@ -1338,12 +2084,11 @@ namespace ByteTools_Modding_Engine
             btnSymbolFind.BackColor = Color.Transparent;
             btnSymbolFind.ChamferSize = 6;
             btnSymbolFind.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnSymbolFind.Icon = BTIcon.Code;
             btnSymbolFind.Location = new Point(656, 164);
             btnSymbolFind.Name = "btnSymbolFind";
             btnSymbolFind.Size = new Size(168, 34);
             btnSymbolFind.TabIndex = 23;
-            btnSymbolFind.Text = "ENGINE SYMBOL FIND";
+            btnSymbolFind.Text = "Symbol Find";
             btnSymbolFind.Tone = BTButtonTone.Secondary;
             btnSymbolFind.Click += btnSymbolFind_Click;
             // 
@@ -1353,12 +2098,11 @@ namespace ByteTools_Modding_Engine
             btnStartBisect.ChamferSize = 6;
             btnStartBisect.Enabled = false;
             btnStartBisect.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnStartBisect.Icon = BTIcon.Filter;
             btnStartBisect.Location = new Point(490, 164);
             btnStartBisect.Name = "btnStartBisect";
             btnStartBisect.Size = new Size(158, 34);
             btnStartBisect.TabIndex = 22;
-            btnStartBisect.Text = "4. SMART BISECT";
+            btnStartBisect.Text = "4. Smart Bisect";
             btnStartBisect.Tone = BTButtonTone.Secondary;
             btnStartBisect.Click += btnStartBisect_Click;
             // 
@@ -1368,13 +2112,12 @@ namespace ByteTools_Modding_Engine
             btnVerifyTop.ChamferSize = 6;
             btnVerifyTop.Enabled = false;
             btnVerifyTop.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnVerifyTop.Icon = BTIcon.Check;
             btnVerifyTop.Location = new Point(320, 164);
             btnVerifyTop.Name = "btnVerifyTop";
             btnVerifyTop.Size = new Size(162, 34);
             btnVerifyTop.TabIndex = 21;
-            btnVerifyTop.Text = "3. SMART VERIFY";
-            btnVerifyTop.Tone = BTButtonTone.Success;
+            btnVerifyTop.Text = "3. Smart Verify";
+            btnVerifyTop.Tone = BTButtonTone.Secondary;
             btnVerifyTop.Click += btnVerifyTop_Click;
             // 
             // btnNextScan
@@ -1383,12 +2126,11 @@ namespace ByteTools_Modding_Engine
             btnNextScan.ChamferSize = 6;
             btnNextScan.Enabled = false;
             btnNextScan.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnNextScan.Icon = BTIcon.Next;
             btnNextScan.Location = new Point(168, 164);
             btnNextScan.Name = "btnNextScan";
             btnNextScan.Size = new Size(144, 34);
             btnNextScan.TabIndex = 20;
-            btnNextScan.Text = "2. NEXT FILTER";
+            btnNextScan.Text = "2. Next Filter";
             btnNextScan.Tone = BTButtonTone.Secondary;
             btnNextScan.Click += btnNextScan_Click;
             // 
@@ -1402,7 +2144,7 @@ namespace ByteTools_Modding_Engine
             btnFirstScan.Name = "btnFirstScan";
             btnFirstScan.Size = new Size(148, 34);
             btnFirstScan.TabIndex = 19;
-            btnFirstScan.Text = "1. FIND VALUE";
+            btnFirstScan.Text = "1. Find Value";
             btnFirstScan.Tone = BTButtonTone.Primary;
             btnFirstScan.Click += btnFirstScan_Click;
             // 
@@ -1410,7 +2152,7 @@ namespace ByteTools_Modding_Engine
             // 
             lblTransformHint.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblTransformHint.Font = new Font("Segoe UI", 8F);
-            lblTransformHint.ForeColor = Color.FromArgb(106, 108, 120);
+            lblTransformHint.ForeColor = Color.FromArgb(108, 113, 128);
             lblTransformHint.Location = new Point(640, 133);
             lblTransformHint.Name = "lblTransformHint";
             lblTransformHint.Size = new Size(448, 18);
@@ -1432,8 +2174,8 @@ namespace ByteTools_Modding_Engine
             // 
             // lblTransformB
             // 
-            lblTransformB.Font = new Font("Consolas", 7.75F, FontStyle.Bold);
-            lblTransformB.ForeColor = Color.FromArgb(106, 108, 120);
+            lblTransformB.Font = new Font("Segoe UI", 8F);
+            lblTransformB.ForeColor = Color.FromArgb(108, 113, 128);
             lblTransformB.Location = new Point(514, 134);
             lblTransformB.Name = "lblTransformB";
             lblTransformB.Size = new Size(24, 18);
@@ -1455,21 +2197,21 @@ namespace ByteTools_Modding_Engine
             // 
             // lblTransformA
             // 
-            lblTransformA.Font = new Font("Consolas", 7.75F, FontStyle.Bold);
-            lblTransformA.ForeColor = Color.FromArgb(106, 108, 120);
+            lblTransformA.Font = new Font("Segoe UI", 8F);
+            lblTransformA.ForeColor = Color.FromArgb(108, 113, 128);
             lblTransformA.Location = new Point(295, 134);
             lblTransformA.Name = "lblTransformA";
             lblTransformA.Size = new Size(92, 18);
             lblTransformA.TabIndex = 14;
-            lblTransformA.Text = "A / XOR HEX:";
+            lblTransformA.Text = "A / XOR hex";
             // 
             // cmbTransformMode
             // 
-            cmbTransformMode.BackColor = Color.FromArgb(11, 11, 15);
+            cmbTransformMode.BackColor = Color.FromArgb(13, 14, 19);
             cmbTransformMode.DrawMode = DrawMode.OwnerDrawFixed;
             cmbTransformMode.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTransformMode.Font = new Font("Segoe UI", 8.75F);
-            cmbTransformMode.ForeColor = Color.FromArgb(238, 238, 242);
+            cmbTransformMode.ForeColor = Color.FromArgb(238, 240, 244);
             cmbTransformMode.ItemHeight = 24;
             cmbTransformMode.Items.AddRange(new object[] { "None (Standard)", "Scaled x10 (I32)", "Scaled x100 (I32)", "Scaled x1000 (I32)", "Big-Endian I32", "Big-Endian F32", "Linear (A*v + B)", "XOR Constant (Hex)" });
             cmbTransformMode.Location = new Point(100, 126);
@@ -1480,20 +2222,20 @@ namespace ByteTools_Modding_Engine
             // 
             // lblTransformMode
             // 
-            lblTransformMode.Font = new Font("Consolas", 7.75F, FontStyle.Bold);
-            lblTransformMode.ForeColor = Color.FromArgb(106, 108, 120);
+            lblTransformMode.Font = new Font("Segoe UI", 8F);
+            lblTransformMode.ForeColor = Color.FromArgb(108, 113, 128);
             lblTransformMode.Location = new Point(12, 134);
             lblTransformMode.Name = "lblTransformMode";
             lblTransformMode.Size = new Size(86, 18);
             lblTransformMode.TabIndex = 12;
-            lblTransformMode.Text = "FORMULA:";
+            lblTransformMode.Text = "Formula";
             // 
             // tglSmartMode
             // 
             tglSmartMode.BackColor = Color.Transparent;
             tglSmartMode.Checked = true;
             tglSmartMode.Font = new Font("Segoe UI", 8.75F);
-            tglSmartMode.Label = "AUTO TYPE (EASY)";
+            tglSmartMode.Label = "Auto type (Easy)";
             tglSmartMode.Location = new Point(740, 91);
             tglSmartMode.Name = "tglSmartMode";
             tglSmartMode.Size = new Size(190, 24);
@@ -1502,12 +2244,12 @@ namespace ByteTools_Modding_Engine
             // 
             // cmbValueType
             // 
-            cmbValueType.BackColor = Color.FromArgb(11, 11, 15);
+            cmbValueType.BackColor = Color.FromArgb(13, 14, 19);
             cmbValueType.DrawMode = DrawMode.OwnerDrawFixed;
             cmbValueType.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbValueType.Enabled = false;
             cmbValueType.Font = new Font("Segoe UI", 9F);
-            cmbValueType.ForeColor = Color.FromArgb(238, 238, 242);
+            cmbValueType.ForeColor = Color.FromArgb(238, 240, 244);
             cmbValueType.ItemHeight = 26;
             cmbValueType.Location = new Point(614, 87);
             cmbValueType.Name = "cmbValueType";
@@ -1516,21 +2258,21 @@ namespace ByteTools_Modding_Engine
             // 
             // lblValueType
             // 
-            lblValueType.Font = new Font("Consolas", 7.75F, FontStyle.Bold);
-            lblValueType.ForeColor = Color.FromArgb(106, 108, 120);
+            lblValueType.Font = new Font("Segoe UI", 8F);
+            lblValueType.ForeColor = Color.FromArgb(108, 113, 128);
             lblValueType.Location = new Point(614, 70);
             lblValueType.Name = "lblValueType";
             lblValueType.Size = new Size(116, 16);
             lblValueType.TabIndex = 9;
-            lblValueType.Text = "MANUAL TYPE";
+            lblValueType.Text = "Manual type";
             // 
             // cmbCompareMode
             // 
-            cmbCompareMode.BackColor = Color.FromArgb(11, 11, 15);
+            cmbCompareMode.BackColor = Color.FromArgb(13, 14, 19);
             cmbCompareMode.DrawMode = DrawMode.OwnerDrawFixed;
             cmbCompareMode.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCompareMode.Font = new Font("Segoe UI", 9F);
-            cmbCompareMode.ForeColor = Color.FromArgb(238, 238, 242);
+            cmbCompareMode.ForeColor = Color.FromArgb(238, 240, 244);
             cmbCompareMode.ItemHeight = 26;
             cmbCompareMode.Items.AddRange(new object[] { "Exact Value", "Decreased", "Increased", "Changed", "Unchanged", "Between Range", "Unknown Initial" });
             cmbCompareMode.Location = new Point(461, 87);
@@ -1541,13 +2283,13 @@ namespace ByteTools_Modding_Engine
             // 
             // lblCompareMode
             // 
-            lblCompareMode.Font = new Font("Consolas", 7.75F, FontStyle.Bold);
-            lblCompareMode.ForeColor = Color.FromArgb(106, 108, 120);
+            lblCompareMode.Font = new Font("Segoe UI", 8F);
+            lblCompareMode.ForeColor = Color.FromArgb(108, 113, 128);
             lblCompareMode.Location = new Point(461, 70);
             lblCompareMode.Name = "lblCompareMode";
             lblCompareMode.Size = new Size(145, 16);
             lblCompareMode.TabIndex = 7;
-            lblCompareMode.Text = "SCAN FILTER";
+            lblCompareMode.Text = "Scan filter";
             // 
             // txtScanValueMax
             // 
@@ -1563,13 +2305,13 @@ namespace ByteTools_Modding_Engine
             // 
             // lblScanMax
             // 
-            lblScanMax.Font = new Font("Consolas", 7.75F, FontStyle.Bold);
-            lblScanMax.ForeColor = Color.FromArgb(106, 108, 120);
+            lblScanMax.Font = new Font("Segoe UI", 8F);
+            lblScanMax.ForeColor = Color.FromArgb(108, 113, 128);
             lblScanMax.Location = new Point(358, 70);
             lblScanMax.Name = "lblScanMax";
             lblScanMax.Size = new Size(95, 16);
             lblScanMax.TabIndex = 5;
-            lblScanMax.Text = "MAX (RANGE)";
+            lblScanMax.Text = "Max (range)";
             // 
             // txtScanValue
             // 
@@ -1585,20 +2327,20 @@ namespace ByteTools_Modding_Engine
             // 
             // lblScanValue
             // 
-            lblScanValue.Font = new Font("Consolas", 7.75F, FontStyle.Bold);
-            lblScanValue.ForeColor = Color.FromArgb(106, 108, 120);
+            lblScanValue.Font = new Font("Segoe UI", 8F);
+            lblScanValue.ForeColor = Color.FromArgb(108, 113, 128);
             lblScanValue.Location = new Point(205, 70);
             lblScanValue.Name = "lblScanValue";
             lblScanValue.Size = new Size(145, 16);
             lblScanValue.TabIndex = 3;
-            lblScanValue.Text = "CURRENT VALUE";
+            lblScanValue.Text = "Current value";
             // 
             // txtStatName
             // 
             txtStatName.BackColor = Color.Transparent;
             txtStatName.Location = new Point(12, 87);
             txtStatName.Name = "txtStatName";
-            txtStatName.PlaceholderText = "Health, Tar, Gold...";
+            txtStatName.PlaceholderText = "Health, Ammo, Gold...";
             txtStatName.ReadOnly = false;
             txtStatName.Size = new Size(185, 32);
             txtStatName.TabIndex = 2;
@@ -1606,13 +2348,13 @@ namespace ByteTools_Modding_Engine
             // 
             // lblStatName
             // 
-            lblStatName.Font = new Font("Consolas", 7.75F, FontStyle.Bold);
-            lblStatName.ForeColor = Color.FromArgb(106, 108, 120);
+            lblStatName.Font = new Font("Segoe UI", 8F);
+            lblStatName.ForeColor = Color.FromArgb(108, 113, 128);
             lblStatName.Location = new Point(12, 70);
             lblStatName.Name = "lblStatName";
             lblStatName.Size = new Size(185, 16);
             lblStatName.TabIndex = 1;
-            lblStatName.Text = "STAT LABEL / SYMBOL";
+            lblStatName.Text = "Stat label / symbol";
             // 
             // presetBar
             // 
@@ -1637,9 +2379,1726 @@ namespace ByteTools_Modding_Engine
             wizBanner.Size = new Size(1102, 34);
             wizBanner.TabIndex = 0;
             // 
+            // pnlPageCodeLab
+            // 
+            pnlPageCodeLab.BackColor = Color.FromArgb(11, 12, 16);
+            pnlPageCodeLab.Controls.Add(pnlCodeBottom);
+            pnlPageCodeLab.Controls.Add(pnlCodeHitsHost);
+            pnlPageCodeLab.Controls.Add(pnlCodeTop);
+            pnlPageCodeLab.Dock = DockStyle.Fill;
+            pnlPageCodeLab.Location = new Point(0, 8);
+            pnlPageCodeLab.Name = "pnlPageCodeLab";
+            pnlPageCodeLab.Size = new Size(1102, 620);
+            pnlPageCodeLab.TabIndex = 3;
+            pnlPageCodeLab.Visible = false;
+            // 
+            // pnlCodeBottom
+            // 
+            pnlCodeBottom.BackColor = Color.FromArgb(11, 12, 16);
+            pnlCodeBottom.Controls.Add(pnlAaStudioHost);
+            pnlCodeBottom.Controls.Add(pnlCodeTraceHost);
+            pnlCodeBottom.Dock = DockStyle.Fill;
+            pnlCodeBottom.Location = new Point(0, 322);
+            pnlCodeBottom.Name = "pnlCodeBottom";
+            pnlCodeBottom.Size = new Size(1102, 298);
+            pnlCodeBottom.TabIndex = 0;
+            // 
+            // pnlAaStudioHost
+            // 
+            pnlAaStudioHost.BackColor = Color.Transparent;
+            pnlAaStudioHost.ChamferSize = 8;
+            pnlAaStudioHost.Controls.Add(txtAaScript);
+            pnlAaStudioHost.Controls.Add(pnlAaBar);
+            pnlAaStudioHost.Dock = DockStyle.Fill;
+            pnlAaStudioHost.Font = new Font("Segoe UI", 9F);
+            pnlAaStudioHost.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlAaStudioHost.HeaderMeta = "";
+            pnlAaStudioHost.HeaderTitle = "Auto Assembler Script";
+            pnlAaStudioHost.Location = new Point(510, 0);
+            pnlAaStudioHost.Name = "pnlAaStudioHost";
+            pnlAaStudioHost.Padding = new Padding(12, 38, 12, 12);
+            pnlAaStudioHost.ShowHeader = true;
+            pnlAaStudioHost.Size = new Size(592, 298);
+            pnlAaStudioHost.TabIndex = 0;
+            // 
+            // txtAaScript
+            // 
+            txtAaScript.AcceptsReturn = true;
+            txtAaScript.AcceptsTab = true;
+            txtAaScript.BackColor = Color.FromArgb(13, 14, 19);
+            txtAaScript.BorderStyle = BorderStyle.FixedSingle;
+            txtAaScript.Dock = DockStyle.Fill;
+            txtAaScript.Font = new Font("Consolas", 8.5F);
+            txtAaScript.ForeColor = Color.FromArgb(238, 240, 244);
+            txtAaScript.Location = new Point(12, 76);
+            txtAaScript.Multiline = true;
+            txtAaScript.Name = "txtAaScript";
+            txtAaScript.ScrollBars = ScrollBars.Both;
+            txtAaScript.Size = new Size(568, 210);
+            txtAaScript.TabIndex = 0;
+            txtAaScript.WordWrap = false;
+            // 
+            // pnlAaBar
+            // 
+            pnlAaBar.BackColor = Color.Transparent;
+            pnlAaBar.Controls.Add(btnAaTemplate);
+            pnlAaBar.Controls.Add(btnLoadCtScript);
+            pnlAaBar.Controls.Add(btnStopAaScript);
+            pnlAaBar.Controls.Add(btnRunAaScript);
+            pnlAaBar.Dock = DockStyle.Top;
+            pnlAaBar.Location = new Point(12, 38);
+            pnlAaBar.Name = "pnlAaBar";
+            pnlAaBar.Size = new Size(568, 38);
+            pnlAaBar.TabIndex = 1;
+            // 
+            // btnAaTemplate
+            // 
+            btnAaTemplate.BackColor = Color.Transparent;
+            btnAaTemplate.ChamferSize = 6;
+            btnAaTemplate.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            btnAaTemplate.Location = new Point(432, 2);
+            btnAaTemplate.Name = "btnAaTemplate";
+            btnAaTemplate.Size = new Size(120, 30);
+            btnAaTemplate.TabIndex = 3;
+            btnAaTemplate.Text = "AOB Template";
+            btnAaTemplate.Tone = BTButtonTone.Ghost;
+            btnAaTemplate.Click += btnAaTemplate_Click;
+            // 
+            // btnLoadCtScript
+            // 
+            btnLoadCtScript.BackColor = Color.Transparent;
+            btnLoadCtScript.ChamferSize = 6;
+            btnLoadCtScript.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            btnLoadCtScript.Icon = BTIcon.Import;
+            btnLoadCtScript.Location = new Point(260, 2);
+            btnLoadCtScript.Name = "btnLoadCtScript";
+            btnLoadCtScript.Size = new Size(166, 30);
+            btnLoadCtScript.TabIndex = 2;
+            btnLoadCtScript.Text = "Load Selected .ct";
+            btnLoadCtScript.Tone = BTButtonTone.Secondary;
+            btnLoadCtScript.Click += btnLoadCtScript_Click;
+            // 
+            // btnStopAaScript
+            // 
+            btnStopAaScript.BackColor = Color.Transparent;
+            btnStopAaScript.ChamferSize = 6;
+            btnStopAaScript.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            btnStopAaScript.Icon = BTIcon.Stop;
+            btnStopAaScript.Location = new Point(130, 2);
+            btnStopAaScript.Name = "btnStopAaScript";
+            btnStopAaScript.Size = new Size(124, 30);
+            btnStopAaScript.TabIndex = 1;
+            btnStopAaScript.Text = "Disable Script";
+            btnStopAaScript.Tone = BTButtonTone.Danger;
+            btnStopAaScript.Click += btnStopAaScript_Click;
+            // 
+            // btnRunAaScript
+            // 
+            btnRunAaScript.BackColor = Color.Transparent;
+            btnRunAaScript.ChamferSize = 6;
+            btnRunAaScript.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            btnRunAaScript.Icon = BTIcon.Play;
+            btnRunAaScript.Location = new Point(0, 2);
+            btnRunAaScript.Name = "btnRunAaScript";
+            btnRunAaScript.Size = new Size(124, 30);
+            btnRunAaScript.TabIndex = 0;
+            btnRunAaScript.Text = "Enable Script";
+            btnRunAaScript.Tone = BTButtonTone.Success;
+            btnRunAaScript.Click += btnRunAaScript_Click;
+            // 
+            // pnlCodeTraceHost
+            // 
+            pnlCodeTraceHost.BackColor = Color.Transparent;
+            pnlCodeTraceHost.ChamferSize = 8;
+            pnlCodeTraceHost.Controls.Add(txtCodeDisasm);
+            pnlCodeTraceHost.Dock = DockStyle.Left;
+            pnlCodeTraceHost.Font = new Font("Segoe UI", 9F);
+            pnlCodeTraceHost.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlCodeTraceHost.HeaderMeta = "";
+            pnlCodeTraceHost.HeaderTitle = "Disassembly Context";
+            pnlCodeTraceHost.Location = new Point(0, 0);
+            pnlCodeTraceHost.Name = "pnlCodeTraceHost";
+            pnlCodeTraceHost.Padding = new Padding(12, 38, 12, 12);
+            pnlCodeTraceHost.ShowHeader = true;
+            pnlCodeTraceHost.Size = new Size(510, 298);
+            pnlCodeTraceHost.TabIndex = 1;
+            // 
+            // txtCodeDisasm
+            // 
+            txtCodeDisasm.BackColor = Color.FromArgb(13, 14, 19);
+            txtCodeDisasm.BorderStyle = BorderStyle.FixedSingle;
+            txtCodeDisasm.Dock = DockStyle.Fill;
+            txtCodeDisasm.Font = new Font("Consolas", 8.5F);
+            txtCodeDisasm.ForeColor = Color.FromArgb(238, 240, 244);
+            txtCodeDisasm.Location = new Point(12, 38);
+            txtCodeDisasm.Multiline = true;
+            txtCodeDisasm.Name = "txtCodeDisasm";
+            txtCodeDisasm.ReadOnly = true;
+            txtCodeDisasm.ScrollBars = ScrollBars.Both;
+            txtCodeDisasm.Size = new Size(486, 248);
+            txtCodeDisasm.TabIndex = 0;
+            txtCodeDisasm.Text = "Run Find Writes / Accesses on any stat or HUD copy\r\nto inspect surrounding instructions and CPU registers.";
+            txtCodeDisasm.WordWrap = false;
+            // 
+            // pnlCodeHitsHost
+            // 
+            pnlCodeHitsHost.BackColor = Color.Transparent;
+            pnlCodeHitsHost.ChamferSize = 8;
+            pnlCodeHitsHost.Controls.Add(gridCodeHits);
+            pnlCodeHitsHost.Dock = DockStyle.Top;
+            pnlCodeHitsHost.Font = new Font("Segoe UI", 9F);
+            pnlCodeHitsHost.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlCodeHitsHost.HeaderMeta = "";
+            pnlCodeHitsHost.HeaderTitle = "Captured Instructions";
+            pnlCodeHitsHost.Location = new Point(0, 124);
+            pnlCodeHitsHost.Name = "pnlCodeHitsHost";
+            pnlCodeHitsHost.Padding = new Padding(12, 38, 12, 12);
+            pnlCodeHitsHost.ShowHeader = true;
+            pnlCodeHitsHost.Size = new Size(1102, 198);
+            pnlCodeHitsHost.TabIndex = 1;
+            // 
+            // gridCodeHits
+            // 
+            gridCodeHits.AllowUserToAddRows = false;
+            gridCodeHits.AllowUserToDeleteRows = false;
+            gridCodeHits.AllowUserToResizeRows = false;
+            dataGridViewCellStyle10.BackColor = Color.FromArgb(16, 18, 24);
+            dataGridViewCellStyle10.ForeColor = Color.FromArgb(238, 240, 244);
+            dataGridViewCellStyle10.SelectionBackColor = Color.FromArgb(46, 20, 25);
+            dataGridViewCellStyle10.SelectionForeColor = Color.White;
+            gridCodeHits.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle10;
+            gridCodeHits.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            gridCodeHits.BackgroundColor = Color.FromArgb(13, 14, 19);
+            gridCodeHits.BorderStyle = BorderStyle.None;
+            gridCodeHits.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            gridCodeHits.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle11.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle11.BackColor = Color.FromArgb(24, 26, 33);
+            dataGridViewCellStyle11.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
+            dataGridViewCellStyle11.ForeColor = Color.FromArgb(164, 169, 182);
+            dataGridViewCellStyle11.Padding = new Padding(8, 0, 8, 0);
+            dataGridViewCellStyle11.SelectionBackColor = Color.FromArgb(24, 26, 33);
+            dataGridViewCellStyle11.SelectionForeColor = Color.FromArgb(164, 169, 182);
+            gridCodeHits.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle11;
+            gridCodeHits.ColumnHeadersHeight = 34;
+            gridCodeHits.Columns.AddRange(new DataGridViewColumn[] { colCodeHitsCount, colCodeHitsLocation, colCodeHitsInstruction, colCodeHitsBytes, colCodeHitsBaseReg, colCodeHitsOffset });
+            gridCodeHits.ContextMenuStrip = ctxGridCodeHits;
+            dataGridViewCellStyle12.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle12.BackColor = Color.FromArgb(13, 14, 19);
+            dataGridViewCellStyle12.Font = new Font("Consolas", 8.75F);
+            dataGridViewCellStyle12.ForeColor = Color.FromArgb(238, 240, 244);
+            dataGridViewCellStyle12.Padding = new Padding(8, 0, 8, 0);
+            dataGridViewCellStyle12.SelectionBackColor = Color.FromArgb(46, 20, 25);
+            dataGridViewCellStyle12.SelectionForeColor = Color.White;
+            dataGridViewCellStyle12.WrapMode = DataGridViewTriState.False;
+            gridCodeHits.DefaultCellStyle = dataGridViewCellStyle12;
+            gridCodeHits.Dock = DockStyle.Fill;
+            gridCodeHits.EnableHeadersVisualStyles = false;
+            gridCodeHits.GridColor = Color.FromArgb(34, 37, 46);
+            gridCodeHits.Location = new Point(12, 38);
+            gridCodeHits.MultiSelect = false;
+            gridCodeHits.Name = "gridCodeHits";
+            gridCodeHits.ReadOnly = true;
+            gridCodeHits.RowHeadersVisible = false;
+            gridCodeHits.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            gridCodeHits.Size = new Size(1078, 148);
+            gridCodeHits.TabIndex = 0;
+            gridCodeHits.CellDoubleClick += gridCodeHits_CellDoubleClick;
+            gridCodeHits.CellMouseDown += Grid_CellMouseDown;
+            gridCodeHits.SelectionChanged += gridCodeHits_SelectionChanged;
+            // 
+            // colCodeHitsCount
+            // 
+            colCodeHitsCount.FillWeight = 8F;
+            colCodeHitsCount.HeaderText = "Hits";
+            colCodeHitsCount.Name = "colCodeHitsCount";
+            colCodeHitsCount.ReadOnly = true;
+            // 
+            // colCodeHitsLocation
+            // 
+            colCodeHitsLocation.FillWeight = 22F;
+            colCodeHitsLocation.HeaderText = "Location";
+            colCodeHitsLocation.Name = "colCodeHitsLocation";
+            colCodeHitsLocation.ReadOnly = true;
+            // 
+            // colCodeHitsInstruction
+            // 
+            colCodeHitsInstruction.FillWeight = 32F;
+            colCodeHitsInstruction.HeaderText = "Instruction";
+            colCodeHitsInstruction.Name = "colCodeHitsInstruction";
+            colCodeHitsInstruction.ReadOnly = true;
+            // 
+            // colCodeHitsBytes
+            // 
+            colCodeHitsBytes.FillWeight = 18F;
+            colCodeHitsBytes.HeaderText = "Bytes";
+            colCodeHitsBytes.Name = "colCodeHitsBytes";
+            colCodeHitsBytes.ReadOnly = true;
+            // 
+            // colCodeHitsBaseReg
+            // 
+            colCodeHitsBaseReg.FillWeight = 10F;
+            colCodeHitsBaseReg.HeaderText = "Base Reg";
+            colCodeHitsBaseReg.Name = "colCodeHitsBaseReg";
+            colCodeHitsBaseReg.ReadOnly = true;
+            // 
+            // colCodeHitsOffset
+            // 
+            colCodeHitsOffset.FillWeight = 10F;
+            colCodeHitsOffset.HeaderText = "Offset";
+            colCodeHitsOffset.Name = "colCodeHitsOffset";
+            colCodeHitsOffset.ReadOnly = true;
+            // 
+            // ctxGridCodeHits
+            // 
+            ctxGridCodeHits.BackColor = Color.FromArgb(30, 33, 42);
+            ctxGridCodeHits.Font = new Font("Segoe UI", 9F);
+            ctxGridCodeHits.ForeColor = Color.FromArgb(238, 240, 244);
+            ctxGridCodeHits.Items.AddRange(new ToolStripItem[] { mCodeBrowseMem, mCodeInspectBase, mCodeNop, mCodeSep1, mCodeCopyAddr });
+            ctxGridCodeHits.Name = "ctxGridCodeHits";
+            ctxGridCodeHits.ShowImageMargin = false;
+            ctxGridCodeHits.Size = new Size(219, 98);
+            ctxGridCodeHits.Opening += ctxGridCodeHits_Opening;
+            // 
+            // mCodeBrowseMem
+            // 
+            mCodeBrowseMem.Name = "mCodeBrowseMem";
+            mCodeBrowseMem.Size = new Size(218, 22);
+            mCodeBrowseMem.Text = "Show in Live Disassembler / Hex";
+            mCodeBrowseMem.Click += mCodeBrowseMem_Click;
+            // 
+            // mCodeInspectBase
+            // 
+            mCodeInspectBase.Name = "mCodeInspectBase";
+            mCodeInspectBase.Size = new Size(218, 22);
+            mCodeInspectBase.Text = "Inspect Base Struct";
+            mCodeInspectBase.Click += mCodeInspectBase_Click;
+            // 
+            // mCodeNop
+            // 
+            mCodeNop.Name = "mCodeNop";
+            mCodeNop.Size = new Size(218, 22);
+            mCodeNop.Text = "NOP Instruction";
+            mCodeNop.Click += mCodeNop_Click;
+            // 
+            // mCodeSep1
+            // 
+            mCodeSep1.Name = "mCodeSep1";
+            mCodeSep1.Size = new Size(215, 6);
+            // 
+            // mCodeCopyAddr
+            // 
+            mCodeCopyAddr.Name = "mCodeCopyAddr";
+            mCodeCopyAddr.Size = new Size(218, 22);
+            mCodeCopyAddr.Text = "Copy Instruction Address";
+            mCodeCopyAddr.Click += mCodeCopyAddr_Click;
+            // 
+            // pnlCodeTop
+            // 
+            pnlCodeTop.BackColor = Color.Transparent;
+            pnlCodeTop.ChamferSize = 8;
+            pnlCodeTop.Controls.Add(btnCodeRestorePatches);
+            pnlCodeTop.Controls.Add(btnCodeMakeRoot);
+            pnlCodeTop.Controls.Add(btnCodeInspectBase);
+            pnlCodeTop.Controls.Add(btnCodeOverride);
+            pnlCodeTop.Controls.Add(txtCodeOverrideVal);
+            pnlCodeTop.Controls.Add(btnCodeNop);
+            pnlCodeTop.Controls.Add(lblCodeEngineMode);
+            pnlCodeTop.Controls.Add(btnStopCodeWatch);
+            pnlCodeTop.Controls.Add(btnStartCodeWatch);
+            pnlCodeTop.Controls.Add(numCodeWatchSec);
+            pnlCodeTop.Controls.Add(cmbCodeWatchMode);
+            pnlCodeTop.Controls.Add(txtCodeWatchAddr);
+            pnlCodeTop.Dock = DockStyle.Top;
+            pnlCodeTop.Font = new Font("Segoe UI", 9F);
+            pnlCodeTop.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlCodeTop.HeaderMeta = "";
+            pnlCodeTop.HeaderTitle = "Live Code Inspector";
+            pnlCodeTop.Location = new Point(0, 0);
+            pnlCodeTop.Name = "pnlCodeTop";
+            pnlCodeTop.Padding = new Padding(12, 38, 12, 12);
+            pnlCodeTop.ShowHeader = true;
+            pnlCodeTop.Size = new Size(1102, 124);
+            pnlCodeTop.TabIndex = 2;
+            // 
+            // btnCodeRestorePatches
+            // 
+            btnCodeRestorePatches.BackColor = Color.Transparent;
+            btnCodeRestorePatches.ChamferSize = 6;
+            btnCodeRestorePatches.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnCodeRestorePatches.Icon = BTIcon.Undo;
+            btnCodeRestorePatches.Location = new Point(836, 80);
+            btnCodeRestorePatches.Name = "btnCodeRestorePatches";
+            btnCodeRestorePatches.Size = new Size(188, 32);
+            btnCodeRestorePatches.TabIndex = 11;
+            btnCodeRestorePatches.Text = "Restore Patches (0)";
+            btnCodeRestorePatches.Tone = BTButtonTone.Ghost;
+            btnCodeRestorePatches.Click += btnCodeRestorePatches_Click;
+            // 
+            // btnCodeMakeRoot
+            // 
+            btnCodeMakeRoot.BackColor = Color.Transparent;
+            btnCodeMakeRoot.ChamferSize = 6;
+            btnCodeMakeRoot.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnCodeMakeRoot.Location = new Point(650, 80);
+            btnCodeMakeRoot.Name = "btnCodeMakeRoot";
+            btnCodeMakeRoot.Size = new Size(180, 32);
+            btnCodeMakeRoot.TabIndex = 10;
+            btnCodeMakeRoot.Text = "Send to Anchor";
+            btnCodeMakeRoot.Tone = BTButtonTone.Secondary;
+            btnCodeMakeRoot.Click += btnCodeMakeRoot_Click;
+            // 
+            // btnCodeInspectBase
+            // 
+            btnCodeInspectBase.BackColor = Color.Transparent;
+            btnCodeInspectBase.ChamferSize = 6;
+            btnCodeInspectBase.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnCodeInspectBase.Location = new Point(474, 80);
+            btnCodeInspectBase.Name = "btnCodeInspectBase";
+            btnCodeInspectBase.Size = new Size(168, 32);
+            btnCodeInspectBase.TabIndex = 9;
+            btnCodeInspectBase.Text = "Inspect Base";
+            btnCodeInspectBase.Tone = BTButtonTone.Secondary;
+            btnCodeInspectBase.Click += btnCodeInspectBase_Click;
+            // 
+            // btnCodeOverride
+            // 
+            btnCodeOverride.BackColor = Color.Transparent;
+            btnCodeOverride.ChamferSize = 6;
+            btnCodeOverride.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnCodeOverride.Location = new Point(290, 80);
+            btnCodeOverride.Name = "btnCodeOverride";
+            btnCodeOverride.Size = new Size(176, 32);
+            btnCodeOverride.TabIndex = 8;
+            btnCodeOverride.Text = "Override Cave";
+            btnCodeOverride.Tone = BTButtonTone.Secondary;
+            btnCodeOverride.Click += btnCodeOverride_Click;
+            // 
+            // txtCodeOverrideVal
+            // 
+            txtCodeOverrideVal.BackColor = Color.Transparent;
+            txtCodeOverrideVal.Location = new Point(176, 80);
+            txtCodeOverrideVal.Name = "txtCodeOverrideVal";
+            txtCodeOverrideVal.PlaceholderText = "9999";
+            txtCodeOverrideVal.ReadOnly = false;
+            txtCodeOverrideVal.Size = new Size(106, 32);
+            txtCodeOverrideVal.TabIndex = 7;
+            txtCodeOverrideVal.Text = "9999";
+            txtCodeOverrideVal.UseMonospace = true;
+            // 
+            // btnCodeNop
+            // 
+            btnCodeNop.BackColor = Color.Transparent;
+            btnCodeNop.ChamferSize = 6;
+            btnCodeNop.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnCodeNop.Location = new Point(12, 80);
+            btnCodeNop.Name = "btnCodeNop";
+            btnCodeNop.Size = new Size(156, 32);
+            btnCodeNop.TabIndex = 6;
+            btnCodeNop.Text = "NOP Instruction";
+            btnCodeNop.Tone = BTButtonTone.Danger;
+            btnCodeNop.Click += btnCodeNop_Click;
+            // 
+            // lblCodeEngineMode
+            // 
+            lblCodeEngineMode.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblCodeEngineMode.Font = new Font("Segoe UI", 8F);
+            lblCodeEngineMode.ForeColor = Color.FromArgb(164, 169, 182);
+            lblCodeEngineMode.Location = new Point(790, 46);
+            lblCodeEngineMode.Name = "lblCodeEngineMode";
+            lblCodeEngineMode.Size = new Size(298, 20);
+            lblCodeEngineMode.TabIndex = 5;
+            lblCodeEngineMode.Text = "Win32 debugger (no inject)";
+            lblCodeEngineMode.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // btnStopCodeWatch
+            // 
+            btnStopCodeWatch.BackColor = Color.Transparent;
+            btnStopCodeWatch.ChamferSize = 6;
+            btnStopCodeWatch.Enabled = false;
+            btnStopCodeWatch.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnStopCodeWatch.Icon = BTIcon.Stop;
+            btnStopCodeWatch.Location = new Point(694, 39);
+            btnStopCodeWatch.Name = "btnStopCodeWatch";
+            btnStopCodeWatch.Size = new Size(88, 34);
+            btnStopCodeWatch.TabIndex = 4;
+            btnStopCodeWatch.Text = "Stop";
+            btnStopCodeWatch.Tone = BTButtonTone.Danger;
+            btnStopCodeWatch.Click += btnStopCodeWatch_Click;
+            // 
+            // btnStartCodeWatch
+            // 
+            btnStartCodeWatch.BackColor = Color.Transparent;
+            btnStartCodeWatch.ChamferSize = 6;
+            btnStartCodeWatch.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnStartCodeWatch.Icon = BTIcon.Search;
+            btnStartCodeWatch.Location = new Point(494, 39);
+            btnStartCodeWatch.Name = "btnStartCodeWatch";
+            btnStartCodeWatch.Size = new Size(192, 34);
+            btnStartCodeWatch.TabIndex = 3;
+            btnStartCodeWatch.Text = "Find Writes / Accesses";
+            btnStartCodeWatch.Tone = BTButtonTone.Primary;
+            btnStartCodeWatch.Click += btnStartCodeWatch_Click;
+            // 
+            // numCodeWatchSec
+            // 
+            numCodeWatchSec.BackColor = Color.Transparent;
+            numCodeWatchSec.Font = new Font("Consolas", 9F, FontStyle.Bold);
+            numCodeWatchSec.Location = new Point(374, 40);
+            numCodeWatchSec.Maximum = 120;
+            numCodeWatchSec.Minimum = 3;
+            numCodeWatchSec.Name = "numCodeWatchSec";
+            numCodeWatchSec.Size = new Size(112, 32);
+            numCodeWatchSec.Step = 5;
+            numCodeWatchSec.Suffix = " SEC";
+            numCodeWatchSec.TabIndex = 2;
+            numCodeWatchSec.Value = 20;
+            // 
+            // cmbCodeWatchMode
+            // 
+            cmbCodeWatchMode.BackColor = Color.FromArgb(13, 14, 19);
+            cmbCodeWatchMode.DrawMode = DrawMode.OwnerDrawFixed;
+            cmbCodeWatchMode.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbCodeWatchMode.Font = new Font("Segoe UI", 9F);
+            cmbCodeWatchMode.ForeColor = Color.FromArgb(238, 240, 244);
+            cmbCodeWatchMode.ItemHeight = 26;
+            cmbCodeWatchMode.Items.AddRange(new object[] { "Writes Only", "Reads & Writes" });
+            cmbCodeWatchMode.Location = new Point(206, 40);
+            cmbCodeWatchMode.Name = "cmbCodeWatchMode";
+            cmbCodeWatchMode.Size = new Size(160, 32);
+            cmbCodeWatchMode.TabIndex = 1;
+            // 
+            // txtCodeWatchAddr
+            // 
+            txtCodeWatchAddr.BackColor = Color.Transparent;
+            txtCodeWatchAddr.Location = new Point(12, 40);
+            txtCodeWatchAddr.Name = "txtCodeWatchAddr";
+            txtCodeWatchAddr.PlaceholderText = "Target Hex (0x...)";
+            txtCodeWatchAddr.ReadOnly = false;
+            txtCodeWatchAddr.Size = new Size(186, 32);
+            txtCodeWatchAddr.TabIndex = 0;
+            txtCodeWatchAddr.UseMonospace = true;
+            // 
+            // pnlPageDissect
+            // 
+            pnlPageDissect.BackColor = Color.FromArgb(11, 12, 16);
+            pnlPageDissect.Controls.Add(pnlDissectUeContainer);
+            pnlPageDissect.Controls.Add(pnlDissectUnityContainer);
+            pnlPageDissect.Controls.Add(pnlDissectRawContainer);
+            pnlPageDissect.Controls.Add(pnlDissectModeBar);
+            pnlPageDissect.Dock = DockStyle.Fill;
+            pnlPageDissect.Location = new Point(0, 8);
+            pnlPageDissect.Name = "pnlPageDissect";
+            pnlPageDissect.Size = new Size(1102, 620);
+            pnlPageDissect.TabIndex = 2;
+            pnlPageDissect.Visible = false;
+            // 
+            // pnlDissectUeContainer
+            // 
+            pnlDissectUeContainer.BackColor = Color.FromArgb(11, 12, 16);
+            pnlDissectUeContainer.Controls.Add(pnlUeTreeHost);
+            pnlDissectUeContainer.Controls.Add(pnlUeTreeTop);
+            pnlDissectUeContainer.Dock = DockStyle.Fill;
+            pnlDissectUeContainer.Location = new Point(0, 38);
+            pnlDissectUeContainer.Name = "pnlDissectUeContainer";
+            pnlDissectUeContainer.Size = new Size(1102, 582);
+            pnlDissectUeContainer.TabIndex = 0;
+            pnlDissectUeContainer.Visible = false;
+            // 
+            // pnlUeTreeHost
+            // 
+            pnlUeTreeHost.BackColor = Color.Transparent;
+            pnlUeTreeHost.ChamferSize = 8;
+            pnlUeTreeHost.Controls.Add(treeUeObjects);
+            pnlUeTreeHost.Dock = DockStyle.Fill;
+            pnlUeTreeHost.Font = new Font("Segoe UI", 9F);
+            pnlUeTreeHost.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlUeTreeHost.HeaderMeta = "";
+            pnlUeTreeHost.HeaderTitle = "UObject Hierarchy";
+            pnlUeTreeHost.Location = new Point(0, 164);
+            pnlUeTreeHost.Name = "pnlUeTreeHost";
+            pnlUeTreeHost.Padding = new Padding(12, 38, 12, 12);
+            pnlUeTreeHost.ShowHeader = true;
+            pnlUeTreeHost.Size = new Size(1102, 418);
+            pnlUeTreeHost.TabIndex = 0;
+            // 
+            // treeUeObjects
+            // 
+            treeUeObjects.BackColor = Color.FromArgb(13, 14, 19);
+            treeUeObjects.BorderStyle = BorderStyle.FixedSingle;
+            treeUeObjects.Dock = DockStyle.Fill;
+            treeUeObjects.Font = new Font("Consolas", 9F);
+            treeUeObjects.ForeColor = Color.FromArgb(238, 240, 244);
+            treeUeObjects.FullRowSelect = true;
+            treeUeObjects.HideSelection = false;
+            treeUeObjects.ItemHeight = 22;
+            treeUeObjects.LineColor = Color.FromArgb(44, 48, 58);
+            treeUeObjects.Location = new Point(12, 38);
+            treeUeObjects.Name = "treeUeObjects";
+            treeUeObjects.Size = new Size(1078, 368);
+            treeUeObjects.TabIndex = 0;
+            treeUeObjects.BeforeExpand += OnUeTreeBeforeExpand;
+            treeUeObjects.AfterSelect += treeUeObjects_AfterSelect;
+            treeUeObjects.NodeMouseDoubleClick += OnUeTreeNodeDoubleClick;
+            // 
+            // pnlUeTreeTop
+            // 
+            pnlUeTreeTop.BackColor = Color.Transparent;
+            pnlUeTreeTop.ChamferSize = 8;
+            pnlUeTreeTop.Controls.Add(btnUeOpenSelectedObj);
+            pnlUeTreeTop.Controls.Add(cmbUeObjResults);
+            pnlUeTreeTop.Controls.Add(btnUeObjSearch);
+            pnlUeTreeTop.Controls.Add(txtUeObjSearch);
+            pnlUeTreeTop.Controls.Add(lblUeNodeInfo);
+            pnlUeTreeTop.Controls.Add(btnUeAddChain);
+            pnlUeTreeTop.Controls.Add(btnUeWriteVal);
+            pnlUeTreeTop.Controls.Add(txtUeEditVal);
+            pnlUeTreeTop.Controls.Add(btnUeFindProp);
+            pnlUeTreeTop.Controls.Add(txtUePropFilter);
+            pnlUeTreeTop.Controls.Add(btnUeOpenRaw);
+            pnlUeTreeTop.Controls.Add(tglUeLiveRefresh);
+            pnlUeTreeTop.Controls.Add(btnUeRefreshTree);
+            pnlUeTreeTop.Controls.Add(btnUeQuickPawn);
+            pnlUeTreeTop.Controls.Add(btnUeQuickWorld);
+            pnlUeTreeTop.Controls.Add(btnUeQuickEngine);
+            pnlUeTreeTop.Controls.Add(btnUeInspectRoot);
+            pnlUeTreeTop.Controls.Add(txtUeRootExpr);
+            pnlUeTreeTop.Controls.Add(btnUeDumpClassH);
+            pnlUeTreeTop.Dock = DockStyle.Top;
+            pnlUeTreeTop.Font = new Font("Segoe UI", 9F);
+            pnlUeTreeTop.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlUeTreeTop.HeaderMeta = "";
+            pnlUeTreeTop.HeaderTitle = "Unreal Object Tree";
+            pnlUeTreeTop.Location = new Point(0, 0);
+            pnlUeTreeTop.Name = "pnlUeTreeTop";
+            pnlUeTreeTop.Padding = new Padding(12, 38, 12, 12);
+            pnlUeTreeTop.ShowHeader = true;
+            pnlUeTreeTop.Size = new Size(1102, 164);
+            pnlUeTreeTop.TabIndex = 1;
+            // 
+            // btnUeOpenSelectedObj
+            // 
+            btnUeOpenSelectedObj.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnUeOpenSelectedObj.BackColor = Color.Transparent;
+            btnUeOpenSelectedObj.ChamferSize = 6;
+            btnUeOpenSelectedObj.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUeOpenSelectedObj.Location = new Point(938, 119);
+            btnUeOpenSelectedObj.Name = "btnUeOpenSelectedObj";
+            btnUeOpenSelectedObj.Size = new Size(152, 34);
+            btnUeOpenSelectedObj.TabIndex = 17;
+            btnUeOpenSelectedObj.Text = "Open UObject";
+            btnUeOpenSelectedObj.Tone = BTButtonTone.Secondary;
+            btnUeOpenSelectedObj.Click += btnUeOpenSelectedObj_Click;
+            // 
+            // cmbUeObjResults
+            // 
+            cmbUeObjResults.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            cmbUeObjResults.BackColor = Color.FromArgb(13, 14, 19);
+            cmbUeObjResults.DrawMode = DrawMode.OwnerDrawFixed;
+            cmbUeObjResults.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbUeObjResults.Font = new Font("Consolas", 8.5F);
+            cmbUeObjResults.ForeColor = Color.FromArgb(238, 240, 244);
+            cmbUeObjResults.ItemHeight = 26;
+            cmbUeObjResults.Location = new Point(370, 120);
+            cmbUeObjResults.Name = "cmbUeObjResults";
+            cmbUeObjResults.Size = new Size(560, 32);
+            cmbUeObjResults.TabIndex = 16;
+            // 
+            // btnUeObjSearch
+            // 
+            btnUeObjSearch.BackColor = Color.Transparent;
+            btnUeObjSearch.ChamferSize = 6;
+            btnUeObjSearch.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUeObjSearch.Location = new Point(248, 119);
+            btnUeObjSearch.Name = "btnUeObjSearch";
+            btnUeObjSearch.Size = new Size(116, 34);
+            btnUeObjSearch.TabIndex = 15;
+            btnUeObjSearch.Text = "Find UObject";
+            btnUeObjSearch.Tone = BTButtonTone.Secondary;
+            btnUeObjSearch.Click += btnUeObjSearch_Click;
+            // 
+            // txtUeObjSearch
+            // 
+            txtUeObjSearch.BackColor = Color.Transparent;
+            txtUeObjSearch.Location = new Point(12, 120);
+            txtUeObjSearch.Name = "txtUeObjSearch";
+            txtUeObjSearch.PlaceholderText = "GObjects search (e.g. Character, Ability)";
+            txtUeObjSearch.ReadOnly = false;
+            txtUeObjSearch.Size = new Size(230, 32);
+            txtUeObjSearch.TabIndex = 14;
+            txtUeObjSearch.UseMonospace = false;
+            txtUeObjSearch.KeyDown += txtUeObjSearch_KeyDown;
+            // 
+            // lblUeNodeInfo
+            // 
+            lblUeNodeInfo.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblUeNodeInfo.Font = new Font("Segoe UI", 8F);
+            lblUeNodeInfo.ForeColor = Color.FromArgb(164, 169, 182);
+            lblUeNodeInfo.Location = new Point(938, 85);
+            lblUeNodeInfo.Name = "lblUeNodeInfo";
+            lblUeNodeInfo.Size = new Size(152, 22);
+            lblUeNodeInfo.TabIndex = 13;
+            lblUeNodeInfo.Text = "Select a node";
+            lblUeNodeInfo.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // btnUeAddChain
+            // 
+            btnUeAddChain.BackColor = Color.Transparent;
+            btnUeAddChain.ChamferSize = 6;
+            btnUeAddChain.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUeAddChain.Icon = BTIcon.Add;
+            btnUeAddChain.Location = new Point(618, 79);
+            btnUeAddChain.Name = "btnUeAddChain";
+            btnUeAddChain.Size = new Size(176, 34);
+            btnUeAddChain.TabIndex = 12;
+            btnUeAddChain.Text = "Add Chain";
+            btnUeAddChain.Tone = BTButtonTone.Success;
+            btnUeAddChain.Click += btnUeAddChain_Click;
+            // 
+            // btnUeWriteVal
+            // 
+            btnUeWriteVal.BackColor = Color.Transparent;
+            btnUeWriteVal.ChamferSize = 6;
+            btnUeWriteVal.Enabled = false;
+            btnUeWriteVal.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUeWriteVal.Location = new Point(500, 79);
+            btnUeWriteVal.Name = "btnUeWriteVal";
+            btnUeWriteVal.Size = new Size(112, 34);
+            btnUeWriteVal.TabIndex = 11;
+            btnUeWriteVal.Text = "Set / Flip";
+            btnUeWriteVal.Tone = BTButtonTone.Secondary;
+            btnUeWriteVal.Click += btnUeWriteVal_Click;
+            // 
+            // txtUeEditVal
+            // 
+            txtUeEditVal.BackColor = Color.Transparent;
+            txtUeEditVal.Enabled = false;
+            txtUeEditVal.Location = new Point(370, 80);
+            txtUeEditVal.Name = "txtUeEditVal";
+            txtUeEditVal.PlaceholderText = "0 / 1 / Value";
+            txtUeEditVal.ReadOnly = false;
+            txtUeEditVal.Size = new Size(124, 32);
+            txtUeEditVal.TabIndex = 10;
+            txtUeEditVal.UseMonospace = true;
+            txtUeEditVal.KeyDown += txtUeEditVal_KeyDown;
+            // 
+            // btnUeFindProp
+            // 
+            btnUeFindProp.BackColor = Color.Transparent;
+            btnUeFindProp.ChamferSize = 6;
+            btnUeFindProp.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUeFindProp.Icon = BTIcon.Search;
+            btnUeFindProp.Location = new Point(248, 79);
+            btnUeFindProp.Name = "btnUeFindProp";
+            btnUeFindProp.Size = new Size(116, 34);
+            btnUeFindProp.TabIndex = 9;
+            btnUeFindProp.Text = "Find / Next";
+            btnUeFindProp.Tone = BTButtonTone.Secondary;
+            btnUeFindProp.Click += btnUeFindProp_Click;
+            // 
+            // txtUePropFilter
+            // 
+            txtUePropFilter.BackColor = Color.Transparent;
+            txtUePropFilter.Location = new Point(12, 80);
+            txtUePropFilter.Name = "txtUePropFilter";
+            txtUePropFilter.PlaceholderText = "Find prop (e.g. bCanBeDamaged)";
+            txtUePropFilter.ReadOnly = false;
+            txtUePropFilter.Size = new Size(230, 32);
+            txtUePropFilter.TabIndex = 8;
+            txtUePropFilter.UseMonospace = false;
+            txtUePropFilter.KeyDown += txtUePropFilter_KeyDown;
+            // 
+            // btnUeOpenRaw
+            // 
+            btnUeOpenRaw.BackColor = Color.Transparent;
+            btnUeOpenRaw.ChamferSize = 6;
+            btnUeOpenRaw.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUeOpenRaw.Location = new Point(966, 39);
+            btnUeOpenRaw.Name = "btnUeOpenRaw";
+            btnUeOpenRaw.Size = new Size(124, 34);
+            btnUeOpenRaw.TabIndex = 7;
+            btnUeOpenRaw.Text = "Raw Spy";
+            btnUeOpenRaw.Tone = BTButtonTone.Ghost;
+            btnUeOpenRaw.Click += btnUeOpenRaw_Click;
+            // 
+            // tglUeLiveRefresh
+            // 
+            tglUeLiveRefresh.BackColor = Color.Transparent;
+            tglUeLiveRefresh.Checked = true;
+            tglUeLiveRefresh.Font = new Font("Segoe UI", 8.25F);
+            tglUeLiveRefresh.Label = "Live values";
+            tglUeLiveRefresh.Location = new Point(824, 45);
+            tglUeLiveRefresh.Name = "tglUeLiveRefresh";
+            tglUeLiveRefresh.Size = new Size(136, 24);
+            tglUeLiveRefresh.TabIndex = 6;
+            // 
+            // btnUeRefreshTree
+            // 
+            btnUeRefreshTree.BackColor = Color.Transparent;
+            btnUeRefreshTree.ChamferSize = 6;
+            btnUeRefreshTree.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUeRefreshTree.Icon = BTIcon.Refresh;
+            btnUeRefreshTree.Location = new Point(698, 39);
+            btnUeRefreshTree.Name = "btnUeRefreshTree";
+            btnUeRefreshTree.Size = new Size(116, 34);
+            btnUeRefreshTree.TabIndex = 5;
+            btnUeRefreshTree.Text = "Refresh";
+            btnUeRefreshTree.Tone = BTButtonTone.Ghost;
+            btnUeRefreshTree.Click += btnUeRefreshTree_Click;
+            // 
+            // btnUeQuickPawn
+            // 
+            btnUeQuickPawn.BackColor = Color.Transparent;
+            btnUeQuickPawn.ChamferSize = 6;
+            btnUeQuickPawn.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
+            btnUeQuickPawn.Location = new Point(586, 39);
+            btnUeQuickPawn.Name = "btnUeQuickPawn";
+            btnUeQuickPawn.Size = new Size(106, 34);
+            btnUeQuickPawn.TabIndex = 4;
+            btnUeQuickPawn.Text = "[UE:Pawn]";
+            btnUeQuickPawn.Tone = BTButtonTone.Secondary;
+            btnUeQuickPawn.Click += btnUeQuickPawn_Click;
+            // 
+            // btnUeQuickWorld
+            // 
+            btnUeQuickWorld.BackColor = Color.Transparent;
+            btnUeQuickWorld.ChamferSize = 6;
+            btnUeQuickWorld.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
+            btnUeQuickWorld.Location = new Point(480, 39);
+            btnUeQuickWorld.Name = "btnUeQuickWorld";
+            btnUeQuickWorld.Size = new Size(100, 34);
+            btnUeQuickWorld.TabIndex = 3;
+            btnUeQuickWorld.Text = "[GWorld]";
+            btnUeQuickWorld.Tone = BTButtonTone.Secondary;
+            btnUeQuickWorld.Click += btnUeQuickWorld_Click;
+            // 
+            // btnUeQuickEngine
+            // 
+            btnUeQuickEngine.BackColor = Color.Transparent;
+            btnUeQuickEngine.ChamferSize = 6;
+            btnUeQuickEngine.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
+            btnUeQuickEngine.Location = new Point(370, 39);
+            btnUeQuickEngine.Name = "btnUeQuickEngine";
+            btnUeQuickEngine.Size = new Size(104, 34);
+            btnUeQuickEngine.TabIndex = 2;
+            btnUeQuickEngine.Text = "[GEngine]";
+            btnUeQuickEngine.Tone = BTButtonTone.Secondary;
+            btnUeQuickEngine.Click += btnUeQuickEngine_Click;
+            // 
+            // btnUeInspectRoot
+            // 
+            btnUeInspectRoot.BackColor = Color.Transparent;
+            btnUeInspectRoot.ChamferSize = 6;
+            btnUeInspectRoot.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUeInspectRoot.Location = new Point(248, 39);
+            btnUeInspectRoot.Name = "btnUeInspectRoot";
+            btnUeInspectRoot.Size = new Size(116, 34);
+            btnUeInspectRoot.TabIndex = 1;
+            btnUeInspectRoot.Text = "Open Tree";
+            btnUeInspectRoot.Tone = BTButtonTone.Primary;
+            btnUeInspectRoot.Click += btnUeInspectRoot_Click;
+            // 
+            // txtUeRootExpr
+            // 
+            txtUeRootExpr.BackColor = Color.Transparent;
+            txtUeRootExpr.Location = new Point(12, 40);
+            txtUeRootExpr.Name = "txtUeRootExpr";
+            txtUeRootExpr.PlaceholderText = "[GEngine], [UE:Pawn], 0x...";
+            txtUeRootExpr.ReadOnly = false;
+            txtUeRootExpr.Size = new Size(230, 32);
+            txtUeRootExpr.TabIndex = 0;
+            txtUeRootExpr.Text = "[GEngine]";
+            txtUeRootExpr.UseMonospace = true;
+            txtUeRootExpr.KeyDown += txtUeRootExpr_KeyDown;
+            // 
+            // btnUeDumpClassH
+            // 
+            btnUeDumpClassH.BackColor = Color.Transparent;
+            btnUeDumpClassH.ChamferSize = 6;
+            btnUeDumpClassH.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUeDumpClassH.Icon = BTIcon.Download;
+            btnUeDumpClassH.Location = new Point(800, 79);
+            btnUeDumpClassH.Name = "btnUeDumpClassH";
+            btnUeDumpClassH.Size = new Size(132, 34);
+            btnUeDumpClassH.TabIndex = 18;
+            btnUeDumpClassH.Text = "Dump .h";
+            btnUeDumpClassH.Tone = BTButtonTone.Secondary;
+            btnUeDumpClassH.Click += btnUeDumpClassH_Click;
+            // 
+            // pnlDissectUnityContainer
+            // 
+            pnlDissectUnityContainer.BackColor = Color.FromArgb(11, 12, 16);
+            pnlDissectUnityContainer.Controls.Add(pnlUnityTreeHost);
+            pnlDissectUnityContainer.Controls.Add(pnlUnityTreeTop);
+            pnlDissectUnityContainer.Dock = DockStyle.Fill;
+            pnlDissectUnityContainer.Location = new Point(0, 38);
+            pnlDissectUnityContainer.Name = "pnlDissectUnityContainer";
+            pnlDissectUnityContainer.Size = new Size(1102, 582);
+            pnlDissectUnityContainer.TabIndex = 3;
+            pnlDissectUnityContainer.Visible = false;
+            // 
+            // pnlUnityTreeHost
+            // 
+            pnlUnityTreeHost.BackColor = Color.Transparent;
+            pnlUnityTreeHost.ChamferSize = 8;
+            pnlUnityTreeHost.Controls.Add(treeUnityObjects);
+            pnlUnityTreeHost.Dock = DockStyle.Fill;
+            pnlUnityTreeHost.Font = new Font("Segoe UI", 9F);
+            pnlUnityTreeHost.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlUnityTreeHost.HeaderMeta = "";
+            pnlUnityTreeHost.HeaderTitle = "Unity Object Hierarchy";
+            pnlUnityTreeHost.Location = new Point(0, 164);
+            pnlUnityTreeHost.Name = "pnlUnityTreeHost";
+            pnlUnityTreeHost.Padding = new Padding(12, 38, 12, 12);
+            pnlUnityTreeHost.ShowHeader = true;
+            pnlUnityTreeHost.Size = new Size(1102, 418);
+            pnlUnityTreeHost.TabIndex = 0;
+            // 
+            // treeUnityObjects
+            // 
+            treeUnityObjects.BackColor = Color.FromArgb(13, 14, 19);
+            treeUnityObjects.BorderStyle = BorderStyle.FixedSingle;
+            treeUnityObjects.Dock = DockStyle.Fill;
+            treeUnityObjects.Font = new Font("Consolas", 9F);
+            treeUnityObjects.ForeColor = Color.FromArgb(238, 240, 244);
+            treeUnityObjects.FullRowSelect = true;
+            treeUnityObjects.HideSelection = false;
+            treeUnityObjects.ItemHeight = 22;
+            treeUnityObjects.LineColor = Color.FromArgb(44, 48, 58);
+            treeUnityObjects.Location = new Point(12, 38);
+            treeUnityObjects.Name = "treeUnityObjects";
+            treeUnityObjects.Size = new Size(1078, 368);
+            treeUnityObjects.TabIndex = 0;
+            treeUnityObjects.BeforeExpand += OnUnityTreeBeforeExpand;
+            treeUnityObjects.AfterSelect += treeUnityObjects_AfterSelect;
+            treeUnityObjects.NodeMouseDoubleClick += OnUnityTreeNodeDoubleClick;
+            // 
+            // pnlUnityTreeTop
+            // 
+            pnlUnityTreeTop.BackColor = Color.Transparent;
+            pnlUnityTreeTop.ChamferSize = 8;
+            pnlUnityTreeTop.Controls.Add(btnUnityOpenSelectedObj);
+            pnlUnityTreeTop.Controls.Add(cmbUnityObjResults);
+            pnlUnityTreeTop.Controls.Add(btnUnityObjSearch);
+            pnlUnityTreeTop.Controls.Add(txtUnityObjSearch);
+            pnlUnityTreeTop.Controls.Add(cmbUnitySearchScope);
+            pnlUnityTreeTop.Controls.Add(lblUnityNodeInfo);
+            pnlUnityTreeTop.Controls.Add(btnUnityDumpClass);
+            pnlUnityTreeTop.Controls.Add(btnUnityAddChain);
+            pnlUnityTreeTop.Controls.Add(btnUnityWriteVal);
+            pnlUnityTreeTop.Controls.Add(txtUnityEditVal);
+            pnlUnityTreeTop.Controls.Add(btnUnityFindProp);
+            pnlUnityTreeTop.Controls.Add(txtUnityPropFilter);
+            pnlUnityTreeTop.Controls.Add(btnUnityOpenRaw);
+            pnlUnityTreeTop.Controls.Add(tglUnityLiveRefresh);
+            pnlUnityTreeTop.Controls.Add(btnUnityRefreshTree);
+            pnlUnityTreeTop.Controls.Add(btnUnityLoadScene);
+            pnlUnityTreeTop.Controls.Add(btnUnityLoadSingletons);
+            pnlUnityTreeTop.Controls.Add(btnUnityInspectRoot);
+            pnlUnityTreeTop.Controls.Add(txtUnityRootExpr);
+            pnlUnityTreeTop.Dock = DockStyle.Top;
+            pnlUnityTreeTop.Font = new Font("Segoe UI", 9F);
+            pnlUnityTreeTop.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlUnityTreeTop.HeaderMeta = "";
+            pnlUnityTreeTop.HeaderTitle = "Unity Object Tree";
+            pnlUnityTreeTop.Location = new Point(0, 0);
+            pnlUnityTreeTop.Name = "pnlUnityTreeTop";
+            pnlUnityTreeTop.Padding = new Padding(12, 38, 12, 12);
+            pnlUnityTreeTop.ShowHeader = true;
+            pnlUnityTreeTop.Size = new Size(1102, 164);
+            pnlUnityTreeTop.TabIndex = 1;
+            // 
+            // btnUnityOpenSelectedObj
+            // 
+            btnUnityOpenSelectedObj.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnUnityOpenSelectedObj.BackColor = Color.Transparent;
+            btnUnityOpenSelectedObj.ChamferSize = 6;
+            btnUnityOpenSelectedObj.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUnityOpenSelectedObj.Location = new Point(938, 119);
+            btnUnityOpenSelectedObj.Name = "btnUnityOpenSelectedObj";
+            btnUnityOpenSelectedObj.Size = new Size(152, 34);
+            btnUnityOpenSelectedObj.TabIndex = 18;
+            btnUnityOpenSelectedObj.Text = "Open Object";
+            btnUnityOpenSelectedObj.Tone = BTButtonTone.Secondary;
+            btnUnityOpenSelectedObj.Click += btnUnityOpenSelectedObj_Click;
+            // 
+            // cmbUnityObjResults
+            // 
+            cmbUnityObjResults.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            cmbUnityObjResults.BackColor = Color.FromArgb(13, 14, 19);
+            cmbUnityObjResults.DrawMode = DrawMode.OwnerDrawFixed;
+            cmbUnityObjResults.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbUnityObjResults.Font = new Font("Consolas", 8.5F);
+            cmbUnityObjResults.ForeColor = Color.FromArgb(238, 240, 244);
+            cmbUnityObjResults.ItemHeight = 26;
+            cmbUnityObjResults.Location = new Point(458, 120);
+            cmbUnityObjResults.Name = "cmbUnityObjResults";
+            cmbUnityObjResults.Size = new Size(472, 32);
+            cmbUnityObjResults.TabIndex = 17;
+            // 
+            // btnUnityObjSearch
+            // 
+            btnUnityObjSearch.BackColor = Color.Transparent;
+            btnUnityObjSearch.ChamferSize = 6;
+            btnUnityObjSearch.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUnityObjSearch.Icon = BTIcon.Search;
+            btnUnityObjSearch.Location = new Point(340, 119);
+            btnUnityObjSearch.Name = "btnUnityObjSearch";
+            btnUnityObjSearch.Size = new Size(112, 34);
+            btnUnityObjSearch.TabIndex = 16;
+            btnUnityObjSearch.Text = "Search";
+            btnUnityObjSearch.Tone = BTButtonTone.Secondary;
+            btnUnityObjSearch.Click += btnUnityObjSearch_Click;
+            // 
+            // txtUnityObjSearch
+            // 
+            txtUnityObjSearch.BackColor = Color.Transparent;
+            txtUnityObjSearch.Location = new Point(146, 120);
+            txtUnityObjSearch.Name = "txtUnityObjSearch";
+            txtUnityObjSearch.PlaceholderText = "Filter (e.g. Player, Health)";
+            txtUnityObjSearch.ReadOnly = false;
+            txtUnityObjSearch.Size = new Size(188, 32);
+            txtUnityObjSearch.TabIndex = 15;
+            txtUnityObjSearch.UseMonospace = false;
+            txtUnityObjSearch.KeyDown += txtUnityObjSearch_KeyDown;
+            // 
+            // cmbUnitySearchScope
+            // 
+            cmbUnitySearchScope.BackColor = Color.FromArgb(13, 14, 19);
+            cmbUnitySearchScope.DrawMode = DrawMode.OwnerDrawFixed;
+            cmbUnitySearchScope.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbUnitySearchScope.Font = new Font("Segoe UI", 8.75F);
+            cmbUnitySearchScope.ForeColor = Color.FromArgb(238, 240, 244);
+            cmbUnitySearchScope.ItemHeight = 26;
+            cmbUnitySearchScope.Items.AddRange(new object[] { "Live Objects", "Live Fields", "Singletons", "Scene GOM", "Classes (Static)" });
+            cmbUnitySearchScope.Location = new Point(12, 120);
+            cmbUnitySearchScope.Name = "cmbUnitySearchScope";
+            cmbUnitySearchScope.Size = new Size(128, 32);
+            cmbUnitySearchScope.TabIndex = 14;
+            // 
+            // lblUnityNodeInfo
+            // 
+            lblUnityNodeInfo.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblUnityNodeInfo.Font = new Font("Segoe UI", 8F);
+            lblUnityNodeInfo.ForeColor = Color.FromArgb(164, 169, 182);
+            lblUnityNodeInfo.Location = new Point(956, 85);
+            lblUnityNodeInfo.Name = "lblUnityNodeInfo";
+            lblUnityNodeInfo.Size = new Size(134, 22);
+            lblUnityNodeInfo.TabIndex = 13;
+            lblUnityNodeInfo.Text = "Select a node";
+            lblUnityNodeInfo.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // btnUnityDumpClass
+            // 
+            btnUnityDumpClass.BackColor = Color.Transparent;
+            btnUnityDumpClass.ChamferSize = 6;
+            btnUnityDumpClass.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUnityDumpClass.Icon = BTIcon.Download;
+            btnUnityDumpClass.Location = new Point(812, 79);
+            btnUnityDumpClass.Name = "btnUnityDumpClass";
+            btnUnityDumpClass.Size = new Size(138, 34);
+            btnUnityDumpClass.TabIndex = 12;
+            btnUnityDumpClass.Text = "Dump .cs";
+            btnUnityDumpClass.Tone = BTButtonTone.Secondary;
+            btnUnityDumpClass.Click += btnUnityDumpClass_Click;
+            // 
+            // btnUnityAddChain
+            // 
+            btnUnityAddChain.BackColor = Color.Transparent;
+            btnUnityAddChain.ChamferSize = 6;
+            btnUnityAddChain.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUnityAddChain.Icon = BTIcon.Add;
+            btnUnityAddChain.Location = new Point(638, 79);
+            btnUnityAddChain.Name = "btnUnityAddChain";
+            btnUnityAddChain.Size = new Size(168, 34);
+            btnUnityAddChain.TabIndex = 11;
+            btnUnityAddChain.Text = "Add Chain";
+            btnUnityAddChain.Tone = BTButtonTone.Success;
+            btnUnityAddChain.Click += btnUnityAddChain_Click;
+            // 
+            // btnUnityWriteVal
+            // 
+            btnUnityWriteVal.BackColor = Color.Transparent;
+            btnUnityWriteVal.ChamferSize = 6;
+            btnUnityWriteVal.Enabled = false;
+            btnUnityWriteVal.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUnityWriteVal.Location = new Point(520, 79);
+            btnUnityWriteVal.Name = "btnUnityWriteVal";
+            btnUnityWriteVal.Size = new Size(112, 34);
+            btnUnityWriteVal.TabIndex = 10;
+            btnUnityWriteVal.Text = "Set / Flip";
+            btnUnityWriteVal.Tone = BTButtonTone.Secondary;
+            btnUnityWriteVal.Click += btnUnityWriteVal_Click;
+            // 
+            // txtUnityEditVal
+            // 
+            txtUnityEditVal.BackColor = Color.Transparent;
+            txtUnityEditVal.Enabled = false;
+            txtUnityEditVal.Location = new Point(390, 80);
+            txtUnityEditVal.Name = "txtUnityEditVal";
+            txtUnityEditVal.PlaceholderText = "0 / 1 / Value";
+            txtUnityEditVal.ReadOnly = false;
+            txtUnityEditVal.Size = new Size(124, 32);
+            txtUnityEditVal.TabIndex = 9;
+            txtUnityEditVal.UseMonospace = true;
+            txtUnityEditVal.KeyDown += txtUnityEditVal_KeyDown;
+            // 
+            // btnUnityFindProp
+            // 
+            btnUnityFindProp.BackColor = Color.Transparent;
+            btnUnityFindProp.ChamferSize = 6;
+            btnUnityFindProp.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUnityFindProp.Icon = BTIcon.Search;
+            btnUnityFindProp.Location = new Point(268, 79);
+            btnUnityFindProp.Name = "btnUnityFindProp";
+            btnUnityFindProp.Size = new Size(116, 34);
+            btnUnityFindProp.TabIndex = 8;
+            btnUnityFindProp.Text = "Find / Next";
+            btnUnityFindProp.Tone = BTButtonTone.Secondary;
+            btnUnityFindProp.Click += btnUnityFindProp_Click;
+            // 
+            // txtUnityPropFilter
+            // 
+            txtUnityPropFilter.BackColor = Color.Transparent;
+            txtUnityPropFilter.Location = new Point(12, 80);
+            txtUnityPropFilter.Name = "txtUnityPropFilter";
+            txtUnityPropFilter.PlaceholderText = "Find field (e.g. godMode, health)";
+            txtUnityPropFilter.ReadOnly = false;
+            txtUnityPropFilter.Size = new Size(250, 32);
+            txtUnityPropFilter.TabIndex = 7;
+            txtUnityPropFilter.UseMonospace = false;
+            txtUnityPropFilter.KeyDown += txtUnityPropFilter_KeyDown;
+            // 
+            // btnUnityOpenRaw
+            // 
+            btnUnityOpenRaw.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnUnityOpenRaw.BackColor = Color.Transparent;
+            btnUnityOpenRaw.ChamferSize = 6;
+            btnUnityOpenRaw.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUnityOpenRaw.Location = new Point(948, 39);
+            btnUnityOpenRaw.Name = "btnUnityOpenRaw";
+            btnUnityOpenRaw.Size = new Size(142, 34);
+            btnUnityOpenRaw.TabIndex = 6;
+            btnUnityOpenRaw.Text = "Raw Spy";
+            btnUnityOpenRaw.Tone = BTButtonTone.Ghost;
+            btnUnityOpenRaw.Click += btnUnityOpenRaw_Click;
+            // 
+            // tglUnityLiveRefresh
+            // 
+            tglUnityLiveRefresh.BackColor = Color.Transparent;
+            tglUnityLiveRefresh.Checked = true;
+            tglUnityLiveRefresh.Font = new Font("Segoe UI", 8.25F);
+            tglUnityLiveRefresh.Label = "Live values";
+            tglUnityLiveRefresh.Location = new Point(804, 45);
+            tglUnityLiveRefresh.Name = "tglUnityLiveRefresh";
+            tglUnityLiveRefresh.Size = new Size(136, 24);
+            tglUnityLiveRefresh.TabIndex = 5;
+            // 
+            // btnUnityRefreshTree
+            // 
+            btnUnityRefreshTree.BackColor = Color.Transparent;
+            btnUnityRefreshTree.ChamferSize = 6;
+            btnUnityRefreshTree.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUnityRefreshTree.Icon = BTIcon.Refresh;
+            btnUnityRefreshTree.Location = new Point(682, 39);
+            btnUnityRefreshTree.Name = "btnUnityRefreshTree";
+            btnUnityRefreshTree.Size = new Size(112, 34);
+            btnUnityRefreshTree.TabIndex = 4;
+            btnUnityRefreshTree.Text = "Refresh";
+            btnUnityRefreshTree.Tone = BTButtonTone.Ghost;
+            btnUnityRefreshTree.Click += btnUnityRefreshTree_Click;
+            // 
+            // btnUnityLoadScene
+            // 
+            btnUnityLoadScene.BackColor = Color.Transparent;
+            btnUnityLoadScene.ChamferSize = 6;
+            btnUnityLoadScene.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUnityLoadScene.Location = new Point(542, 39);
+            btnUnityLoadScene.Name = "btnUnityLoadScene";
+            btnUnityLoadScene.Size = new Size(134, 34);
+            btnUnityLoadScene.TabIndex = 3;
+            btnUnityLoadScene.Text = "Live Objects";
+            btnUnityLoadScene.Tone = BTButtonTone.Secondary;
+            btnUnityLoadScene.Click += btnUnityLoadScene_Click;
+            // 
+            // btnUnityLoadSingletons
+            // 
+            btnUnityLoadSingletons.BackColor = Color.Transparent;
+            btnUnityLoadSingletons.ChamferSize = 6;
+            btnUnityLoadSingletons.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUnityLoadSingletons.Location = new Point(390, 39);
+            btnUnityLoadSingletons.Name = "btnUnityLoadSingletons";
+            btnUnityLoadSingletons.Size = new Size(146, 34);
+            btnUnityLoadSingletons.TabIndex = 2;
+            btnUnityLoadSingletons.Text = "Singletons";
+            btnUnityLoadSingletons.Tone = BTButtonTone.Secondary;
+            btnUnityLoadSingletons.Click += btnUnityLoadSingletons_Click;
+            // 
+            // btnUnityInspectRoot
+            // 
+            btnUnityInspectRoot.BackColor = Color.Transparent;
+            btnUnityInspectRoot.ChamferSize = 6;
+            btnUnityInspectRoot.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUnityInspectRoot.Location = new Point(268, 39);
+            btnUnityInspectRoot.Name = "btnUnityInspectRoot";
+            btnUnityInspectRoot.Size = new Size(116, 34);
+            btnUnityInspectRoot.TabIndex = 1;
+            btnUnityInspectRoot.Text = "Open Tree";
+            btnUnityInspectRoot.Tone = BTButtonTone.Primary;
+            btnUnityInspectRoot.Click += btnUnityInspectRoot_Click;
+            // 
+            // txtUnityRootExpr
+            // 
+            txtUnityRootExpr.BackColor = Color.Transparent;
+            txtUnityRootExpr.Location = new Point(12, 40);
+            txtUnityRootExpr.Name = "txtUnityRootExpr";
+            txtUnityRootExpr.PlaceholderText = "[UNITY:Singleton:...] or 0x...";
+            txtUnityRootExpr.ReadOnly = false;
+            txtUnityRootExpr.Size = new Size(250, 32);
+            txtUnityRootExpr.TabIndex = 0;
+            txtUnityRootExpr.UseMonospace = true;
+            txtUnityRootExpr.KeyDown += txtUnityRootExpr_KeyDown;
+            // 
+            // pnlDissectRawContainer
+            // 
+            pnlDissectRawContainer.BackColor = Color.FromArgb(11, 12, 16);
+            pnlDissectRawContainer.Controls.Add(pnlDissectGridHost);
+            pnlDissectRawContainer.Controls.Add(pnlDissectTop);
+            pnlDissectRawContainer.Dock = DockStyle.Fill;
+            pnlDissectRawContainer.Location = new Point(0, 38);
+            pnlDissectRawContainer.Name = "pnlDissectRawContainer";
+            pnlDissectRawContainer.Size = new Size(1102, 582);
+            pnlDissectRawContainer.TabIndex = 1;
+            // 
+            // pnlDissectGridHost
+            // 
+            pnlDissectGridHost.BackColor = Color.Transparent;
+            pnlDissectGridHost.ChamferSize = 8;
+            pnlDissectGridHost.Controls.Add(gridDissect);
+            pnlDissectGridHost.Dock = DockStyle.Fill;
+            pnlDissectGridHost.Font = new Font("Segoe UI", 9F);
+            pnlDissectGridHost.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlDissectGridHost.HeaderMeta = "";
+            pnlDissectGridHost.HeaderTitle = "Live Memory View";
+            pnlDissectGridHost.Location = new Point(0, 158);
+            pnlDissectGridHost.Name = "pnlDissectGridHost";
+            pnlDissectGridHost.Padding = new Padding(12, 38, 12, 12);
+            pnlDissectGridHost.ShowHeader = true;
+            pnlDissectGridHost.Size = new Size(1102, 424);
+            pnlDissectGridHost.TabIndex = 0;
+            // 
+            // gridDissect
+            // 
+            gridDissect.AllowUserToAddRows = false;
+            gridDissect.AllowUserToDeleteRows = false;
+            gridDissect.AllowUserToResizeRows = false;
+            dataGridViewCellStyle13.BackColor = Color.FromArgb(16, 18, 24);
+            dataGridViewCellStyle13.ForeColor = Color.FromArgb(238, 240, 244);
+            dataGridViewCellStyle13.SelectionBackColor = Color.FromArgb(46, 20, 25);
+            dataGridViewCellStyle13.SelectionForeColor = Color.White;
+            gridDissect.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle13;
+            gridDissect.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            gridDissect.BackgroundColor = Color.FromArgb(13, 14, 19);
+            gridDissect.BorderStyle = BorderStyle.None;
+            gridDissect.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            gridDissect.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle14.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle14.BackColor = Color.FromArgb(24, 26, 33);
+            dataGridViewCellStyle14.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
+            dataGridViewCellStyle14.ForeColor = Color.FromArgb(164, 169, 182);
+            dataGridViewCellStyle14.Padding = new Padding(8, 0, 8, 0);
+            dataGridViewCellStyle14.SelectionBackColor = Color.FromArgb(24, 26, 33);
+            dataGridViewCellStyle14.SelectionForeColor = Color.FromArgb(164, 169, 182);
+            gridDissect.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle14;
+            gridDissect.ColumnHeadersHeight = 34;
+            gridDissect.Columns.AddRange(new DataGridViewColumn[] { colDissectOffset, colDissectAddress, colDissectHex, colDissectInt32, colDissectFloat, colDissectDouble, colDissectPtrStr, colDissectCmpVal, colDissectDiff, colDissectHint });
+            dataGridViewCellStyle15.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle15.BackColor = Color.FromArgb(13, 14, 19);
+            dataGridViewCellStyle15.Font = new Font("Consolas", 8.75F);
+            dataGridViewCellStyle15.ForeColor = Color.FromArgb(238, 240, 244);
+            dataGridViewCellStyle15.Padding = new Padding(8, 0, 8, 0);
+            dataGridViewCellStyle15.SelectionBackColor = Color.FromArgb(46, 20, 25);
+            dataGridViewCellStyle15.SelectionForeColor = Color.White;
+            dataGridViewCellStyle15.WrapMode = DataGridViewTriState.False;
+            gridDissect.DefaultCellStyle = dataGridViewCellStyle15;
+            gridDissect.Dock = DockStyle.Fill;
+            gridDissect.EnableHeadersVisualStyles = false;
+            gridDissect.GridColor = Color.FromArgb(34, 37, 46);
+            gridDissect.Location = new Point(12, 38);
+            gridDissect.MultiSelect = false;
+            gridDissect.Name = "gridDissect";
+            gridDissect.ReadOnly = true;
+            gridDissect.RowHeadersVisible = false;
+            gridDissect.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            gridDissect.Size = new Size(1078, 374);
+            gridDissect.TabIndex = 0;
+            gridDissect.CellDoubleClick += gridDissect_CellDoubleClick;
+            // 
+            // colDissectOffset
+            // 
+            colDissectOffset.FillWeight = 7F;
+            colDissectOffset.HeaderText = "Offset";
+            colDissectOffset.Name = "colDissectOffset";
+            colDissectOffset.ReadOnly = true;
+            // 
+            // colDissectAddress
+            // 
+            colDissectAddress.FillWeight = 13F;
+            colDissectAddress.HeaderText = "Address";
+            colDissectAddress.Name = "colDissectAddress";
+            colDissectAddress.ReadOnly = true;
+            // 
+            // colDissectHex
+            // 
+            colDissectHex.FillWeight = 11F;
+            colDissectHex.HeaderText = "Hex Bytes";
+            colDissectHex.Name = "colDissectHex";
+            colDissectHex.ReadOnly = true;
+            // 
+            // colDissectInt32
+            // 
+            colDissectInt32.FillWeight = 10F;
+            colDissectInt32.HeaderText = "Int32";
+            colDissectInt32.Name = "colDissectInt32";
+            colDissectInt32.ReadOnly = true;
+            // 
+            // colDissectFloat
+            // 
+            colDissectFloat.FillWeight = 9F;
+            colDissectFloat.HeaderText = "Float";
+            colDissectFloat.Name = "colDissectFloat";
+            colDissectFloat.ReadOnly = true;
+            // 
+            // colDissectDouble
+            // 
+            colDissectDouble.FillWeight = 8F;
+            colDissectDouble.HeaderText = "Double";
+            colDissectDouble.Name = "colDissectDouble";
+            colDissectDouble.ReadOnly = true;
+            // 
+            // colDissectPtrStr
+            // 
+            colDissectPtrStr.FillWeight = 16F;
+            colDissectPtrStr.HeaderText = "Pointer / String";
+            colDissectPtrStr.Name = "colDissectPtrStr";
+            colDissectPtrStr.ReadOnly = true;
+            // 
+            // colDissectCmpVal
+            // 
+            colDissectCmpVal.FillWeight = 13F;
+            colDissectCmpVal.HeaderText = "2nd Struct";
+            colDissectCmpVal.Name = "colDissectCmpVal";
+            colDissectCmpVal.ReadOnly = true;
+            // 
+            // colDissectDiff
+            // 
+            colDissectDiff.FillWeight = 5F;
+            colDissectDiff.HeaderText = "Diff";
+            colDissectDiff.Name = "colDissectDiff";
+            colDissectDiff.ReadOnly = true;
+            // 
+            // colDissectHint
+            // 
+            colDissectHint.FillWeight = 8F;
+            colDissectHint.HeaderText = "Hint";
+            colDissectHint.Name = "colDissectHint";
+            colDissectHint.ReadOnly = true;
+            // 
+            // pnlDissectTop
+            // 
+            pnlDissectTop.BackColor = Color.Transparent;
+            pnlDissectTop.ChamferSize = 8;
+            pnlDissectTop.Controls.Add(lblDissectHint);
+            pnlDissectTop.Controls.Add(btnDissectAddDouble);
+            pnlDissectTop.Controls.Add(btnDissectAddInt);
+            pnlDissectTop.Controls.Add(btnDissectAddFloat);
+            pnlDissectTop.Controls.Add(lblDissectCompareStats);
+            pnlDissectTop.Controls.Add(tglDissectDiffOnly);
+            pnlDissectTop.Controls.Add(btnDissectClearCompare);
+            pnlDissectTop.Controls.Add(btnDissectCompare);
+            pnlDissectTop.Controls.Add(txtDissectCompareAddr);
+            pnlDissectTop.Controls.Add(lblDissectCompare);
+            pnlDissectTop.Controls.Add(tglDissectLive);
+            pnlDissectTop.Controls.Add(btnDissectFollowPtr);
+            pnlDissectTop.Controls.Add(btnDissectShiftUp);
+            pnlDissectTop.Controls.Add(btnDissectShiftDown);
+            pnlDissectTop.Controls.Add(btnDissectBack);
+            pnlDissectTop.Controls.Add(btnDissectGo);
+            pnlDissectTop.Controls.Add(cmbDissectSize);
+            pnlDissectTop.Controls.Add(txtDissectAddr);
+            pnlDissectTop.Controls.Add(btnDissectCopyCs);
+            pnlDissectTop.Controls.Add(btnDissectCopyCpp);
+            pnlDissectTop.Dock = DockStyle.Top;
+            pnlDissectTop.Font = new Font("Segoe UI", 9F);
+            pnlDissectTop.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlDissectTop.HeaderMeta = "";
+            pnlDissectTop.HeaderTitle = "Struct Dissector";
+            pnlDissectTop.Location = new Point(0, 0);
+            pnlDissectTop.Name = "pnlDissectTop";
+            pnlDissectTop.Padding = new Padding(12, 38, 12, 12);
+            pnlDissectTop.ShowHeader = true;
+            pnlDissectTop.Size = new Size(1102, 158);
+            pnlDissectTop.TabIndex = 1;
+            // 
+            // lblDissectHint
+            // 
+            lblDissectHint.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblDissectHint.Font = new Font("Segoe UI", 8.25F);
+            lblDissectHint.ForeColor = Color.FromArgb(164, 169, 182);
+            lblDissectHint.Location = new Point(798, 122);
+            lblDissectHint.Name = "lblDissectHint";
+            lblDissectHint.Size = new Size(292, 20);
+            lblDissectHint.TabIndex = 17;
+            lblDissectHint.Text = "Equal offsets highlight green, diffs highlight amber. Double-click a pointer row to drill down.";
+            // 
+            // btnDissectAddDouble
+            // 
+            btnDissectAddDouble.BackColor = Color.Transparent;
+            btnDissectAddDouble.ChamferSize = 6;
+            btnDissectAddDouble.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            btnDissectAddDouble.Icon = BTIcon.Add;
+            btnDissectAddDouble.Location = new Point(368, 118);
+            btnDissectAddDouble.Name = "btnDissectAddDouble";
+            btnDissectAddDouble.Size = new Size(178, 28);
+            btnDissectAddDouble.TabIndex = 16;
+            btnDissectAddDouble.Text = "Add as Double";
+            btnDissectAddDouble.Tone = BTButtonTone.Secondary;
+            btnDissectAddDouble.Click += btnDissectAddDouble_Click;
+            // 
+            // btnDissectAddInt
+            // 
+            btnDissectAddInt.BackColor = Color.Transparent;
+            btnDissectAddInt.ChamferSize = 6;
+            btnDissectAddInt.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            btnDissectAddInt.Icon = BTIcon.Add;
+            btnDissectAddInt.Location = new Point(192, 118);
+            btnDissectAddInt.Name = "btnDissectAddInt";
+            btnDissectAddInt.Size = new Size(168, 28);
+            btnDissectAddInt.TabIndex = 15;
+            btnDissectAddInt.Text = "Add as Int32";
+            btnDissectAddInt.Tone = BTButtonTone.Secondary;
+            btnDissectAddInt.Click += btnDissectAddInt_Click;
+            // 
+            // btnDissectAddFloat
+            // 
+            btnDissectAddFloat.BackColor = Color.Transparent;
+            btnDissectAddFloat.ChamferSize = 6;
+            btnDissectAddFloat.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            btnDissectAddFloat.Icon = BTIcon.Add;
+            btnDissectAddFloat.Location = new Point(12, 118);
+            btnDissectAddFloat.Name = "btnDissectAddFloat";
+            btnDissectAddFloat.Size = new Size(172, 28);
+            btnDissectAddFloat.TabIndex = 14;
+            btnDissectAddFloat.Text = "Add as Float";
+            btnDissectAddFloat.Tone = BTButtonTone.Success;
+            btnDissectAddFloat.Click += btnDissectAddFloat_Click;
+            // 
+            // lblDissectCompareStats
+            // 
+            lblDissectCompareStats.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblDissectCompareStats.Font = new Font("Segoe UI", 8F);
+            lblDissectCompareStats.ForeColor = Color.FromArgb(164, 169, 182);
+            lblDissectCompareStats.Location = new Point(710, 85);
+            lblDissectCompareStats.Name = "lblDissectCompareStats";
+            lblDissectCompareStats.Size = new Size(378, 20);
+            lblDissectCompareStats.TabIndex = 13;
+            lblDissectCompareStats.Text = "Compare off";
+            lblDissectCompareStats.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // tglDissectDiffOnly
+            // 
+            tglDissectDiffOnly.BackColor = Color.Transparent;
+            tglDissectDiffOnly.Checked = false;
+            tglDissectDiffOnly.Font = new Font("Segoe UI", 8.25F);
+            tglDissectDiffOnly.Label = "Diffs only";
+            tglDissectDiffOnly.Location = new Point(570, 84);
+            tglDissectDiffOnly.Name = "tglDissectDiffOnly";
+            tglDissectDiffOnly.Size = new Size(130, 24);
+            tglDissectDiffOnly.TabIndex = 12;
+            tglDissectDiffOnly.CheckedChanged += tglDissectDiffOnly_CheckedChanged;
+            // 
+            // btnDissectClearCompare
+            // 
+            btnDissectClearCompare.BackColor = Color.Transparent;
+            btnDissectClearCompare.ChamferSize = 6;
+            btnDissectClearCompare.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnDissectClearCompare.Location = new Point(458, 79);
+            btnDissectClearCompare.Name = "btnDissectClearCompare";
+            btnDissectClearCompare.Size = new Size(102, 32);
+            btnDissectClearCompare.TabIndex = 11;
+            btnDissectClearCompare.Text = "Clear";
+            btnDissectClearCompare.Tone = BTButtonTone.Ghost;
+            btnDissectClearCompare.Click += btnDissectClearCompare_Click;
+            // 
+            // btnDissectCompare
+            // 
+            btnDissectCompare.BackColor = Color.Transparent;
+            btnDissectCompare.ChamferSize = 6;
+            btnDissectCompare.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnDissectCompare.Location = new Point(338, 79);
+            btnDissectCompare.Name = "btnDissectCompare";
+            btnDissectCompare.Size = new Size(112, 32);
+            btnDissectCompare.TabIndex = 10;
+            btnDissectCompare.Text = "Compare";
+            btnDissectCompare.Tone = BTButtonTone.Secondary;
+            btnDissectCompare.Click += btnDissectCompare_Click;
+            // 
+            // txtDissectCompareAddr
+            // 
+            txtDissectCompareAddr.BackColor = Color.Transparent;
+            txtDissectCompareAddr.Location = new Point(122, 79);
+            txtDissectCompareAddr.Name = "txtDissectCompareAddr";
+            txtDissectCompareAddr.PlaceholderText = "2nd Struct Hex (e.g. Enemy)";
+            txtDissectCompareAddr.ReadOnly = false;
+            txtDissectCompareAddr.Size = new Size(208, 32);
+            txtDissectCompareAddr.TabIndex = 9;
+            txtDissectCompareAddr.UseMonospace = true;
+            txtDissectCompareAddr.KeyDown += txtDissectCompareAddr_KeyDown;
+            // 
+            // lblDissectCompare
+            // 
+            lblDissectCompare.Font = new Font("Segoe UI", 8F);
+            lblDissectCompare.ForeColor = Color.FromArgb(108, 113, 128);
+            lblDissectCompare.Location = new Point(12, 86);
+            lblDissectCompare.Name = "lblDissectCompare";
+            lblDissectCompare.Size = new Size(106, 18);
+            lblDissectCompare.TabIndex = 8;
+            lblDissectCompare.Text = "Compare 2nd";
+            // 
+            // tglDissectLive
+            // 
+            tglDissectLive.BackColor = Color.Transparent;
+            tglDissectLive.Checked = true;
+            tglDissectLive.Font = new Font("Segoe UI", 8.5F);
+            tglDissectLive.Label = "Live watch";
+            tglDissectLive.Location = new Point(878, 45);
+            tglDissectLive.Name = "tglDissectLive";
+            tglDissectLive.Size = new Size(140, 24);
+            tglDissectLive.TabIndex = 7;
+            // 
+            // btnDissectFollowPtr
+            // 
+            btnDissectFollowPtr.BackColor = Color.Transparent;
+            btnDissectFollowPtr.ChamferSize = 6;
+            btnDissectFollowPtr.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnDissectFollowPtr.Location = new Point(712, 39);
+            btnDissectFollowPtr.Name = "btnDissectFollowPtr";
+            btnDissectFollowPtr.Size = new Size(154, 34);
+            btnDissectFollowPtr.TabIndex = 6;
+            btnDissectFollowPtr.Text = "Follow Pointer";
+            btnDissectFollowPtr.Tone = BTButtonTone.Secondary;
+            btnDissectFollowPtr.Click += btnDissectFollowPtr_Click;
+            // 
+            // btnDissectShiftUp
+            // 
+            btnDissectShiftUp.BackColor = Color.Transparent;
+            btnDissectShiftUp.ChamferSize = 6;
+            btnDissectShiftUp.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnDissectShiftUp.Location = new Point(628, 39);
+            btnDissectShiftUp.Name = "btnDissectShiftUp";
+            btnDissectShiftUp.Size = new Size(76, 34);
+            btnDissectShiftUp.TabIndex = 5;
+            btnDissectShiftUp.Text = "+0x40";
+            btnDissectShiftUp.Tone = BTButtonTone.Ghost;
+            btnDissectShiftUp.Click += btnDissectShiftUp_Click;
+            // 
+            // btnDissectShiftDown
+            // 
+            btnDissectShiftDown.BackColor = Color.Transparent;
+            btnDissectShiftDown.ChamferSize = 6;
+            btnDissectShiftDown.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnDissectShiftDown.Location = new Point(544, 39);
+            btnDissectShiftDown.Name = "btnDissectShiftDown";
+            btnDissectShiftDown.Size = new Size(76, 34);
+            btnDissectShiftDown.TabIndex = 4;
+            btnDissectShiftDown.Text = "-0x40";
+            btnDissectShiftDown.Tone = BTButtonTone.Ghost;
+            btnDissectShiftDown.Click += btnDissectShiftDown_Click;
+            // 
+            // btnDissectBack
+            // 
+            btnDissectBack.BackColor = Color.Transparent;
+            btnDissectBack.ChamferSize = 6;
+            btnDissectBack.Enabled = false;
+            btnDissectBack.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnDissectBack.Icon = BTIcon.Back;
+            btnDissectBack.Location = new Point(450, 39);
+            btnDissectBack.Name = "btnDissectBack";
+            btnDissectBack.Size = new Size(86, 34);
+            btnDissectBack.TabIndex = 3;
+            btnDissectBack.Text = "Back";
+            btnDissectBack.Tone = BTButtonTone.Secondary;
+            btnDissectBack.Click += btnDissectBack_Click;
+            // 
+            // btnDissectGo
+            // 
+            btnDissectGo.BackColor = Color.Transparent;
+            btnDissectGo.ChamferSize = 6;
+            btnDissectGo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnDissectGo.Location = new Point(338, 39);
+            btnDissectGo.Name = "btnDissectGo";
+            btnDissectGo.Size = new Size(104, 34);
+            btnDissectGo.TabIndex = 2;
+            btnDissectGo.Text = "Inspect";
+            btnDissectGo.Tone = BTButtonTone.Primary;
+            btnDissectGo.Click += btnDissectGo_Click;
+            // 
+            // cmbDissectSize
+            // 
+            cmbDissectSize.BackColor = Color.FromArgb(13, 14, 19);
+            cmbDissectSize.DrawMode = DrawMode.OwnerDrawFixed;
+            cmbDissectSize.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbDissectSize.Font = new Font("Segoe UI", 9F);
+            cmbDissectSize.ForeColor = Color.FromArgb(238, 240, 244);
+            cmbDissectSize.ItemHeight = 26;
+            cmbDissectSize.Items.AddRange(new object[] { "0x200 (512 B)", "0x400 (1 KB)", "0x800 (2 KB)", "0x1000 (4 KB)" });
+            cmbDissectSize.Location = new Point(206, 40);
+            cmbDissectSize.Name = "cmbDissectSize";
+            cmbDissectSize.Size = new Size(124, 32);
+            cmbDissectSize.TabIndex = 1;
+            // 
+            // txtDissectAddr
+            // 
+            txtDissectAddr.BackColor = Color.Transparent;
+            txtDissectAddr.Location = new Point(12, 40);
+            txtDissectAddr.Name = "txtDissectAddr";
+            txtDissectAddr.PlaceholderText = "Hex or [GEngine] / [UE:Pawn]";
+            txtDissectAddr.ReadOnly = false;
+            txtDissectAddr.Size = new Size(186, 32);
+            txtDissectAddr.TabIndex = 0;
+            txtDissectAddr.UseMonospace = true;
+            txtDissectAddr.KeyDown += txtDissectAddr_KeyDown;
+            // 
+            // btnDissectCopyCs
+            // 
+            btnDissectCopyCs.BackColor = Color.Transparent;
+            btnDissectCopyCs.ChamferSize = 6;
+            btnDissectCopyCs.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            btnDissectCopyCs.Icon = BTIcon.Copy;
+            btnDissectCopyCs.Location = new Point(680, 118);
+            btnDissectCopyCs.Name = "btnDissectCopyCs";
+            btnDissectCopyCs.Size = new Size(110, 28);
+            btnDissectCopyCs.TabIndex = 19;
+            btnDissectCopyCs.Text = "Copy C#";
+            btnDissectCopyCs.Tone = BTButtonTone.Secondary;
+            btnDissectCopyCs.Click += btnDissectCopyCs_Click;
+            // 
+            // btnDissectCopyCpp
+            // 
+            btnDissectCopyCpp.BackColor = Color.Transparent;
+            btnDissectCopyCpp.ChamferSize = 6;
+            btnDissectCopyCpp.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            btnDissectCopyCpp.Icon = BTIcon.Copy;
+            btnDissectCopyCpp.Location = new Point(554, 118);
+            btnDissectCopyCpp.Name = "btnDissectCopyCpp";
+            btnDissectCopyCpp.Size = new Size(118, 28);
+            btnDissectCopyCpp.TabIndex = 18;
+            btnDissectCopyCpp.Text = "Copy C++";
+            btnDissectCopyCpp.Tone = BTButtonTone.Secondary;
+            btnDissectCopyCpp.Click += btnDissectCopyCpp_Click;
+            // 
+            // pnlDissectModeBar
+            // 
+            pnlDissectModeBar.BackColor = Color.FromArgb(11, 12, 16);
+            pnlDissectModeBar.Controls.Add(lblUeReflectStatus);
+            pnlDissectModeBar.Controls.Add(btnUnityInitReflect);
+            pnlDissectModeBar.Controls.Add(btnUeInitReflect);
+            pnlDissectModeBar.Controls.Add(btnModeUnityTree);
+            pnlDissectModeBar.Controls.Add(btnModeUeTree);
+            pnlDissectModeBar.Controls.Add(btnModeRawStruct);
+            pnlDissectModeBar.Dock = DockStyle.Top;
+            pnlDissectModeBar.Location = new Point(0, 0);
+            pnlDissectModeBar.Name = "pnlDissectModeBar";
+            pnlDissectModeBar.Size = new Size(1102, 38);
+            pnlDissectModeBar.TabIndex = 2;
+            // 
+            // lblUeReflectStatus
+            // 
+            lblUeReflectStatus.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblUeReflectStatus.Font = new Font("Segoe UI", 8F);
+            lblUeReflectStatus.ForeColor = Color.FromArgb(108, 113, 128);
+            lblUeReflectStatus.Location = new Point(762, 8);
+            lblUeReflectStatus.Name = "lblUeReflectStatus";
+            lblUeReflectStatus.Size = new Size(336, 20);
+            lblUeReflectStatus.TabIndex = 3;
+            lblUeReflectStatus.Text = "UE reflection: standby";
+            lblUeReflectStatus.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // btnUnityInitReflect
+            // 
+            btnUnityInitReflect.BackColor = Color.Transparent;
+            btnUnityInitReflect.ChamferSize = 6;
+            btnUnityInitReflect.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUnityInitReflect.Location = new Point(608, 2);
+            btnUnityInitReflect.Name = "btnUnityInitReflect";
+            btnUnityInitReflect.Size = new Size(148, 32);
+            btnUnityInitReflect.TabIndex = 4;
+            btnUnityInitReflect.Text = "Probe Unity";
+            btnUnityInitReflect.Tone = BTButtonTone.Secondary;
+            btnUnityInitReflect.Click += btnUnityInitReflect_Click;
+            // 
+            // btnUeInitReflect
+            // 
+            btnUeInitReflect.BackColor = Color.Transparent;
+            btnUeInitReflect.ChamferSize = 6;
+            btnUeInitReflect.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnUeInitReflect.Location = new Point(468, 2);
+            btnUeInitReflect.Name = "btnUeInitReflect";
+            btnUeInitReflect.Size = new Size(134, 32);
+            btnUeInitReflect.TabIndex = 2;
+            btnUeInitReflect.Text = "Probe UE";
+            btnUeInitReflect.Tone = BTButtonTone.Secondary;
+            btnUeInitReflect.Click += btnUeInitReflect_Click;
+            // 
+            // btnModeUnityTree
+            // 
+            btnModeUnityTree.BackColor = Color.Transparent;
+            btnModeUnityTree.ChamferSize = 6;
+            btnModeUnityTree.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnModeUnityTree.Icon = BTIcon.Tree;
+            btnModeUnityTree.LinkedPanel = pnlDissectUnityContainer;
+            btnModeUnityTree.Location = new Point(300, 2);
+            btnModeUnityTree.Name = "btnModeUnityTree";
+            btnModeUnityTree.Size = new Size(162, 32);
+            btnModeUnityTree.TabIndex = 2;
+            btnModeUnityTree.Text = "Unity Object Tree";
+            btnModeUnityTree.Tone = BTButtonTone.Secondary;
+            btnModeUnityTree.Click += btnModeUnityTree_Click;
+            // 
+            // btnModeUeTree
+            // 
+            btnModeUeTree.BackColor = Color.Transparent;
+            btnModeUeTree.ChamferSize = 6;
+            btnModeUeTree.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnModeUeTree.Icon = BTIcon.Tree;
+            btnModeUeTree.LinkedPanel = pnlDissectUeContainer;
+            btnModeUeTree.Location = new Point(148, 2);
+            btnModeUeTree.Name = "btnModeUeTree";
+            btnModeUeTree.Selected = true;
+            btnModeUeTree.Size = new Size(146, 32);
+            btnModeUeTree.TabIndex = 1;
+            btnModeUeTree.Text = "UE Object Tree";
+            btnModeUeTree.Tone = BTButtonTone.Primary;
+            btnModeUeTree.Click += btnModeUeTree_Click;
+            // 
+            // btnModeRawStruct
+            // 
+            btnModeRawStruct.BackColor = Color.Transparent;
+            btnModeRawStruct.ChamferSize = 6;
+            btnModeRawStruct.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnModeRawStruct.Icon = BTIcon.View;
+            btnModeRawStruct.LinkedPanel = pnlDissectRawContainer;
+            btnModeRawStruct.Location = new Point(0, 2);
+            btnModeRawStruct.Name = "btnModeRawStruct";
+            btnModeRawStruct.Size = new Size(142, 32);
+            btnModeRawStruct.TabIndex = 0;
+            btnModeRawStruct.Text = "Raw Struct Spy";
+            btnModeRawStruct.Tone = BTButtonTone.Secondary;
+            btnModeRawStruct.Click += btnModeRawStruct_Click;
+            // 
             // pnlPageSettings
             // 
-            pnlPageSettings.BackColor = Color.FromArgb(9, 9, 12);
+            pnlPageSettings.BackColor = Color.FromArgb(11, 12, 16);
             pnlPageSettings.Controls.Add(pnlProfilesPanel);
             pnlPageSettings.Controls.Add(pnlSettingsTabHost);
             pnlPageSettings.Controls.Add(pnlSettingsTabBar);
@@ -1658,14 +4117,14 @@ namespace ByteTools_Modding_Engine
             pnlProfilesPanel.Controls.Add(pnlProfileBar);
             pnlProfilesPanel.Dock = DockStyle.Fill;
             pnlProfilesPanel.Font = new Font("Segoe UI", 9F);
-            pnlProfilesPanel.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlProfilesPanel.HeaderMeta = "DOUBLE-CLICK TO LOAD  |  SUPPORTS .BTT, .CT & .JSON";
-            pnlProfilesPanel.HeaderTitle = "SAVED GAME PROFILES & TABLES";
-            pnlProfilesPanel.Location = new Point(0, 206);
+            pnlProfilesPanel.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlProfilesPanel.HeaderMeta = "";
+            pnlProfilesPanel.HeaderTitle = "Saved Profiles & Tables";
+            pnlProfilesPanel.Location = new Point(0, 230);
             pnlProfilesPanel.Name = "pnlProfilesPanel";
             pnlProfilesPanel.Padding = new Padding(12, 38, 12, 12);
             pnlProfilesPanel.ShowHeader = true;
-            pnlProfilesPanel.Size = new Size(1102, 414);
+            pnlProfilesPanel.Size = new Size(1102, 390);
             pnlProfilesPanel.TabIndex = 0;
             // 
             // gridProfiles
@@ -1673,87 +4132,87 @@ namespace ByteTools_Modding_Engine
             gridProfiles.AllowUserToAddRows = false;
             gridProfiles.AllowUserToDeleteRows = false;
             gridProfiles.AllowUserToResizeRows = false;
-            dataGridViewCellStyle4.BackColor = Color.FromArgb(15, 15, 20);
-            dataGridViewCellStyle4.ForeColor = Color.FromArgb(238, 238, 242);
-            dataGridViewCellStyle4.SelectionBackColor = Color.FromArgb(48, 18, 24);
-            dataGridViewCellStyle4.SelectionForeColor = Color.White;
-            gridProfiles.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle4;
+            dataGridViewCellStyle1.BackColor = Color.FromArgb(16, 18, 24);
+            dataGridViewCellStyle1.ForeColor = Color.FromArgb(238, 240, 244);
+            dataGridViewCellStyle1.SelectionBackColor = Color.FromArgb(46, 20, 25);
+            dataGridViewCellStyle1.SelectionForeColor = Color.White;
+            gridProfiles.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
             gridProfiles.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            gridProfiles.BackgroundColor = Color.FromArgb(11, 11, 15);
+            gridProfiles.BackgroundColor = Color.FromArgb(13, 14, 19);
             gridProfiles.BorderStyle = BorderStyle.None;
             gridProfiles.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
             gridProfiles.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle5.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle5.BackColor = Color.FromArgb(33, 33, 42);
-            dataGridViewCellStyle5.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            dataGridViewCellStyle5.ForeColor = Color.FromArgb(164, 166, 178);
-            dataGridViewCellStyle5.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle5.SelectionBackColor = Color.FromArgb(33, 33, 42);
-            dataGridViewCellStyle5.SelectionForeColor = Color.FromArgb(164, 166, 178);
-            gridProfiles.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle5;
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = Color.FromArgb(24, 26, 33);
+            dataGridViewCellStyle2.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
+            dataGridViewCellStyle2.ForeColor = Color.FromArgb(164, 169, 182);
+            dataGridViewCellStyle2.Padding = new Padding(8, 0, 8, 0);
+            dataGridViewCellStyle2.SelectionBackColor = Color.FromArgb(24, 26, 33);
+            dataGridViewCellStyle2.SelectionForeColor = Color.FromArgb(164, 169, 182);
+            gridProfiles.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             gridProfiles.ColumnHeadersHeight = 34;
             gridProfiles.Columns.AddRange(new DataGridViewColumn[] { colProfGame, colProfExe, colProfEngine, colProfCount, colProfAuthor, colProfUpdated });
-            dataGridViewCellStyle6.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle6.BackColor = Color.FromArgb(11, 11, 15);
-            dataGridViewCellStyle6.Font = new Font("Consolas", 8.75F);
-            dataGridViewCellStyle6.ForeColor = Color.FromArgb(238, 238, 242);
-            dataGridViewCellStyle6.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle6.SelectionBackColor = Color.FromArgb(48, 18, 24);
-            dataGridViewCellStyle6.SelectionForeColor = Color.White;
-            dataGridViewCellStyle6.WrapMode = DataGridViewTriState.False;
-            gridProfiles.DefaultCellStyle = dataGridViewCellStyle6;
+            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = Color.FromArgb(13, 14, 19);
+            dataGridViewCellStyle3.Font = new Font("Consolas", 8.75F);
+            dataGridViewCellStyle3.ForeColor = Color.FromArgb(238, 240, 244);
+            dataGridViewCellStyle3.Padding = new Padding(8, 0, 8, 0);
+            dataGridViewCellStyle3.SelectionBackColor = Color.FromArgb(46, 20, 25);
+            dataGridViewCellStyle3.SelectionForeColor = Color.White;
+            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.False;
+            gridProfiles.DefaultCellStyle = dataGridViewCellStyle3;
             gridProfiles.Dock = DockStyle.Fill;
             gridProfiles.EnableHeadersVisualStyles = false;
-            gridProfiles.GridColor = Color.FromArgb(30, 30, 38);
+            gridProfiles.GridColor = Color.FromArgb(34, 37, 46);
             gridProfiles.Location = new Point(12, 80);
             gridProfiles.MultiSelect = false;
             gridProfiles.Name = "gridProfiles";
             gridProfiles.ReadOnly = true;
             gridProfiles.RowHeadersVisible = false;
             gridProfiles.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            gridProfiles.Size = new Size(1078, 322);
+            gridProfiles.Size = new Size(1078, 298);
             gridProfiles.TabIndex = 0;
             gridProfiles.CellDoubleClick += gridProfiles_CellDoubleClick;
             // 
             // colProfGame
             // 
             colProfGame.FillWeight = 25F;
-            colProfGame.HeaderText = "GAME / TABLE";
+            colProfGame.HeaderText = "Game / Table";
             colProfGame.Name = "colProfGame";
             colProfGame.ReadOnly = true;
             // 
             // colProfExe
             // 
             colProfExe.FillWeight = 21F;
-            colProfExe.HeaderText = "EXECUTABLE";
+            colProfExe.HeaderText = "Executable";
             colProfExe.Name = "colProfExe";
             colProfExe.ReadOnly = true;
             // 
             // colProfEngine
             // 
             colProfEngine.FillWeight = 15F;
-            colProfEngine.HeaderText = "ENGINE";
+            colProfEngine.HeaderText = "Engine";
             colProfEngine.Name = "colProfEngine";
             colProfEngine.ReadOnly = true;
             // 
             // colProfCount
             // 
             colProfCount.FillWeight = 12F;
-            colProfCount.HeaderText = "STATS (PORT)";
+            colProfCount.HeaderText = "Stats (Port)";
             colProfCount.Name = "colProfCount";
             colProfCount.ReadOnly = true;
             // 
             // colProfAuthor
             // 
             colProfAuthor.FillWeight = 12F;
-            colProfAuthor.HeaderText = "AUTHOR";
+            colProfAuthor.HeaderText = "Author";
             colProfAuthor.Name = "colProfAuthor";
             colProfAuthor.ReadOnly = true;
             // 
             // colProfUpdated
             // 
             colProfUpdated.FillWeight = 15F;
-            colProfUpdated.HeaderText = "LAST PLAYED";
+            colProfUpdated.HeaderText = "Last Played";
             colProfUpdated.Name = "colProfUpdated";
             colProfUpdated.ReadOnly = true;
             // 
@@ -1780,7 +4239,7 @@ namespace ByteTools_Modding_Engine
             btnDeleteProfile.Name = "btnDeleteProfile";
             btnDeleteProfile.Size = new Size(145, 32);
             btnDeleteProfile.TabIndex = 3;
-            btnDeleteProfile.Text = "DELETE SELECTED";
+            btnDeleteProfile.Text = "Delete";
             btnDeleteProfile.Tone = BTButtonTone.Danger;
             btnDeleteProfile.Click += btnDeleteProfile_Click;
             // 
@@ -1794,8 +4253,8 @@ namespace ByteTools_Modding_Engine
             btnExportProfile.Name = "btnExportProfile";
             btnExportProfile.Size = new Size(162, 32);
             btnExportProfile.TabIndex = 2;
-            btnExportProfile.Text = "EXPORT .BTT / .CT";
-            btnExportProfile.Tone = BTButtonTone.Success;
+            btnExportProfile.Text = "Export .btt / .ct";
+            btnExportProfile.Tone = BTButtonTone.Secondary;
             btnExportProfile.Click += btnExportProfile_Click;
             // 
             // btnImportProfile
@@ -1808,7 +4267,7 @@ namespace ByteTools_Modding_Engine
             btnImportProfile.Name = "btnImportProfile";
             btnImportProfile.Size = new Size(166, 32);
             btnImportProfile.TabIndex = 1;
-            btnImportProfile.Text = "IMPORT .BTT / .CT";
+            btnImportProfile.Text = "Import .btt / .ct";
             btnImportProfile.Tone = BTButtonTone.Secondary;
             btnImportProfile.Click += btnImportProfile_Click;
             // 
@@ -1822,13 +4281,13 @@ namespace ByteTools_Modding_Engine
             btnRefreshProfiles.Name = "btnRefreshProfiles";
             btnRefreshProfiles.Size = new Size(120, 32);
             btnRefreshProfiles.TabIndex = 0;
-            btnRefreshProfiles.Text = "REFRESH";
+            btnRefreshProfiles.Text = "Refresh";
             btnRefreshProfiles.Tone = BTButtonTone.Secondary;
             btnRefreshProfiles.Click += btnRefreshProfiles_Click;
             // 
             // pnlSettingsTabHost
             // 
-            pnlSettingsTabHost.BackColor = Color.FromArgb(9, 9, 12);
+            pnlSettingsTabHost.BackColor = Color.FromArgb(11, 12, 16);
             pnlSettingsTabHost.Controls.Add(pnlSettingsGeneral);
             pnlSettingsTabHost.Controls.Add(pnlSettingsPerf);
             pnlSettingsTabHost.Controls.Add(pnlSettingsVeh);
@@ -1836,7 +4295,7 @@ namespace ByteTools_Modding_Engine
             pnlSettingsTabHost.Dock = DockStyle.Top;
             pnlSettingsTabHost.Location = new Point(0, 38);
             pnlSettingsTabHost.Name = "pnlSettingsTabHost";
-            pnlSettingsTabHost.Size = new Size(1102, 168);
+            pnlSettingsTabHost.Size = new Size(1102, 192);
             pnlSettingsTabHost.TabIndex = 1;
             // 
             // pnlSettingsGeneral
@@ -1850,16 +4309,17 @@ namespace ByteTools_Modding_Engine
             pnlSettingsGeneral.Controls.Add(tglAutoClimb);
             pnlSettingsGeneral.Controls.Add(tglAutoVerify);
             pnlSettingsGeneral.Controls.Add(tglSafeFreeze);
+            pnlSettingsGeneral.Controls.Add(tglAutoUnityAnchor);
             pnlSettingsGeneral.Dock = DockStyle.Fill;
             pnlSettingsGeneral.Font = new Font("Segoe UI", 9F);
-            pnlSettingsGeneral.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlSettingsGeneral.HeaderMeta = "WATCHDOG, AUTO-HEAL & TABLE AUTHOR";
-            pnlSettingsGeneral.HeaderTitle = "GENERAL & AUTOMATION";
+            pnlSettingsGeneral.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlSettingsGeneral.HeaderMeta = "";
+            pnlSettingsGeneral.HeaderTitle = "General & Automation";
             pnlSettingsGeneral.Location = new Point(0, 0);
             pnlSettingsGeneral.Name = "pnlSettingsGeneral";
             pnlSettingsGeneral.Padding = new Padding(12, 38, 12, 12);
             pnlSettingsGeneral.ShowHeader = true;
-            pnlSettingsGeneral.Size = new Size(1102, 168);
+            pnlSettingsGeneral.Size = new Size(1102, 192);
             pnlSettingsGeneral.TabIndex = 0;
             // 
             // txtDefaultAuthor
@@ -1875,13 +4335,13 @@ namespace ByteTools_Modding_Engine
             // 
             // lblDefaultAuthor
             // 
-            lblDefaultAuthor.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            lblDefaultAuthor.ForeColor = Color.FromArgb(106, 108, 120);
+            lblDefaultAuthor.Font = new Font("Segoe UI", 8F);
+            lblDefaultAuthor.ForeColor = Color.FromArgb(108, 113, 128);
             lblDefaultAuthor.Location = new Point(526, 122);
             lblDefaultAuthor.Name = "lblDefaultAuthor";
             lblDefaultAuthor.Size = new Size(148, 20);
             lblDefaultAuthor.TabIndex = 5;
-            lblDefaultAuthor.Text = "TABLE AUTHOR TAG";
+            lblDefaultAuthor.Text = "Table author";
             // 
             // tglAutoUnrealAnchor
             // 
@@ -1938,6 +4398,17 @@ namespace ByteTools_Modding_Engine
             tglSafeFreeze.Size = new Size(490, 24);
             tglSafeFreeze.TabIndex = 0;
             // 
+            // tglAutoUnityAnchor
+            // 
+            tglAutoUnityAnchor.BackColor = Color.Transparent;
+            tglAutoUnityAnchor.Checked = true;
+            tglAutoUnityAnchor.Font = new Font("Segoe UI", 8.5F);
+            tglAutoUnityAnchor.Label = "Auto-Anchor Unity Engine (Mono / IL2CPP Singletons) on attach";
+            tglAutoUnityAnchor.Location = new Point(14, 152);
+            tglAutoUnityAnchor.Name = "tglAutoUnityAnchor";
+            tglAutoUnityAnchor.Size = new Size(490, 24);
+            tglAutoUnityAnchor.TabIndex = 7;
+            // 
             // pnlSettingsPerf
             // 
             pnlSettingsPerf.BackColor = Color.Transparent;
@@ -1950,14 +4421,14 @@ namespace ByteTools_Modding_Engine
             pnlSettingsPerf.Controls.Add(tglSkipUnpagedMemory);
             pnlSettingsPerf.Dock = DockStyle.Fill;
             pnlSettingsPerf.Font = new Font("Segoe UI", 9F);
-            pnlSettingsPerf.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlSettingsPerf.HeaderMeta = "MEMORY REGIONS, READ BUFFER & FREEZE CADENCE";
-            pnlSettingsPerf.HeaderTitle = "SCANNING & PERFORMANCE";
+            pnlSettingsPerf.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlSettingsPerf.HeaderMeta = "";
+            pnlSettingsPerf.HeaderTitle = "Scanning & Performance";
             pnlSettingsPerf.Location = new Point(0, 0);
             pnlSettingsPerf.Name = "pnlSettingsPerf";
             pnlSettingsPerf.Padding = new Padding(12, 38, 12, 12);
             pnlSettingsPerf.ShowHeader = true;
-            pnlSettingsPerf.Size = new Size(1102, 168);
+            pnlSettingsPerf.Size = new Size(1102, 192);
             pnlSettingsPerf.TabIndex = 1;
             pnlSettingsPerf.Visible = false;
             // 
@@ -1977,13 +4448,13 @@ namespace ByteTools_Modding_Engine
             // 
             // lblChunkMb
             // 
-            lblChunkMb.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            lblChunkMb.ForeColor = Color.FromArgb(106, 108, 120);
+            lblChunkMb.Font = new Font("Segoe UI", 8F);
+            lblChunkMb.ForeColor = Color.FromArgb(108, 113, 128);
             lblChunkMb.Location = new Point(550, 104);
             lblChunkMb.Name = "lblChunkMb";
             lblChunkMb.Size = new Size(170, 20);
             lblChunkMb.TabIndex = 4;
-            lblChunkMb.Text = "SCAN READ BUFFER";
+            lblChunkMb.Text = "Scan read buffer";
             // 
             // numFreezeMs
             // 
@@ -2001,13 +4472,13 @@ namespace ByteTools_Modding_Engine
             // 
             // lblFreezeMs
             // 
-            lblFreezeMs.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            lblFreezeMs.ForeColor = Color.FromArgb(106, 108, 120);
+            lblFreezeMs.Font = new Font("Segoe UI", 8F);
+            lblFreezeMs.ForeColor = Color.FromArgb(108, 113, 128);
             lblFreezeMs.Location = new Point(550, 58);
             lblFreezeMs.Name = "lblFreezeMs";
             lblFreezeMs.Size = new Size(170, 20);
             lblFreezeMs.TabIndex = 2;
-            lblFreezeMs.Text = "FREEZE LOOP INTERVAL";
+            lblFreezeMs.Text = "Freeze loop interval";
             // 
             // tglScanMappedMemory
             // 
@@ -2039,14 +4510,14 @@ namespace ByteTools_Modding_Engine
             pnlSettingsVeh.Controls.Add(tglEnableVehDebugger);
             pnlSettingsVeh.Dock = DockStyle.Fill;
             pnlSettingsVeh.Font = new Font("Segoe UI", 9F);
-            pnlSettingsVeh.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlSettingsVeh.HeaderMeta = "ZERO DLL INJECTION BY DEFAULT";
-            pnlSettingsVeh.HeaderTitle = "CODE LAB DEBUGGER ENGINE (OPT-IN VEH)";
+            pnlSettingsVeh.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlSettingsVeh.HeaderMeta = "";
+            pnlSettingsVeh.HeaderTitle = "Debugger Engine (Opt-In VEH)";
             pnlSettingsVeh.Location = new Point(0, 0);
             pnlSettingsVeh.Name = "pnlSettingsVeh";
             pnlSettingsVeh.Padding = new Padding(12, 38, 12, 12);
             pnlSettingsVeh.ShowHeader = true;
-            pnlSettingsVeh.Size = new Size(1102, 168);
+            pnlSettingsVeh.Size = new Size(1102, 192);
             pnlSettingsVeh.TabIndex = 3;
             pnlSettingsVeh.Visible = false;
             // 
@@ -2054,7 +4525,7 @@ namespace ByteTools_Modding_Engine
             // 
             lblVehStatusNote.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblVehStatusNote.Font = new Font("Segoe UI", 8.5F);
-            lblVehStatusNote.ForeColor = Color.FromArgb(164, 166, 178);
+            lblVehStatusNote.ForeColor = Color.FromArgb(164, 169, 182);
             lblVehStatusNote.Location = new Point(14, 86);
             lblVehStatusNote.Name = "lblVehStatusNote";
             lblVehStatusNote.Size = new Size(1070, 56);
@@ -2066,10 +4537,10 @@ namespace ByteTools_Modding_Engine
             tglEnableVehDebugger.BackColor = Color.Transparent;
             tglEnableVehDebugger.Checked = false;
             tglEnableVehDebugger.Font = new Font("Segoe UI", 8.75F);
-            tglEnableVehDebugger.Label = "Opt-In exception-based debugger for local processes incompatible with Win32 DebugActiveProcess (injects ByteToolsVeh DLL for anti-debug games)";
+            tglEnableVehDebugger.Label = "Enable opt-in VEH debugger (injects ByteToolsVeh DLL when Win32 debugging is blocked)";
             tglEnableVehDebugger.Location = new Point(14, 48);
             tglEnableVehDebugger.Name = "tglEnableVehDebugger";
-            tglEnableVehDebugger.Size = new Size(560, 24);
+            tglEnableVehDebugger.Size = new Size(1060, 24);
             tglEnableVehDebugger.TabIndex = 0;
             tglEnableVehDebugger.CheckedChanged += tglEnableVehDebugger_CheckedChanged;
             // 
@@ -2095,14 +4566,14 @@ namespace ByteTools_Modding_Engine
             pnlSettingsHotkeys.Controls.Add(lblHkOverlayToggle);
             pnlSettingsHotkeys.Dock = DockStyle.Fill;
             pnlSettingsHotkeys.Font = new Font("Segoe UI", 9F);
-            pnlSettingsHotkeys.ForeColor = Color.FromArgb(240, 241, 246);
-            pnlSettingsHotkeys.HeaderMeta = "CLICK BOX & PRESS KEY COMBO  |  DEL / ESC TO CLEAR  |  SAVE SETTINGS TO APPLY";
-            pnlSettingsHotkeys.HeaderTitle = "GLOBAL SCAN & OVERLAY HOTKEYS";
+            pnlSettingsHotkeys.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlSettingsHotkeys.HeaderMeta = "";
+            pnlSettingsHotkeys.HeaderTitle = "Global Scan & Overlay Hotkeys";
             pnlSettingsHotkeys.Location = new Point(0, 0);
             pnlSettingsHotkeys.Name = "pnlSettingsHotkeys";
             pnlSettingsHotkeys.Padding = new Padding(12, 38, 12, 12);
             pnlSettingsHotkeys.ShowHeader = true;
-            pnlSettingsHotkeys.Size = new Size(1102, 168);
+            pnlSettingsHotkeys.Size = new Size(1102, 192);
             pnlSettingsHotkeys.TabIndex = 2;
             pnlSettingsHotkeys.Visible = false;
             // 
@@ -2143,13 +4614,13 @@ namespace ByteTools_Modding_Engine
             // 
             lblHkScanReset.AutoSize = true;
             lblHkScanReset.BackColor = Color.Transparent;
-            lblHkScanReset.Font = new Font("Consolas", 8F, FontStyle.Bold);
-            lblHkScanReset.ForeColor = Color.FromArgb(168, 172, 186);
+            lblHkScanReset.Font = new Font("Segoe UI", 8F);
+            lblHkScanReset.ForeColor = Color.FromArgb(164, 169, 182);
             lblHkScanReset.Location = new Point(490, 127);
             lblHkScanReset.Name = "lblHkScanReset";
-            lblHkScanReset.Size = new Size(67, 13);
+            lblHkScanReset.Size = new Size(61, 13);
             lblHkScanReset.TabIndex = 14;
-            lblHkScanReset.Text = "RESET SCAN";
+            lblHkScanReset.Text = "Reset scan";
             // 
             // hkScanUnchanged
             // 
@@ -2166,13 +4637,13 @@ namespace ByteTools_Modding_Engine
             // 
             lblHkScanUnchanged.AutoSize = true;
             lblHkScanUnchanged.BackColor = Color.Transparent;
-            lblHkScanUnchanged.Font = new Font("Consolas", 8F, FontStyle.Bold);
-            lblHkScanUnchanged.ForeColor = Color.FromArgb(168, 172, 186);
+            lblHkScanUnchanged.Font = new Font("Segoe UI", 8F);
+            lblHkScanUnchanged.ForeColor = Color.FromArgb(164, 169, 182);
             lblHkScanUnchanged.Location = new Point(258, 127);
             lblHkScanUnchanged.Name = "lblHkScanUnchanged";
-            lblHkScanUnchanged.Size = new Size(61, 13);
+            lblHkScanUnchanged.Size = new Size(67, 13);
             lblHkScanUnchanged.TabIndex = 12;
-            lblHkScanUnchanged.Text = "UNCHANGED";
+            lblHkScanUnchanged.Text = "Unchanged";
             // 
             // hkScanChanged
             // 
@@ -2189,13 +4660,13 @@ namespace ByteTools_Modding_Engine
             // 
             lblHkScanChanged.AutoSize = true;
             lblHkScanChanged.BackColor = Color.Transparent;
-            lblHkScanChanged.Font = new Font("Consolas", 8F, FontStyle.Bold);
-            lblHkScanChanged.ForeColor = Color.FromArgb(168, 172, 186);
+            lblHkScanChanged.Font = new Font("Segoe UI", 8F);
+            lblHkScanChanged.ForeColor = Color.FromArgb(164, 169, 182);
             lblHkScanChanged.Location = new Point(16, 127);
             lblHkScanChanged.Name = "lblHkScanChanged";
-            lblHkScanChanged.Size = new Size(85, 13);
+            lblHkScanChanged.Size = new Size(84, 13);
             lblHkScanChanged.TabIndex = 10;
-            lblHkScanChanged.Text = "CHANGED VALUE";
+            lblHkScanChanged.Text = "Changed value";
             // 
             // hkScanDecreased
             // 
@@ -2212,13 +4683,13 @@ namespace ByteTools_Modding_Engine
             // 
             lblHkScanDecreased.AutoSize = true;
             lblHkScanDecreased.BackColor = Color.Transparent;
-            lblHkScanDecreased.Font = new Font("Consolas", 8F, FontStyle.Bold);
-            lblHkScanDecreased.ForeColor = Color.FromArgb(168, 172, 186);
+            lblHkScanDecreased.Font = new Font("Segoe UI", 8F);
+            lblHkScanDecreased.ForeColor = Color.FromArgb(164, 169, 182);
             lblHkScanDecreased.Location = new Point(710, 89);
             lblHkScanDecreased.Name = "lblHkScanDecreased";
-            lblHkScanDecreased.Size = new Size(61, 13);
+            lblHkScanDecreased.Size = new Size(60, 13);
             lblHkScanDecreased.TabIndex = 8;
-            lblHkScanDecreased.Text = "DECREASED";
+            lblHkScanDecreased.Text = "Decreased";
             // 
             // hkScanIncreased
             // 
@@ -2235,13 +4706,13 @@ namespace ByteTools_Modding_Engine
             // 
             lblHkScanIncreased.AutoSize = true;
             lblHkScanIncreased.BackColor = Color.Transparent;
-            lblHkScanIncreased.Font = new Font("Consolas", 8F, FontStyle.Bold);
-            lblHkScanIncreased.ForeColor = Color.FromArgb(168, 172, 186);
+            lblHkScanIncreased.Font = new Font("Segoe UI", 8F);
+            lblHkScanIncreased.ForeColor = Color.FromArgb(164, 169, 182);
             lblHkScanIncreased.Location = new Point(490, 89);
             lblHkScanIncreased.Name = "lblHkScanIncreased";
-            lblHkScanIncreased.Size = new Size(61, 13);
+            lblHkScanIncreased.Size = new Size(56, 13);
             lblHkScanIncreased.TabIndex = 6;
-            lblHkScanIncreased.Text = "INCREASED";
+            lblHkScanIncreased.Text = "Increased";
             // 
             // hkScanUnknown
             // 
@@ -2258,13 +4729,13 @@ namespace ByteTools_Modding_Engine
             // 
             lblHkScanUnknown.AutoSize = true;
             lblHkScanUnknown.BackColor = Color.Transparent;
-            lblHkScanUnknown.Font = new Font("Consolas", 8F, FontStyle.Bold);
-            lblHkScanUnknown.ForeColor = Color.FromArgb(168, 172, 186);
+            lblHkScanUnknown.Font = new Font("Segoe UI", 8F);
+            lblHkScanUnknown.ForeColor = Color.FromArgb(164, 169, 182);
             lblHkScanUnknown.Location = new Point(258, 89);
             lblHkScanUnknown.Name = "lblHkScanUnknown";
-            lblHkScanUnknown.Size = new Size(79, 13);
+            lblHkScanUnknown.Size = new Size(78, 13);
             lblHkScanUnknown.TabIndex = 4;
-            lblHkScanUnknown.Text = "UNKNOWN INIT";
+            lblHkScanUnknown.Text = "Unknown init";
             // 
             // hkOverlayToggle
             // 
@@ -2281,17 +4752,17 @@ namespace ByteTools_Modding_Engine
             // 
             lblHkOverlayToggle.AutoSize = true;
             lblHkOverlayToggle.BackColor = Color.Transparent;
-            lblHkOverlayToggle.Font = new Font("Consolas", 8F, FontStyle.Bold);
-            lblHkOverlayToggle.ForeColor = Color.FromArgb(168, 172, 186);
+            lblHkOverlayToggle.Font = new Font("Segoe UI", 8F);
+            lblHkOverlayToggle.ForeColor = Color.FromArgb(164, 169, 182);
             lblHkOverlayToggle.Location = new Point(16, 89);
             lblHkOverlayToggle.Name = "lblHkOverlayToggle";
-            lblHkOverlayToggle.Size = new Size(91, 13);
+            lblHkOverlayToggle.Size = new Size(82, 13);
             lblHkOverlayToggle.TabIndex = 2;
-            lblHkOverlayToggle.Text = "OVERLAY TOGGLE";
+            lblHkOverlayToggle.Text = "Overlay toggle";
             // 
             // pnlSettingsTabBar
             // 
-            pnlSettingsTabBar.BackColor = Color.FromArgb(9, 9, 12);
+            pnlSettingsTabBar.BackColor = Color.FromArgb(11, 12, 16);
             pnlSettingsTabBar.Controls.Add(btnCheckUpdates);
             pnlSettingsTabBar.Controls.Add(btnSaveSettings);
             pnlSettingsTabBar.Controls.Add(btnSetTabVeh);
@@ -2310,12 +4781,11 @@ namespace ByteTools_Modding_Engine
             btnCheckUpdates.BackColor = Color.Transparent;
             btnCheckUpdates.ChamferSize = 6;
             btnCheckUpdates.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnCheckUpdates.Icon = BTIcon.Sync;
             btnCheckUpdates.Location = new Point(944, 2);
             btnCheckUpdates.Name = "btnCheckUpdates";
             btnCheckUpdates.Size = new Size(158, 32);
             btnCheckUpdates.TabIndex = 5;
-            btnCheckUpdates.Text = "CHECK UPDATES";
+            btnCheckUpdates.Text = "Check Updates";
             btnCheckUpdates.Tone = BTButtonTone.Secondary;
             btnCheckUpdates.Click += btnCheckUpdates_Click;
             // 
@@ -2330,7 +4800,7 @@ namespace ByteTools_Modding_Engine
             btnSaveSettings.Name = "btnSaveSettings";
             btnSaveSettings.Size = new Size(154, 32);
             btnSaveSettings.TabIndex = 4;
-            btnSaveSettings.Text = "SAVE SETTINGS";
+            btnSaveSettings.Text = "Save Settings";
             btnSaveSettings.Tone = BTButtonTone.Success;
             btnSaveSettings.Click += btnSaveSettings_Click;
             // 
@@ -2341,11 +4811,11 @@ namespace ByteTools_Modding_Engine
             btnSetTabVeh.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
             btnSetTabVeh.Icon = BTIcon.Bug;
             btnSetTabVeh.LinkedPanel = pnlSettingsVeh;
-            btnSetTabVeh.Location = new Point(418, 2);
+            btnSetTabVeh.Location = new Point(471, 2);
             btnSetTabVeh.Name = "btnSetTabVeh";
             btnSetTabVeh.Size = new Size(156, 32);
             btnSetTabVeh.TabIndex = 3;
-            btnSetTabVeh.Text = "DEBUGGER (VEH)";
+            btnSetTabVeh.Text = "Debugger (VEH)";
             btnSetTabVeh.Tone = BTButtonTone.Secondary;
             // 
             // btnSetTabHotkeys
@@ -2355,11 +4825,11 @@ namespace ByteTools_Modding_Engine
             btnSetTabHotkeys.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
             btnSetTabHotkeys.Icon = BTIcon.Pin;
             btnSetTabHotkeys.LinkedPanel = pnlSettingsHotkeys;
-            btnSetTabHotkeys.Location = new Point(288, 2);
+            btnSetTabHotkeys.Location = new Point(341, 2);
             btnSetTabHotkeys.Name = "btnSetTabHotkeys";
             btnSetTabHotkeys.Size = new Size(124, 32);
             btnSetTabHotkeys.TabIndex = 2;
-            btnSetTabHotkeys.Text = "HOTKEYS";
+            btnSetTabHotkeys.Text = "Hotkeys";
             btnSetTabHotkeys.Tone = BTButtonTone.Secondary;
             // 
             // btnSetTabPerf
@@ -2371,9 +4841,9 @@ namespace ByteTools_Modding_Engine
             btnSetTabPerf.LinkedPanel = pnlSettingsPerf;
             btnSetTabPerf.Location = new Point(144, 2);
             btnSetTabPerf.Name = "btnSetTabPerf";
-            btnSetTabPerf.Size = new Size(138, 32);
+            btnSetTabPerf.Size = new Size(191, 32);
             btnSetTabPerf.TabIndex = 1;
-            btnSetTabPerf.Text = "SCAN & PERF";
+            btnSetTabPerf.Text = "Scan & Performance";
             btnSetTabPerf.Tone = BTButtonTone.Secondary;
             // 
             // btnSetTabGeneral
@@ -2388,1527 +4858,12 @@ namespace ByteTools_Modding_Engine
             btnSetTabGeneral.Selected = true;
             btnSetTabGeneral.Size = new Size(138, 32);
             btnSetTabGeneral.TabIndex = 0;
-            btnSetTabGeneral.Text = "GENERAL";
+            btnSetTabGeneral.Text = "General";
             btnSetTabGeneral.Tone = BTButtonTone.Primary;
-            // 
-            // pnlPageDissect
-            // 
-            pnlPageDissect.BackColor = Color.FromArgb(9, 9, 12);
-            pnlPageDissect.Controls.Add(pnlDissectRawContainer);
-            pnlPageDissect.Controls.Add(pnlDissectUeContainer);
-            pnlPageDissect.Controls.Add(pnlDissectModeBar);
-            pnlPageDissect.Dock = DockStyle.Fill;
-            pnlPageDissect.Location = new Point(0, 8);
-            pnlPageDissect.Name = "pnlPageDissect";
-            pnlPageDissect.Size = new Size(1102, 620);
-            pnlPageDissect.TabIndex = 2;
-            pnlPageDissect.Visible = false;
-            // 
-            // pnlDissectRawContainer
-            // 
-            pnlDissectRawContainer.BackColor = Color.FromArgb(9, 9, 12);
-            pnlDissectRawContainer.Controls.Add(pnlDissectGridHost);
-            pnlDissectRawContainer.Controls.Add(pnlDissectTop);
-            pnlDissectRawContainer.Dock = DockStyle.Fill;
-            pnlDissectRawContainer.Location = new Point(0, 38);
-            pnlDissectRawContainer.Name = "pnlDissectRawContainer";
-            pnlDissectRawContainer.Size = new Size(1102, 582);
-            pnlDissectRawContainer.TabIndex = 1;
-            // 
-            // pnlDissectGridHost
-            // 
-            pnlDissectGridHost.BackColor = Color.Transparent;
-            pnlDissectGridHost.ChamferSize = 8;
-            pnlDissectGridHost.Controls.Add(gridDissect);
-            pnlDissectGridHost.Dock = DockStyle.Fill;
-            pnlDissectGridHost.Font = new Font("Segoe UI", 9F);
-            pnlDissectGridHost.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlDissectGridHost.HeaderMeta = "4-BYTE STRIDE  |  UE5 ATTRIBUTE PAIR + DIFF HIGHLIGHTING";
-            pnlDissectGridHost.HeaderTitle = "LIVE MEMORY VIEW";
-            pnlDissectGridHost.Location = new Point(0, 158);
-            pnlDissectGridHost.Name = "pnlDissectGridHost";
-            pnlDissectGridHost.Padding = new Padding(12, 38, 12, 12);
-            pnlDissectGridHost.ShowHeader = true;
-            pnlDissectGridHost.Size = new Size(1102, 424);
-            pnlDissectGridHost.TabIndex = 0;
-            // 
-            // gridDissect
-            // 
-            gridDissect.AllowUserToAddRows = false;
-            gridDissect.AllowUserToDeleteRows = false;
-            gridDissect.AllowUserToResizeRows = false;
-            dataGridViewCellStyle7.BackColor = Color.FromArgb(15, 15, 20);
-            dataGridViewCellStyle7.ForeColor = Color.FromArgb(238, 238, 242);
-            dataGridViewCellStyle7.SelectionBackColor = Color.FromArgb(48, 18, 24);
-            dataGridViewCellStyle7.SelectionForeColor = Color.White;
-            gridDissect.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle7;
-            gridDissect.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            gridDissect.BackgroundColor = Color.FromArgb(11, 11, 15);
-            gridDissect.BorderStyle = BorderStyle.None;
-            gridDissect.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            gridDissect.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle8.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle8.BackColor = Color.FromArgb(33, 33, 42);
-            dataGridViewCellStyle8.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            dataGridViewCellStyle8.ForeColor = Color.FromArgb(164, 166, 178);
-            dataGridViewCellStyle8.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle8.SelectionBackColor = Color.FromArgb(33, 33, 42);
-            dataGridViewCellStyle8.SelectionForeColor = Color.FromArgb(164, 166, 178);
-            gridDissect.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle8;
-            gridDissect.ColumnHeadersHeight = 34;
-            gridDissect.Columns.AddRange(new DataGridViewColumn[] { colDissectOffset, colDissectAddress, colDissectHex, colDissectInt32, colDissectFloat, colDissectDouble, colDissectPtrStr, colDissectCmpVal, colDissectDiff, colDissectHint });
-            dataGridViewCellStyle9.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle9.BackColor = Color.FromArgb(11, 11, 15);
-            dataGridViewCellStyle9.Font = new Font("Consolas", 8.75F);
-            dataGridViewCellStyle9.ForeColor = Color.FromArgb(238, 238, 242);
-            dataGridViewCellStyle9.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle9.SelectionBackColor = Color.FromArgb(48, 18, 24);
-            dataGridViewCellStyle9.SelectionForeColor = Color.White;
-            dataGridViewCellStyle9.WrapMode = DataGridViewTriState.False;
-            gridDissect.DefaultCellStyle = dataGridViewCellStyle9;
-            gridDissect.Dock = DockStyle.Fill;
-            gridDissect.EnableHeadersVisualStyles = false;
-            gridDissect.GridColor = Color.FromArgb(30, 30, 38);
-            gridDissect.Location = new Point(12, 38);
-            gridDissect.MultiSelect = false;
-            gridDissect.Name = "gridDissect";
-            gridDissect.ReadOnly = true;
-            gridDissect.RowHeadersVisible = false;
-            gridDissect.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            gridDissect.Size = new Size(1078, 374);
-            gridDissect.TabIndex = 0;
-            gridDissect.CellDoubleClick += gridDissect_CellDoubleClick;
-            // 
-            // colDissectOffset
-            // 
-            colDissectOffset.FillWeight = 7F;
-            colDissectOffset.HeaderText = "OFFSET";
-            colDissectOffset.Name = "colDissectOffset";
-            colDissectOffset.ReadOnly = true;
-            // 
-            // colDissectAddress
-            // 
-            colDissectAddress.FillWeight = 13F;
-            colDissectAddress.HeaderText = "ADDRESS";
-            colDissectAddress.Name = "colDissectAddress";
-            colDissectAddress.ReadOnly = true;
-            // 
-            // colDissectHex
-            // 
-            colDissectHex.FillWeight = 11F;
-            colDissectHex.HeaderText = "HEX BYTES";
-            colDissectHex.Name = "colDissectHex";
-            colDissectHex.ReadOnly = true;
-            // 
-            // colDissectInt32
-            // 
-            colDissectInt32.FillWeight = 10F;
-            colDissectInt32.HeaderText = "INT32";
-            colDissectInt32.Name = "colDissectInt32";
-            colDissectInt32.ReadOnly = true;
-            // 
-            // colDissectFloat
-            // 
-            colDissectFloat.FillWeight = 9F;
-            colDissectFloat.HeaderText = "FLOAT";
-            colDissectFloat.Name = "colDissectFloat";
-            colDissectFloat.ReadOnly = true;
-            // 
-            // colDissectDouble
-            // 
-            colDissectDouble.FillWeight = 8F;
-            colDissectDouble.HeaderText = "DOUBLE";
-            colDissectDouble.Name = "colDissectDouble";
-            colDissectDouble.ReadOnly = true;
-            // 
-            // colDissectPtrStr
-            // 
-            colDissectPtrStr.FillWeight = 16F;
-            colDissectPtrStr.HeaderText = "POINTER / STRING";
-            colDissectPtrStr.Name = "colDissectPtrStr";
-            colDissectPtrStr.ReadOnly = true;
-            // 
-            // colDissectCmpVal
-            // 
-            colDissectCmpVal.FillWeight = 13F;
-            colDissectCmpVal.HeaderText = "2ND STRUCT (I32 / F32)";
-            colDissectCmpVal.Name = "colDissectCmpVal";
-            colDissectCmpVal.ReadOnly = true;
-            // 
-            // colDissectDiff
-            // 
-            colDissectDiff.FillWeight = 5F;
-            colDissectDiff.HeaderText = "CMP";
-            colDissectDiff.Name = "colDissectDiff";
-            colDissectDiff.ReadOnly = true;
-            // 
-            // colDissectHint
-            // 
-            colDissectHint.FillWeight = 8F;
-            colDissectHint.HeaderText = "HINT";
-            colDissectHint.Name = "colDissectHint";
-            colDissectHint.ReadOnly = true;
-            // 
-            // pnlDissectTop
-            // 
-            pnlDissectTop.BackColor = Color.Transparent;
-            pnlDissectTop.ChamferSize = 8;
-            pnlDissectTop.Controls.Add(lblDissectHint);
-            pnlDissectTop.Controls.Add(btnDissectAddDouble);
-            pnlDissectTop.Controls.Add(btnDissectAddInt);
-            pnlDissectTop.Controls.Add(btnDissectAddFloat);
-            pnlDissectTop.Controls.Add(lblDissectCompareStats);
-            pnlDissectTop.Controls.Add(tglDissectDiffOnly);
-            pnlDissectTop.Controls.Add(btnDissectClearCompare);
-            pnlDissectTop.Controls.Add(btnDissectCompare);
-            pnlDissectTop.Controls.Add(txtDissectCompareAddr);
-            pnlDissectTop.Controls.Add(lblDissectCompare);
-            pnlDissectTop.Controls.Add(tglDissectLive);
-            pnlDissectTop.Controls.Add(btnDissectFollowPtr);
-            pnlDissectTop.Controls.Add(btnDissectShiftUp);
-            pnlDissectTop.Controls.Add(btnDissectShiftDown);
-            pnlDissectTop.Controls.Add(btnDissectBack);
-            pnlDissectTop.Controls.Add(btnDissectGo);
-            pnlDissectTop.Controls.Add(cmbDissectSize);
-            pnlDissectTop.Controls.Add(txtDissectAddr);
-            pnlDissectTop.Controls.Add(btnDissectCopyCs);
-            pnlDissectTop.Controls.Add(btnDissectCopyCpp);
-            pnlDissectTop.Dock = DockStyle.Top;
-            pnlDissectTop.Font = new Font("Segoe UI", 9F);
-            pnlDissectTop.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlDissectTop.HeaderMeta = "SUPPORTS HEX, [GENGINE], [UE:PAWN], [CAVE:BASE] & SIDE-BY-SIDE COMPARE";
-            pnlDissectTop.HeaderTitle = "LIVE STRUCT DISSECTOR";
-            pnlDissectTop.Location = new Point(0, 0);
-            pnlDissectTop.Name = "pnlDissectTop";
-            pnlDissectTop.Padding = new Padding(12, 38, 12, 12);
-            pnlDissectTop.ShowHeader = true;
-            pnlDissectTop.Size = new Size(1102, 158);
-            pnlDissectTop.TabIndex = 1;
-            // 
-            // lblDissectHint
-            // 
-            lblDissectHint.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            lblDissectHint.Font = new Font("Segoe UI", 8.25F);
-            lblDissectHint.ForeColor = Color.FromArgb(164, 166, 178);
-            lblDissectHint.Location = new Point(798, 122);
-            lblDissectHint.Name = "lblDissectHint";
-            lblDissectHint.Size = new Size(292, 20);
-            lblDissectHint.TabIndex = 17;
-            lblDissectHint.Text = "Equal offsets highlight green, diffs highlight amber. Double-click a pointer row to drill down.";
-            // 
-            // btnDissectAddDouble
-            // 
-            btnDissectAddDouble.BackColor = Color.Transparent;
-            btnDissectAddDouble.ChamferSize = 6;
-            btnDissectAddDouble.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            btnDissectAddDouble.Icon = BTIcon.Add;
-            btnDissectAddDouble.Location = new Point(368, 118);
-            btnDissectAddDouble.Name = "btnDissectAddDouble";
-            btnDissectAddDouble.Size = new Size(178, 28);
-            btnDissectAddDouble.TabIndex = 16;
-            btnDissectAddDouble.Text = "ADD ROW AS DOUBLE";
-            btnDissectAddDouble.Tone = BTButtonTone.Secondary;
-            btnDissectAddDouble.Click += btnDissectAddDouble_Click;
-            // 
-            // btnDissectAddInt
-            // 
-            btnDissectAddInt.BackColor = Color.Transparent;
-            btnDissectAddInt.ChamferSize = 6;
-            btnDissectAddInt.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            btnDissectAddInt.Icon = BTIcon.Add;
-            btnDissectAddInt.Location = new Point(192, 118);
-            btnDissectAddInt.Name = "btnDissectAddInt";
-            btnDissectAddInt.Size = new Size(168, 28);
-            btnDissectAddInt.TabIndex = 15;
-            btnDissectAddInt.Text = "ADD ROW AS INT32";
-            btnDissectAddInt.Tone = BTButtonTone.Secondary;
-            btnDissectAddInt.Click += btnDissectAddInt_Click;
-            // 
-            // btnDissectAddFloat
-            // 
-            btnDissectAddFloat.BackColor = Color.Transparent;
-            btnDissectAddFloat.ChamferSize = 6;
-            btnDissectAddFloat.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            btnDissectAddFloat.Icon = BTIcon.Add;
-            btnDissectAddFloat.Location = new Point(12, 118);
-            btnDissectAddFloat.Name = "btnDissectAddFloat";
-            btnDissectAddFloat.Size = new Size(172, 28);
-            btnDissectAddFloat.TabIndex = 14;
-            btnDissectAddFloat.Text = "ADD ROW AS FLOAT";
-            btnDissectAddFloat.Tone = BTButtonTone.Success;
-            btnDissectAddFloat.Click += btnDissectAddFloat_Click;
-            // 
-            // lblDissectCompareStats
-            // 
-            lblDissectCompareStats.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            lblDissectCompareStats.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            lblDissectCompareStats.ForeColor = Color.FromArgb(164, 166, 178);
-            lblDissectCompareStats.Location = new Point(710, 85);
-            lblDissectCompareStats.Name = "lblDissectCompareStats";
-            lblDissectCompareStats.Size = new Size(378, 20);
-            lblDissectCompareStats.TabIndex = 13;
-            lblDissectCompareStats.Text = "COMPARE OFF";
-            lblDissectCompareStats.TextAlign = ContentAlignment.MiddleRight;
-            // 
-            // tglDissectDiffOnly
-            // 
-            tglDissectDiffOnly.BackColor = Color.Transparent;
-            tglDissectDiffOnly.Checked = false;
-            tglDissectDiffOnly.Font = new Font("Segoe UI", 8.25F);
-            tglDissectDiffOnly.Label = "DIFF ONLY";
-            tglDissectDiffOnly.Location = new Point(570, 84);
-            tglDissectDiffOnly.Name = "tglDissectDiffOnly";
-            tglDissectDiffOnly.Size = new Size(130, 24);
-            tglDissectDiffOnly.TabIndex = 12;
-            tglDissectDiffOnly.CheckedChanged += tglDissectDiffOnly_CheckedChanged;
-            // 
-            // btnDissectClearCompare
-            // 
-            btnDissectClearCompare.BackColor = Color.Transparent;
-            btnDissectClearCompare.ChamferSize = 6;
-            btnDissectClearCompare.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnDissectClearCompare.Icon = BTIcon.Cancel;
-            btnDissectClearCompare.Location = new Point(458, 79);
-            btnDissectClearCompare.Name = "btnDissectClearCompare";
-            btnDissectClearCompare.Size = new Size(102, 32);
-            btnDissectClearCompare.TabIndex = 11;
-            btnDissectClearCompare.Text = "CLEAR CMP";
-            btnDissectClearCompare.Tone = BTButtonTone.Ghost;
-            btnDissectClearCompare.Click += btnDissectClearCompare_Click;
-            // 
-            // btnDissectCompare
-            // 
-            btnDissectCompare.BackColor = Color.Transparent;
-            btnDissectCompare.ChamferSize = 6;
-            btnDissectCompare.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnDissectCompare.Icon = BTIcon.Compare;
-            btnDissectCompare.Location = new Point(338, 79);
-            btnDissectCompare.Name = "btnDissectCompare";
-            btnDissectCompare.Size = new Size(112, 32);
-            btnDissectCompare.TabIndex = 10;
-            btnDissectCompare.Text = "COMPARE";
-            btnDissectCompare.Tone = BTButtonTone.Primary;
-            btnDissectCompare.Click += btnDissectCompare_Click;
-            // 
-            // txtDissectCompareAddr
-            // 
-            txtDissectCompareAddr.BackColor = Color.Transparent;
-            txtDissectCompareAddr.Location = new Point(122, 79);
-            txtDissectCompareAddr.Name = "txtDissectCompareAddr";
-            txtDissectCompareAddr.PlaceholderText = "2nd Struct Hex (e.g. Enemy)";
-            txtDissectCompareAddr.ReadOnly = false;
-            txtDissectCompareAddr.Size = new Size(208, 32);
-            txtDissectCompareAddr.TabIndex = 9;
-            txtDissectCompareAddr.UseMonospace = true;
-            txtDissectCompareAddr.KeyDown += txtDissectCompareAddr_KeyDown;
-            // 
-            // lblDissectCompare
-            // 
-            lblDissectCompare.Font = new Font("Consolas", 7.75F, FontStyle.Bold);
-            lblDissectCompare.ForeColor = Color.FromArgb(106, 108, 120);
-            lblDissectCompare.Location = new Point(12, 86);
-            lblDissectCompare.Name = "lblDissectCompare";
-            lblDissectCompare.Size = new Size(106, 18);
-            lblDissectCompare.TabIndex = 8;
-            lblDissectCompare.Text = "COMPARE 2ND:";
-            // 
-            // tglDissectLive
-            // 
-            tglDissectLive.BackColor = Color.Transparent;
-            tglDissectLive.Checked = true;
-            tglDissectLive.Font = new Font("Segoe UI", 8.5F);
-            tglDissectLive.Label = "LIVE WATCH";
-            tglDissectLive.Location = new Point(878, 45);
-            tglDissectLive.Name = "tglDissectLive";
-            tglDissectLive.Size = new Size(140, 24);
-            tglDissectLive.TabIndex = 7;
-            // 
-            // btnDissectFollowPtr
-            // 
-            btnDissectFollowPtr.BackColor = Color.Transparent;
-            btnDissectFollowPtr.ChamferSize = 6;
-            btnDissectFollowPtr.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnDissectFollowPtr.Icon = BTIcon.Next;
-            btnDissectFollowPtr.Location = new Point(712, 39);
-            btnDissectFollowPtr.Name = "btnDissectFollowPtr";
-            btnDissectFollowPtr.Size = new Size(154, 34);
-            btnDissectFollowPtr.TabIndex = 6;
-            btnDissectFollowPtr.Text = "FOLLOW POINTER";
-            btnDissectFollowPtr.Tone = BTButtonTone.Secondary;
-            btnDissectFollowPtr.Click += btnDissectFollowPtr_Click;
-            // 
-            // btnDissectShiftUp
-            // 
-            btnDissectShiftUp.BackColor = Color.Transparent;
-            btnDissectShiftUp.ChamferSize = 6;
-            btnDissectShiftUp.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnDissectShiftUp.Location = new Point(628, 39);
-            btnDissectShiftUp.Name = "btnDissectShiftUp";
-            btnDissectShiftUp.Size = new Size(76, 34);
-            btnDissectShiftUp.TabIndex = 5;
-            btnDissectShiftUp.Text = "+0x40";
-            btnDissectShiftUp.Tone = BTButtonTone.Ghost;
-            btnDissectShiftUp.Click += btnDissectShiftUp_Click;
-            // 
-            // btnDissectShiftDown
-            // 
-            btnDissectShiftDown.BackColor = Color.Transparent;
-            btnDissectShiftDown.ChamferSize = 6;
-            btnDissectShiftDown.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnDissectShiftDown.Location = new Point(544, 39);
-            btnDissectShiftDown.Name = "btnDissectShiftDown";
-            btnDissectShiftDown.Size = new Size(76, 34);
-            btnDissectShiftDown.TabIndex = 4;
-            btnDissectShiftDown.Text = "-0x40";
-            btnDissectShiftDown.Tone = BTButtonTone.Ghost;
-            btnDissectShiftDown.Click += btnDissectShiftDown_Click;
-            // 
-            // btnDissectBack
-            // 
-            btnDissectBack.BackColor = Color.Transparent;
-            btnDissectBack.ChamferSize = 6;
-            btnDissectBack.Enabled = false;
-            btnDissectBack.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnDissectBack.Icon = BTIcon.Back;
-            btnDissectBack.Location = new Point(450, 39);
-            btnDissectBack.Name = "btnDissectBack";
-            btnDissectBack.Size = new Size(86, 34);
-            btnDissectBack.TabIndex = 3;
-            btnDissectBack.Text = "BACK";
-            btnDissectBack.Tone = BTButtonTone.Secondary;
-            btnDissectBack.Click += btnDissectBack_Click;
-            // 
-            // btnDissectGo
-            // 
-            btnDissectGo.BackColor = Color.Transparent;
-            btnDissectGo.ChamferSize = 6;
-            btnDissectGo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnDissectGo.Icon = BTIcon.View;
-            btnDissectGo.Location = new Point(338, 39);
-            btnDissectGo.Name = "btnDissectGo";
-            btnDissectGo.Size = new Size(104, 34);
-            btnDissectGo.TabIndex = 2;
-            btnDissectGo.Text = "INSPECT";
-            btnDissectGo.Tone = BTButtonTone.Primary;
-            btnDissectGo.Click += btnDissectGo_Click;
-            // 
-            // cmbDissectSize
-            // 
-            cmbDissectSize.BackColor = Color.FromArgb(11, 11, 15);
-            cmbDissectSize.DrawMode = DrawMode.OwnerDrawFixed;
-            cmbDissectSize.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbDissectSize.Font = new Font("Segoe UI", 9F);
-            cmbDissectSize.ForeColor = Color.FromArgb(238, 238, 242);
-            cmbDissectSize.ItemHeight = 26;
-            cmbDissectSize.Items.AddRange(new object[] { "0x200 (512 B)", "0x400 (1 KB)", "0x800 (2 KB)", "0x1000 (4 KB)" });
-            cmbDissectSize.Location = new Point(206, 40);
-            cmbDissectSize.Name = "cmbDissectSize";
-            cmbDissectSize.Size = new Size(124, 32);
-            cmbDissectSize.TabIndex = 1;
-            // 
-            // txtDissectAddr
-            // 
-            txtDissectAddr.BackColor = Color.Transparent;
-            txtDissectAddr.Location = new Point(12, 40);
-            txtDissectAddr.Name = "txtDissectAddr";
-            txtDissectAddr.PlaceholderText = "Hex or [GEngine] / [UE:Pawn]";
-            txtDissectAddr.ReadOnly = false;
-            txtDissectAddr.Size = new Size(186, 32);
-            txtDissectAddr.TabIndex = 0;
-            txtDissectAddr.UseMonospace = true;
-            txtDissectAddr.KeyDown += txtDissectAddr_KeyDown;
-            // 
-            // btnDissectCopyCs
-            // 
-            btnDissectCopyCs.BackColor = Color.Transparent;
-            btnDissectCopyCs.ChamferSize = 6;
-            btnDissectCopyCs.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            btnDissectCopyCs.Icon = BTIcon.Copy;
-            btnDissectCopyCs.Location = new Point(680, 118);
-            btnDissectCopyCs.Name = "btnDissectCopyCs";
-            btnDissectCopyCs.Size = new Size(110, 28);
-            btnDissectCopyCs.TabIndex = 19;
-            btnDissectCopyCs.Text = "COPY C#";
-            btnDissectCopyCs.Tone = BTButtonTone.Secondary;
-            btnDissectCopyCs.Click += btnDissectCopyCs_Click;
-            // 
-            // btnDissectCopyCpp
-            // 
-            btnDissectCopyCpp.BackColor = Color.Transparent;
-            btnDissectCopyCpp.ChamferSize = 6;
-            btnDissectCopyCpp.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            btnDissectCopyCpp.Icon = BTIcon.Copy;
-            btnDissectCopyCpp.Location = new Point(554, 118);
-            btnDissectCopyCpp.Name = "btnDissectCopyCpp";
-            btnDissectCopyCpp.Size = new Size(118, 28);
-            btnDissectCopyCpp.TabIndex = 18;
-            btnDissectCopyCpp.Text = "COPY C++";
-            btnDissectCopyCpp.Tone = BTButtonTone.Primary;
-            btnDissectCopyCpp.Click += btnDissectCopyCpp_Click;
-            // 
-            // pnlDissectUeContainer
-            // 
-            pnlDissectUeContainer.BackColor = Color.FromArgb(9, 9, 12);
-            pnlDissectUeContainer.Controls.Add(pnlUeTreeHost);
-            pnlDissectUeContainer.Controls.Add(pnlUeTreeTop);
-            pnlDissectUeContainer.Dock = DockStyle.Fill;
-            pnlDissectUeContainer.Location = new Point(0, 38);
-            pnlDissectUeContainer.Name = "pnlDissectUeContainer";
-            pnlDissectUeContainer.Size = new Size(1102, 582);
-            pnlDissectUeContainer.TabIndex = 0;
-            pnlDissectUeContainer.Visible = false;
-            // 
-            // pnlUeTreeHost
-            // 
-            pnlUeTreeHost.BackColor = Color.Transparent;
-            pnlUeTreeHost.ChamferSize = 8;
-            pnlUeTreeHost.Controls.Add(treeUeObjects);
-            pnlUeTreeHost.Dock = DockStyle.Fill;
-            pnlUeTreeHost.Font = new Font("Segoe UI", 9F);
-            pnlUeTreeHost.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlUeTreeHost.HeaderMeta = "DOUBLE-CLICK A BOOL BIT TO FLIP  |  EXPAND POINTERS, ARRAYS & STRUCTS";
-            pnlUeTreeHost.HeaderTitle = "LIVE UOBJECT HIERARCHY";
-            pnlUeTreeHost.Location = new Point(0, 164);
-            pnlUeTreeHost.Name = "pnlUeTreeHost";
-            pnlUeTreeHost.Padding = new Padding(12, 38, 12, 12);
-            pnlUeTreeHost.ShowHeader = true;
-            pnlUeTreeHost.Size = new Size(1102, 418);
-            pnlUeTreeHost.TabIndex = 0;
-            // 
-            // treeUeObjects
-            // 
-            treeUeObjects.BackColor = Color.FromArgb(11, 11, 15);
-            treeUeObjects.BorderStyle = BorderStyle.FixedSingle;
-            treeUeObjects.Dock = DockStyle.Fill;
-            treeUeObjects.Font = new Font("Consolas", 9F);
-            treeUeObjects.ForeColor = Color.FromArgb(238, 238, 242);
-            treeUeObjects.FullRowSelect = true;
-            treeUeObjects.HideSelection = false;
-            treeUeObjects.ItemHeight = 22;
-            treeUeObjects.LineColor = Color.FromArgb(62, 64, 78);
-            treeUeObjects.Location = new Point(12, 38);
-            treeUeObjects.Name = "treeUeObjects";
-            treeUeObjects.Size = new Size(1078, 368);
-            treeUeObjects.TabIndex = 0;
-            treeUeObjects.BeforeExpand += OnUeTreeBeforeExpand;
-            treeUeObjects.AfterSelect += treeUeObjects_AfterSelect;
-            treeUeObjects.NodeMouseDoubleClick += OnUeTreeNodeDoubleClick;
-            // 
-            // pnlUeTreeTop
-            // 
-            pnlUeTreeTop.BackColor = Color.Transparent;
-            pnlUeTreeTop.ChamferSize = 8;
-            pnlUeTreeTop.Controls.Add(btnUeOpenSelectedObj);
-            pnlUeTreeTop.Controls.Add(cmbUeObjResults);
-            pnlUeTreeTop.Controls.Add(btnUeObjSearch);
-            pnlUeTreeTop.Controls.Add(txtUeObjSearch);
-            pnlUeTreeTop.Controls.Add(lblUeNodeInfo);
-            pnlUeTreeTop.Controls.Add(btnUeAddChain);
-            pnlUeTreeTop.Controls.Add(btnUeWriteVal);
-            pnlUeTreeTop.Controls.Add(txtUeEditVal);
-            pnlUeTreeTop.Controls.Add(btnUeFindProp);
-            pnlUeTreeTop.Controls.Add(txtUePropFilter);
-            pnlUeTreeTop.Controls.Add(btnUeOpenRaw);
-            pnlUeTreeTop.Controls.Add(tglUeLiveRefresh);
-            pnlUeTreeTop.Controls.Add(btnUeRefreshTree);
-            pnlUeTreeTop.Controls.Add(btnUeQuickPawn);
-            pnlUeTreeTop.Controls.Add(btnUeQuickWorld);
-            pnlUeTreeTop.Controls.Add(btnUeQuickEngine);
-            pnlUeTreeTop.Controls.Add(btnUeInspectRoot);
-            pnlUeTreeTop.Controls.Add(txtUeRootExpr);
-            pnlUeTreeTop.Controls.Add(btnUeDumpClassH);
-            pnlUeTreeTop.Dock = DockStyle.Top;
-            pnlUeTreeTop.Font = new Font("Segoe UI", 9F);
-            pnlUeTreeTop.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlUeTreeTop.HeaderMeta = "NATIVE C# UE4/UE5 REFLECTION  |  BITFIELD EDITING + PERSISTENT CHAINS";
-            pnlUeTreeTop.HeaderTitle = "UNREAL ENGINE OBJECT TREE";
-            pnlUeTreeTop.Location = new Point(0, 0);
-            pnlUeTreeTop.Name = "pnlUeTreeTop";
-            pnlUeTreeTop.Padding = new Padding(12, 38, 12, 12);
-            pnlUeTreeTop.ShowHeader = true;
-            pnlUeTreeTop.Size = new Size(1102, 164);
-            pnlUeTreeTop.TabIndex = 1;
-            // 
-            // btnUeOpenSelectedObj
-            // 
-            btnUeOpenSelectedObj.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnUeOpenSelectedObj.BackColor = Color.Transparent;
-            btnUeOpenSelectedObj.ChamferSize = 6;
-            btnUeOpenSelectedObj.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnUeOpenSelectedObj.Icon = BTIcon.Tree;
-            btnUeOpenSelectedObj.Location = new Point(938, 119);
-            btnUeOpenSelectedObj.Name = "btnUeOpenSelectedObj";
-            btnUeOpenSelectedObj.Size = new Size(152, 34);
-            btnUeOpenSelectedObj.TabIndex = 17;
-            btnUeOpenSelectedObj.Text = "OPEN UOBJECT";
-            btnUeOpenSelectedObj.Tone = BTButtonTone.Primary;
-            btnUeOpenSelectedObj.Click += btnUeOpenSelectedObj_Click;
-            // 
-            // cmbUeObjResults
-            // 
-            cmbUeObjResults.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            cmbUeObjResults.BackColor = Color.FromArgb(11, 11, 15);
-            cmbUeObjResults.DrawMode = DrawMode.OwnerDrawFixed;
-            cmbUeObjResults.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbUeObjResults.Font = new Font("Consolas", 8.5F);
-            cmbUeObjResults.ForeColor = Color.FromArgb(238, 238, 242);
-            cmbUeObjResults.ItemHeight = 26;
-            cmbUeObjResults.Location = new Point(370, 120);
-            cmbUeObjResults.Name = "cmbUeObjResults";
-            cmbUeObjResults.Size = new Size(560, 32);
-            cmbUeObjResults.TabIndex = 16;
-            // 
-            // btnUeObjSearch
-            // 
-            btnUeObjSearch.BackColor = Color.Transparent;
-            btnUeObjSearch.ChamferSize = 6;
-            btnUeObjSearch.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnUeObjSearch.Icon = BTIcon.Search;
-            btnUeObjSearch.Location = new Point(248, 119);
-            btnUeObjSearch.Name = "btnUeObjSearch";
-            btnUeObjSearch.Size = new Size(116, 34);
-            btnUeObjSearch.TabIndex = 15;
-            btnUeObjSearch.Text = "FIND UOBJECT";
-            btnUeObjSearch.Tone = BTButtonTone.Secondary;
-            btnUeObjSearch.Click += btnUeObjSearch_Click;
-            // 
-            // txtUeObjSearch
-            // 
-            txtUeObjSearch.BackColor = Color.Transparent;
-            txtUeObjSearch.Location = new Point(12, 120);
-            txtUeObjSearch.Name = "txtUeObjSearch";
-            txtUeObjSearch.PlaceholderText = "GObjects search (e.g. Character, Ability)";
-            txtUeObjSearch.ReadOnly = false;
-            txtUeObjSearch.Size = new Size(230, 32);
-            txtUeObjSearch.TabIndex = 14;
-            txtUeObjSearch.UseMonospace = false;
-            txtUeObjSearch.KeyDown += txtUeObjSearch_KeyDown;
-            // 
-            // lblUeNodeInfo
-            // 
-            lblUeNodeInfo.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            lblUeNodeInfo.Font = new Font("Consolas", 8F, FontStyle.Bold);
-            lblUeNodeInfo.ForeColor = Color.FromArgb(164, 166, 178);
-            lblUeNodeInfo.Location = new Point(938, 85);
-            lblUeNodeInfo.Name = "lblUeNodeInfo";
-            lblUeNodeInfo.Size = new Size(152, 22);
-            lblUeNodeInfo.TabIndex = 13;
-            lblUeNodeInfo.Text = "SELECT A NODE TO EDIT / SAVE";
-            lblUeNodeInfo.TextAlign = ContentAlignment.MiddleRight;
-            // 
-            // btnUeAddChain
-            // 
-            btnUeAddChain.BackColor = Color.Transparent;
-            btnUeAddChain.ChamferSize = 6;
-            btnUeAddChain.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnUeAddChain.Icon = BTIcon.Add;
-            btnUeAddChain.Location = new Point(618, 79);
-            btnUeAddChain.Name = "btnUeAddChain";
-            btnUeAddChain.Size = new Size(176, 34);
-            btnUeAddChain.TabIndex = 12;
-            btnUeAddChain.Text = "ADD POINTER CHAIN";
-            btnUeAddChain.Tone = BTButtonTone.Success;
-            btnUeAddChain.Click += btnUeAddChain_Click;
-            // 
-            // btnUeWriteVal
-            // 
-            btnUeWriteVal.BackColor = Color.Transparent;
-            btnUeWriteVal.ChamferSize = 6;
-            btnUeWriteVal.Enabled = false;
-            btnUeWriteVal.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnUeWriteVal.Icon = BTIcon.Save;
-            btnUeWriteVal.Location = new Point(500, 79);
-            btnUeWriteVal.Name = "btnUeWriteVal";
-            btnUeWriteVal.Size = new Size(112, 34);
-            btnUeWriteVal.TabIndex = 11;
-            btnUeWriteVal.Text = "SET / FLIP";
-            btnUeWriteVal.Tone = BTButtonTone.Primary;
-            btnUeWriteVal.Click += btnUeWriteVal_Click;
-            // 
-            // txtUeEditVal
-            // 
-            txtUeEditVal.BackColor = Color.Transparent;
-            txtUeEditVal.Enabled = false;
-            txtUeEditVal.Location = new Point(370, 80);
-            txtUeEditVal.Name = "txtUeEditVal";
-            txtUeEditVal.PlaceholderText = "0 / 1 / Value";
-            txtUeEditVal.ReadOnly = false;
-            txtUeEditVal.Size = new Size(124, 32);
-            txtUeEditVal.TabIndex = 10;
-            txtUeEditVal.UseMonospace = true;
-            txtUeEditVal.KeyDown += txtUeEditVal_KeyDown;
-            // 
-            // btnUeFindProp
-            // 
-            btnUeFindProp.BackColor = Color.Transparent;
-            btnUeFindProp.ChamferSize = 6;
-            btnUeFindProp.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnUeFindProp.Icon = BTIcon.Search;
-            btnUeFindProp.Location = new Point(248, 79);
-            btnUeFindProp.Name = "btnUeFindProp";
-            btnUeFindProp.Size = new Size(116, 34);
-            btnUeFindProp.TabIndex = 9;
-            btnUeFindProp.Text = "FIND / NEXT";
-            btnUeFindProp.Tone = BTButtonTone.Secondary;
-            btnUeFindProp.Click += btnUeFindProp_Click;
-            // 
-            // txtUePropFilter
-            // 
-            txtUePropFilter.BackColor = Color.Transparent;
-            txtUePropFilter.Location = new Point(12, 80);
-            txtUePropFilter.Name = "txtUePropFilter";
-            txtUePropFilter.PlaceholderText = "Find prop (e.g. bCanBeDamaged)";
-            txtUePropFilter.ReadOnly = false;
-            txtUePropFilter.Size = new Size(230, 32);
-            txtUePropFilter.TabIndex = 8;
-            txtUePropFilter.UseMonospace = false;
-            txtUePropFilter.KeyDown += txtUePropFilter_KeyDown;
-            // 
-            // btnUeOpenRaw
-            // 
-            btnUeOpenRaw.BackColor = Color.Transparent;
-            btnUeOpenRaw.ChamferSize = 6;
-            btnUeOpenRaw.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnUeOpenRaw.Icon = BTIcon.View;
-            btnUeOpenRaw.Location = new Point(966, 39);
-            btnUeOpenRaw.Name = "btnUeOpenRaw";
-            btnUeOpenRaw.Size = new Size(124, 34);
-            btnUeOpenRaw.TabIndex = 7;
-            btnUeOpenRaw.Text = "OPEN RAW SPY";
-            btnUeOpenRaw.Tone = BTButtonTone.Ghost;
-            btnUeOpenRaw.Click += btnUeOpenRaw_Click;
-            // 
-            // tglUeLiveRefresh
-            // 
-            tglUeLiveRefresh.BackColor = Color.Transparent;
-            tglUeLiveRefresh.Checked = true;
-            tglUeLiveRefresh.Font = new Font("Segoe UI", 8.25F);
-            tglUeLiveRefresh.Label = "LIVE VALUES";
-            tglUeLiveRefresh.Location = new Point(824, 45);
-            tglUeLiveRefresh.Name = "tglUeLiveRefresh";
-            tglUeLiveRefresh.Size = new Size(136, 24);
-            tglUeLiveRefresh.TabIndex = 6;
-            // 
-            // btnUeRefreshTree
-            // 
-            btnUeRefreshTree.BackColor = Color.Transparent;
-            btnUeRefreshTree.ChamferSize = 6;
-            btnUeRefreshTree.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnUeRefreshTree.Icon = BTIcon.Refresh;
-            btnUeRefreshTree.Location = new Point(698, 39);
-            btnUeRefreshTree.Name = "btnUeRefreshTree";
-            btnUeRefreshTree.Size = new Size(116, 34);
-            btnUeRefreshTree.TabIndex = 5;
-            btnUeRefreshTree.Text = "REFRESH";
-            btnUeRefreshTree.Tone = BTButtonTone.Ghost;
-            btnUeRefreshTree.Click += btnUeRefreshTree_Click;
-            // 
-            // btnUeQuickPawn
-            // 
-            btnUeQuickPawn.BackColor = Color.Transparent;
-            btnUeQuickPawn.ChamferSize = 6;
-            btnUeQuickPawn.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            btnUeQuickPawn.Location = new Point(586, 39);
-            btnUeQuickPawn.Name = "btnUeQuickPawn";
-            btnUeQuickPawn.Size = new Size(106, 34);
-            btnUeQuickPawn.TabIndex = 4;
-            btnUeQuickPawn.Text = "[UE:Pawn]";
-            btnUeQuickPawn.Tone = BTButtonTone.Secondary;
-            btnUeQuickPawn.Click += btnUeQuickPawn_Click;
-            // 
-            // btnUeQuickWorld
-            // 
-            btnUeQuickWorld.BackColor = Color.Transparent;
-            btnUeQuickWorld.ChamferSize = 6;
-            btnUeQuickWorld.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            btnUeQuickWorld.Location = new Point(480, 39);
-            btnUeQuickWorld.Name = "btnUeQuickWorld";
-            btnUeQuickWorld.Size = new Size(100, 34);
-            btnUeQuickWorld.TabIndex = 3;
-            btnUeQuickWorld.Text = "[GWorld]";
-            btnUeQuickWorld.Tone = BTButtonTone.Secondary;
-            btnUeQuickWorld.Click += btnUeQuickWorld_Click;
-            // 
-            // btnUeQuickEngine
-            // 
-            btnUeQuickEngine.BackColor = Color.Transparent;
-            btnUeQuickEngine.ChamferSize = 6;
-            btnUeQuickEngine.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            btnUeQuickEngine.Location = new Point(370, 39);
-            btnUeQuickEngine.Name = "btnUeQuickEngine";
-            btnUeQuickEngine.Size = new Size(104, 34);
-            btnUeQuickEngine.TabIndex = 2;
-            btnUeQuickEngine.Text = "[GEngine]";
-            btnUeQuickEngine.Tone = BTButtonTone.Secondary;
-            btnUeQuickEngine.Click += btnUeQuickEngine_Click;
-            // 
-            // btnUeInspectRoot
-            // 
-            btnUeInspectRoot.BackColor = Color.Transparent;
-            btnUeInspectRoot.ChamferSize = 6;
-            btnUeInspectRoot.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnUeInspectRoot.Icon = BTIcon.Tree;
-            btnUeInspectRoot.Location = new Point(248, 39);
-            btnUeInspectRoot.Name = "btnUeInspectRoot";
-            btnUeInspectRoot.Size = new Size(116, 34);
-            btnUeInspectRoot.TabIndex = 1;
-            btnUeInspectRoot.Text = "OPEN TREE";
-            btnUeInspectRoot.Tone = BTButtonTone.Primary;
-            btnUeInspectRoot.Click += btnUeInspectRoot_Click;
-            // 
-            // txtUeRootExpr
-            // 
-            txtUeRootExpr.BackColor = Color.Transparent;
-            txtUeRootExpr.Location = new Point(12, 40);
-            txtUeRootExpr.Name = "txtUeRootExpr";
-            txtUeRootExpr.PlaceholderText = "[GEngine], [UE:Pawn], 0x...";
-            txtUeRootExpr.ReadOnly = false;
-            txtUeRootExpr.Size = new Size(230, 32);
-            txtUeRootExpr.TabIndex = 0;
-            txtUeRootExpr.Text = "[GEngine]";
-            txtUeRootExpr.UseMonospace = true;
-            txtUeRootExpr.KeyDown += txtUeRootExpr_KeyDown;
-            // 
-            // btnUeDumpClassH
-            // 
-            btnUeDumpClassH.BackColor = Color.Transparent;
-            btnUeDumpClassH.ChamferSize = 6;
-            btnUeDumpClassH.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnUeDumpClassH.Icon = BTIcon.Download;
-            btnUeDumpClassH.Location = new Point(800, 79);
-            btnUeDumpClassH.Name = "btnUeDumpClassH";
-            btnUeDumpClassH.Size = new Size(132, 34);
-            btnUeDumpClassH.TabIndex = 18;
-            btnUeDumpClassH.Text = "DUMP CLASS .H";
-            btnUeDumpClassH.Tone = BTButtonTone.Primary;
-            btnUeDumpClassH.Click += btnUeDumpClassH_Click;
-            // 
-            // pnlDissectModeBar
-            // 
-            pnlDissectModeBar.BackColor = Color.FromArgb(9, 9, 12);
-            pnlDissectModeBar.Controls.Add(lblUeReflectStatus);
-            pnlDissectModeBar.Controls.Add(btnUeInitReflect);
-            pnlDissectModeBar.Controls.Add(btnModeUeTree);
-            pnlDissectModeBar.Controls.Add(btnModeRawStruct);
-            pnlDissectModeBar.Dock = DockStyle.Top;
-            pnlDissectModeBar.Location = new Point(0, 0);
-            pnlDissectModeBar.Name = "pnlDissectModeBar";
-            pnlDissectModeBar.Size = new Size(1102, 38);
-            pnlDissectModeBar.TabIndex = 2;
-            // 
-            // lblUeReflectStatus
-            // 
-            lblUeReflectStatus.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            lblUeReflectStatus.Font = new Font("Consolas", 8F, FontStyle.Bold);
-            lblUeReflectStatus.ForeColor = Color.FromArgb(106, 108, 120);
-            lblUeReflectStatus.Location = new Point(518, 8);
-            lblUeReflectStatus.Name = "lblUeReflectStatus";
-            lblUeReflectStatus.Size = new Size(580, 20);
-            lblUeReflectStatus.TabIndex = 3;
-            lblUeReflectStatus.Text = "UE REFLECTION: STANDBY";
-            lblUeReflectStatus.TextAlign = ContentAlignment.MiddleRight;
-            // 
-            // btnUeInitReflect
-            // 
-            btnUeInitReflect.BackColor = Color.Transparent;
-            btnUeInitReflect.ChamferSize = 6;
-            btnUeInitReflect.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnUeInitReflect.Icon = BTIcon.Zap;
-            btnUeInitReflect.Location = new Point(354, 2);
-            btnUeInitReflect.Name = "btnUeInitReflect";
-            btnUeInitReflect.Size = new Size(154, 32);
-            btnUeInitReflect.TabIndex = 2;
-            btnUeInitReflect.Text = "INIT / PROBE UE";
-            btnUeInitReflect.Tone = BTButtonTone.Secondary;
-            btnUeInitReflect.Click += btnUeInitReflect_Click;
-            // 
-            // btnModeUeTree
-            // 
-            btnModeUeTree.BackColor = Color.Transparent;
-            btnModeUeTree.ChamferSize = 6;
-            btnModeUeTree.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnModeUeTree.Icon = BTIcon.Tree;
-            btnModeUeTree.LinkedPanel = pnlDissectUeContainer;
-            btnModeUeTree.Location = new Point(172, 2);
-            btnModeUeTree.Name = "btnModeUeTree";
-            btnModeUeTree.Size = new Size(174, 32);
-            btnModeUeTree.TabIndex = 1;
-            btnModeUeTree.Text = "UE OBJECT TREE";
-            btnModeUeTree.Tone = BTButtonTone.Secondary;
-            btnModeUeTree.Click += btnModeUeTree_Click;
-            // 
-            // btnModeRawStruct
-            // 
-            btnModeRawStruct.BackColor = Color.Transparent;
-            btnModeRawStruct.ChamferSize = 6;
-            btnModeRawStruct.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnModeRawStruct.Icon = BTIcon.View;
-            btnModeRawStruct.LinkedPanel = pnlDissectRawContainer;
-            btnModeRawStruct.Location = new Point(0, 2);
-            btnModeRawStruct.Name = "btnModeRawStruct";
-            btnModeRawStruct.Selected = true;
-            btnModeRawStruct.Size = new Size(164, 32);
-            btnModeRawStruct.TabIndex = 0;
-            btnModeRawStruct.Text = "RAW STRUCT SPY";
-            btnModeRawStruct.Tone = BTButtonTone.Primary;
-            btnModeRawStruct.Click += btnModeRawStruct_Click;
-            // 
-            // pnlPageWatch
-            // 
-            pnlPageWatch.BackColor = Color.FromArgb(9, 9, 12);
-            pnlPageWatch.Controls.Add(pnlWatchGridHost);
-            pnlPageWatch.Controls.Add(pnlWatchTop);
-            pnlPageWatch.Dock = DockStyle.Fill;
-            pnlPageWatch.Location = new Point(0, 8);
-            pnlPageWatch.Name = "pnlPageWatch";
-            pnlPageWatch.Size = new Size(1102, 620);
-            pnlPageWatch.TabIndex = 1;
-            pnlPageWatch.Visible = false;
-            // 
-            // pnlWatchGridHost
-            // 
-            pnlWatchGridHost.BackColor = Color.Transparent;
-            pnlWatchGridHost.ChamferSize = 8;
-            pnlWatchGridHost.Controls.Add(gridWatch);
-            pnlWatchGridHost.Controls.Add(pnlTableBar);
-            pnlWatchGridHost.Dock = DockStyle.Fill;
-            pnlWatchGridHost.Font = new Font("Segoe UI", 9F);
-            pnlWatchGridHost.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlWatchGridHost.HeaderMeta = "SHAREABLE .BTT TABLES + CHEAT ENGINE .CT SUPPORT";
-            pnlWatchGridHost.HeaderTitle = "CHEAT TABLE & SAVED STATS";
-            pnlWatchGridHost.Location = new Point(0, 148);
-            pnlWatchGridHost.Name = "pnlWatchGridHost";
-            pnlWatchGridHost.Padding = new Padding(12, 38, 12, 12);
-            pnlWatchGridHost.ShowHeader = true;
-            pnlWatchGridHost.Size = new Size(1102, 472);
-            pnlWatchGridHost.TabIndex = 0;
-            // 
-            // gridWatch
-            // 
-            gridWatch.AllowUserToAddRows = false;
-            gridWatch.AllowUserToDeleteRows = false;
-            gridWatch.AllowUserToResizeRows = false;
-            dataGridViewCellStyle10.BackColor = Color.FromArgb(15, 15, 20);
-            dataGridViewCellStyle10.ForeColor = Color.FromArgb(238, 238, 242);
-            dataGridViewCellStyle10.SelectionBackColor = Color.FromArgb(48, 18, 24);
-            dataGridViewCellStyle10.SelectionForeColor = Color.White;
-            gridWatch.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle10;
-            gridWatch.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            gridWatch.BackgroundColor = Color.FromArgb(11, 11, 15);
-            gridWatch.BorderStyle = BorderStyle.None;
-            gridWatch.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            gridWatch.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle11.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle11.BackColor = Color.FromArgb(33, 33, 42);
-            dataGridViewCellStyle11.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            dataGridViewCellStyle11.ForeColor = Color.FromArgb(164, 166, 178);
-            dataGridViewCellStyle11.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle11.SelectionBackColor = Color.FromArgb(33, 33, 42);
-            dataGridViewCellStyle11.SelectionForeColor = Color.FromArgb(164, 166, 178);
-            gridWatch.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle11;
-            gridWatch.ColumnHeadersHeight = 34;
-            gridWatch.Columns.AddRange(new DataGridViewColumn[] { colWatchFreeze, colWatchGroup, colWatchLabel, colWatchType, colWatchValue, colWatchHotkey, colWatchAddress, colWatchPersist, colWatchStatus });
-            gridWatch.ContextMenuStrip = ctxGridWatch;
-            dataGridViewCellStyle12.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle12.BackColor = Color.FromArgb(11, 11, 15);
-            dataGridViewCellStyle12.Font = new Font("Consolas", 8.75F);
-            dataGridViewCellStyle12.ForeColor = Color.FromArgb(238, 238, 242);
-            dataGridViewCellStyle12.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle12.SelectionBackColor = Color.FromArgb(48, 18, 24);
-            dataGridViewCellStyle12.SelectionForeColor = Color.White;
-            dataGridViewCellStyle12.WrapMode = DataGridViewTriState.False;
-            gridWatch.DefaultCellStyle = dataGridViewCellStyle12;
-            gridWatch.Dock = DockStyle.Fill;
-            gridWatch.EnableHeadersVisualStyles = false;
-            gridWatch.GridColor = Color.FromArgb(30, 30, 38);
-            gridWatch.Location = new Point(12, 78);
-            gridWatch.Name = "gridWatch";
-            gridWatch.ReadOnly = true;
-            gridWatch.RowHeadersVisible = false;
-            gridWatch.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            gridWatch.Size = new Size(1078, 382);
-            gridWatch.TabIndex = 0;
-            gridWatch.CellDoubleClick += gridWatch_CellDoubleClick;
-            gridWatch.CellMouseDown += Grid_CellMouseDown;
-            gridWatch.SelectionChanged += gridWatch_SelectionChanged;
-            // 
-            // colWatchFreeze
-            // 
-            colWatchFreeze.FillWeight = 8F;
-            colWatchFreeze.HeaderText = "LOCK";
-            colWatchFreeze.Name = "colWatchFreeze";
-            colWatchFreeze.ReadOnly = true;
-            // 
-            // colWatchGroup
-            // 
-            colWatchGroup.FillWeight = 11F;
-            colWatchGroup.HeaderText = "GROUP";
-            colWatchGroup.Name = "colWatchGroup";
-            colWatchGroup.ReadOnly = true;
-            // 
-            // colWatchLabel
-            // 
-            colWatchLabel.FillWeight = 18F;
-            colWatchLabel.HeaderText = "STAT";
-            colWatchLabel.Name = "colWatchLabel";
-            colWatchLabel.ReadOnly = true;
-            // 
-            // colWatchType
-            // 
-            colWatchType.FillWeight = 7F;
-            colWatchType.HeaderText = "TYPE";
-            colWatchType.Name = "colWatchType";
-            colWatchType.ReadOnly = true;
-            // 
-            // colWatchValue
-            // 
-            colWatchValue.FillWeight = 13F;
-            colWatchValue.HeaderText = "VALUE";
-            colWatchValue.Name = "colWatchValue";
-            colWatchValue.ReadOnly = true;
-            // 
-            // colWatchHotkey
-            // 
-            colWatchHotkey.FillWeight = 9F;
-            colWatchHotkey.HeaderText = "HOTKEY";
-            colWatchHotkey.Name = "colWatchHotkey";
-            colWatchHotkey.ReadOnly = true;
-            // 
-            // colWatchAddress
-            // 
-            colWatchAddress.FillWeight = 14F;
-            colWatchAddress.HeaderText = "ADDRESS";
-            colWatchAddress.Name = "colWatchAddress";
-            colWatchAddress.ReadOnly = true;
-            // 
-            // colWatchPersist
-            // 
-            colWatchPersist.FillWeight = 11F;
-            colWatchPersist.HeaderText = "PERSIST";
-            colWatchPersist.Name = "colWatchPersist";
-            colWatchPersist.ReadOnly = true;
-            // 
-            // colWatchStatus
-            // 
-            colWatchStatus.FillWeight = 9F;
-            colWatchStatus.HeaderText = "STATUS";
-            colWatchStatus.Name = "colWatchStatus";
-            colWatchStatus.ReadOnly = true;
-            // 
-            // ctxGridWatch
-            // 
-            ctxGridWatch.BackColor = Color.FromArgb(20, 22, 29);
-            ctxGridWatch.Font = new Font("Segoe UI", 9F);
-            ctxGridWatch.ForeColor = Color.FromArgb(240, 241, 246);
-            ctxGridWatch.Items.AddRange(new ToolStripItem[] { mWatchChange, mWatchRename, mWatchFreeze, mWatchSep1, mWatchPersist, mWatchTrace, mWatchDissect, mWatchSep2, mWatchCopy, mWatchSelectAll, mWatchSep3, mWatchDelete });
-            ctxGridWatch.Name = "ctxGridWatch";
-            ctxGridWatch.ShowImageMargin = false;
-            ctxGridWatch.Size = new Size(233, 220);
-            ctxGridWatch.Opening += ctxGridWatch_Opening;
-            // 
-            // mWatchChange
-            // 
-            mWatchChange.Name = "mWatchChange";
-            mWatchChange.Size = new Size(232, 22);
-            mWatchChange.Text = "Change / Set Value...";
-            mWatchChange.Click += mWatchChange_Click;
-            // 
-            // mWatchRename
-            // 
-            mWatchRename.Name = "mWatchRename";
-            mWatchRename.Size = new Size(232, 22);
-            mWatchRename.Text = "Edit Name / Group / Hotkey...";
-            mWatchRename.Click += mWatchRename_Click;
-            // 
-            // mWatchFreeze
-            // 
-            mWatchFreeze.Name = "mWatchFreeze";
-            mWatchFreeze.Size = new Size(232, 22);
-            mWatchFreeze.Text = "Toggle Freeze / Script";
-            mWatchFreeze.Click += mWatchFreeze_Click;
-            // 
-            // mWatchSep1
-            // 
-            mWatchSep1.Name = "mWatchSep1";
-            mWatchSep1.Size = new Size(229, 6);
-            // 
-            // mWatchPersist
-            // 
-            mWatchPersist.Name = "mWatchPersist";
-            mWatchPersist.Size = new Size(232, 22);
-            mWatchPersist.Text = "Auto Persist (Pointer / Code Hook)";
-            mWatchPersist.Click += mWatchPersist_Click;
-            // 
-            // mWatchTrace
-            // 
-            mWatchTrace.Name = "mWatchTrace";
-            mWatchTrace.Size = new Size(232, 22);
-            mWatchTrace.Text = "Find What Writes (Code Lab)";
-            mWatchTrace.Click += mWatchTrace_Click;
-            // 
-            // mWatchDissect
-            // 
-            mWatchDissect.Name = "mWatchDissect";
-            mWatchDissect.Size = new Size(232, 22);
-            mWatchDissect.Text = "Inspect in Struct Dissector";
-            mWatchDissect.Click += mWatchDissect_Click;
-            // 
-            // mWatchSep2
-            // 
-            mWatchSep2.Name = "mWatchSep2";
-            mWatchSep2.Size = new Size(229, 6);
-            // 
-            // mWatchCopy
-            // 
-            mWatchCopy.Name = "mWatchCopy";
-            mWatchCopy.Size = new Size(232, 22);
-            mWatchCopy.Text = "Copy Address(es)";
-            mWatchCopy.Click += mWatchCopy_Click;
-            // 
-            // mWatchSelectAll
-            // 
-            mWatchSelectAll.Name = "mWatchSelectAll";
-            mWatchSelectAll.Size = new Size(232, 22);
-            mWatchSelectAll.Text = "Select All (Ctrl+A)";
-            mWatchSelectAll.Click += mWatchSelectAll_Click;
-            // 
-            // mWatchSep3
-            // 
-            mWatchSep3.Name = "mWatchSep3";
-            mWatchSep3.Size = new Size(229, 6);
-            // 
-            // mWatchDelete
-            // 
-            mWatchDelete.Name = "mWatchDelete";
-            mWatchDelete.Size = new Size(232, 22);
-            mWatchDelete.Text = "Delete Selected";
-            mWatchDelete.Click += mWatchDelete_Click;
-            // 
-            // pnlTableBar
-            // 
-            pnlTableBar.BackColor = Color.Transparent;
-            pnlTableBar.Controls.Add(lblTableSummary);
-            pnlTableBar.Controls.Add(btnMakePortable);
-            pnlTableBar.Controls.Add(btnExportCt);
-            pnlTableBar.Controls.Add(btnExportBvt);
-            pnlTableBar.Controls.Add(btnImportTable);
-            pnlTableBar.Controls.Add(cmbWatchGroupFilter);
-            pnlTableBar.Dock = DockStyle.Top;
-            pnlTableBar.Location = new Point(12, 38);
-            pnlTableBar.Name = "pnlTableBar";
-            pnlTableBar.Size = new Size(1078, 40);
-            pnlTableBar.TabIndex = 1;
-            // 
-            // lblTableSummary
-            // 
-            lblTableSummary.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            lblTableSummary.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            lblTableSummary.ForeColor = Color.FromArgb(164, 166, 178);
-            lblTableSummary.Location = new Point(811, 8);
-            lblTableSummary.Name = "lblTableSummary";
-            lblTableSummary.Size = new Size(263, 20);
-            lblTableSummary.TabIndex = 5;
-            lblTableSummary.Text = "0 STATS  |  0 PORTABLE";
-            lblTableSummary.TextAlign = ContentAlignment.MiddleRight;
-            // 
-            // btnMakePortable
-            // 
-            btnMakePortable.BackColor = Color.Transparent;
-            btnMakePortable.ChamferSize = 6;
-            btnMakePortable.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnMakePortable.Icon = BTIcon.Save;
-            btnMakePortable.Location = new Point(627, 2);
-            btnMakePortable.Name = "btnMakePortable";
-            btnMakePortable.Size = new Size(176, 32);
-            btnMakePortable.TabIndex = 4;
-            btnMakePortable.Text = "MAKE ALL PORTABLE";
-            btnMakePortable.Tone = BTButtonTone.Success;
-            btnMakePortable.Click += btnMakePortable_Click;
-            // 
-            // btnExportCt
-            // 
-            btnExportCt.BackColor = Color.Transparent;
-            btnExportCt.ChamferSize = 6;
-            btnExportCt.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnExportCt.Icon = BTIcon.Share;
-            btnExportCt.Location = new Point(495, 2);
-            btnExportCt.Name = "btnExportCt";
-            btnExportCt.Size = new Size(124, 32);
-            btnExportCt.TabIndex = 3;
-            btnExportCt.Text = "EXPORT .CT";
-            btnExportCt.Tone = BTButtonTone.Secondary;
-            btnExportCt.Click += btnExportCt_Click;
-            // 
-            // btnExportBvt
-            // 
-            btnExportBvt.BackColor = Color.Transparent;
-            btnExportBvt.ChamferSize = 6;
-            btnExportBvt.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnExportBvt.Icon = BTIcon.Share;
-            btnExportBvt.Location = new Point(339, 2);
-            btnExportBvt.Name = "btnExportBvt";
-            btnExportBvt.Size = new Size(148, 32);
-            btnExportBvt.TabIndex = 2;
-            btnExportBvt.Text = "EXPORT .BTT TABLE";
-            btnExportBvt.Tone = BTButtonTone.Primary;
-            btnExportBvt.Click += btnExportBvt_Click;
-            // 
-            // btnImportTable
-            // 
-            btnImportTable.BackColor = Color.Transparent;
-            btnImportTable.ChamferSize = 6;
-            btnImportTable.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnImportTable.Icon = BTIcon.Import;
-            btnImportTable.Location = new Point(173, 2);
-            btnImportTable.Name = "btnImportTable";
-            btnImportTable.Size = new Size(158, 32);
-            btnImportTable.TabIndex = 1;
-            btnImportTable.Text = "IMPORT .BTT / .CT";
-            btnImportTable.Tone = BTButtonTone.Secondary;
-            btnImportTable.Click += btnImportTable_Click;
-            // 
-            // cmbWatchGroupFilter
-            // 
-            cmbWatchGroupFilter.BackColor = Color.FromArgb(11, 11, 15);
-            cmbWatchGroupFilter.DrawMode = DrawMode.OwnerDrawFixed;
-            cmbWatchGroupFilter.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbWatchGroupFilter.Font = new Font("Segoe UI", 9F);
-            cmbWatchGroupFilter.ForeColor = Color.FromArgb(238, 238, 242);
-            cmbWatchGroupFilter.ItemHeight = 26;
-            cmbWatchGroupFilter.Items.AddRange(new object[] { "[ALL GROUPS]" });
-            cmbWatchGroupFilter.Location = new Point(0, 2);
-            cmbWatchGroupFilter.Name = "cmbWatchGroupFilter";
-            cmbWatchGroupFilter.Size = new Size(165, 32);
-            cmbWatchGroupFilter.TabIndex = 0;
-            cmbWatchGroupFilter.SelectedIndexChanged += cmbWatchGroupFilter_SelectedIndexChanged;
-            // 
-            // pnlWatchTop
-            // 
-            pnlWatchTop.BackColor = Color.Transparent;
-            pnlWatchTop.ChamferSize = 8;
-            pnlWatchTop.Controls.Add(btnRemoveWatch);
-            pnlWatchTop.Controls.Add(btnRunCtScript);
-            pnlWatchTop.Controls.Add(btnDissectWatch);
-            pnlWatchTop.Controls.Add(btnTraceWatchWriter);
-            pnlWatchTop.Controls.Add(btnReResolveAll);
-            pnlWatchTop.Controls.Add(btnClimbPointer);
-            pnlWatchTop.Controls.Add(btnUndoWrite);
-            pnlWatchTop.Controls.Add(btnToggleFreeze);
-            pnlWatchTop.Controls.Add(btnSetWatchValue);
-            pnlWatchTop.Controls.Add(btnRestoreAllWrites);
-            pnlWatchTop.Controls.Add(btnApplyHotkey);
-            pnlWatchTop.Controls.Add(txtHotkeyStep);
-            pnlWatchTop.Controls.Add(lblHotkeyStep);
-            pnlWatchTop.Controls.Add(cmbHotkeyAction);
-            pnlWatchTop.Controls.Add(lblHotkeyAction);
-            pnlWatchTop.Controls.Add(hkWatchEntry);
-            pnlWatchTop.Controls.Add(lblWatchHotkey);
-            pnlWatchTop.Controls.Add(txtWatchValue);
-            pnlWatchTop.Controls.Add(lblWatchValue);
-            pnlWatchTop.Controls.Add(txtWatchLabel);
-            pnlWatchTop.Controls.Add(lblWatchLabel);
-            pnlWatchTop.Controls.Add(txtWatchGroup);
-            pnlWatchTop.Controls.Add(lblWatchGroup);
-            pnlWatchTop.Dock = DockStyle.Top;
-            pnlWatchTop.Font = new Font("Segoe UI", 9F);
-            pnlWatchTop.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlWatchTop.HeaderMeta = "LIVE WRITE + WATCHDOG + HOTKEYS + NATIVE .CT SCRIPTS";
-            pnlWatchTop.HeaderTitle = "STAT EDITOR, FREEZE & HOTKEY CONTROL";
-            pnlWatchTop.Location = new Point(0, 0);
-            pnlWatchTop.Name = "pnlWatchTop";
-            pnlWatchTop.Padding = new Padding(12, 38, 12, 12);
-            pnlWatchTop.ShowHeader = true;
-            pnlWatchTop.Size = new Size(1102, 148);
-            pnlWatchTop.TabIndex = 1;
-            // 
-            // btnRemoveWatch
-            // 
-            btnRemoveWatch.BackColor = Color.Transparent;
-            btnRemoveWatch.ChamferSize = 6;
-            btnRemoveWatch.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnRemoveWatch.Icon = BTIcon.Delete;
-            btnRemoveWatch.Location = new Point(990, 98);
-            btnRemoveWatch.Name = "btnRemoveWatch";
-            btnRemoveWatch.Size = new Size(100, 34);
-            btnRemoveWatch.TabIndex = 22;
-            btnRemoveWatch.Text = "DELETE";
-            btnRemoveWatch.Tone = BTButtonTone.Danger;
-            btnRemoveWatch.Click += btnRemoveWatch_Click;
-            // 
-            // btnRunCtScript
-            // 
-            btnRunCtScript.BackColor = Color.Transparent;
-            btnRunCtScript.ChamferSize = 6;
-            btnRunCtScript.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnRunCtScript.Icon = BTIcon.Code;
-            btnRunCtScript.Location = new Point(850, 98);
-            btnRunCtScript.Name = "btnRunCtScript";
-            btnRunCtScript.Size = new Size(134, 34);
-            btnRunCtScript.TabIndex = 21;
-            btnRunCtScript.Text = "TOGGLE SCRIPT";
-            btnRunCtScript.Tone = BTButtonTone.Success;
-            btnRunCtScript.Click += btnRunCtScript_Click;
-            // 
-            // btnDissectWatch
-            // 
-            btnDissectWatch.BackColor = Color.Transparent;
-            btnDissectWatch.ChamferSize = 6;
-            btnDissectWatch.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnDissectWatch.Icon = BTIcon.View;
-            btnDissectWatch.Location = new Point(726, 98);
-            btnDissectWatch.Name = "btnDissectWatch";
-            btnDissectWatch.Size = new Size(118, 34);
-            btnDissectWatch.TabIndex = 20;
-            btnDissectWatch.Text = "DISSECTOR";
-            btnDissectWatch.Tone = BTButtonTone.Secondary;
-            btnDissectWatch.Click += btnDissectWatch_Click;
-            // 
-            // btnTraceWatchWriter
-            // 
-            btnTraceWatchWriter.BackColor = Color.Transparent;
-            btnTraceWatchWriter.ChamferSize = 6;
-            btnTraceWatchWriter.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnTraceWatchWriter.Icon = BTIcon.Search;
-            btnTraceWatchWriter.Location = new Point(602, 98);
-            btnTraceWatchWriter.Name = "btnTraceWatchWriter";
-            btnTraceWatchWriter.Size = new Size(118, 34);
-            btnTraceWatchWriter.TabIndex = 19;
-            btnTraceWatchWriter.Text = "FIND WRITER";
-            btnTraceWatchWriter.Tone = BTButtonTone.Secondary;
-            btnTraceWatchWriter.Click += btnTraceWatchWriter_Click;
-            // 
-            // btnReResolveAll
-            // 
-            btnReResolveAll.BackColor = Color.Transparent;
-            btnReResolveAll.ChamferSize = 6;
-            btnReResolveAll.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnReResolveAll.Icon = BTIcon.Sync;
-            btnReResolveAll.Location = new Point(502, 98);
-            btnReResolveAll.Name = "btnReResolveAll";
-            btnReResolveAll.Size = new Size(94, 34);
-            btnReResolveAll.TabIndex = 18;
-            btnReResolveAll.Text = "HEAL ALL";
-            btnReResolveAll.Tone = BTButtonTone.Ghost;
-            btnReResolveAll.Click += btnReResolveAll_Click;
-            // 
-            // btnClimbPointer
-            // 
-            btnClimbPointer.BackColor = Color.Transparent;
-            btnClimbPointer.ChamferSize = 6;
-            btnClimbPointer.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnClimbPointer.Icon = BTIcon.Zap;
-            btnClimbPointer.Location = new Point(376, 98);
-            btnClimbPointer.Name = "btnClimbPointer";
-            btnClimbPointer.Size = new Size(120, 34);
-            btnClimbPointer.TabIndex = 17;
-            btnClimbPointer.Text = "AUTO PERSIST";
-            btnClimbPointer.Tone = BTButtonTone.Secondary;
-            btnClimbPointer.Click += btnClimbPointer_Click;
-            // 
-            // btnUndoWrite
-            // 
-            btnUndoWrite.BackColor = Color.Transparent;
-            btnUndoWrite.ChamferSize = 6;
-            btnUndoWrite.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnUndoWrite.Icon = BTIcon.Undo;
-            btnUndoWrite.Location = new Point(258, 98);
-            btnUndoWrite.Name = "btnUndoWrite";
-            btnUndoWrite.Size = new Size(112, 34);
-            btnUndoWrite.TabIndex = 16;
-            btnUndoWrite.Text = "UNDO WRITE";
-            btnUndoWrite.Tone = BTButtonTone.Secondary;
-            btnUndoWrite.Click += btnUndoWrite_Click;
-            // 
-            // btnToggleFreeze
-            // 
-            btnToggleFreeze.BackColor = Color.Transparent;
-            btnToggleFreeze.ChamferSize = 6;
-            btnToggleFreeze.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnToggleFreeze.Icon = BTIcon.Lock;
-            btnToggleFreeze.Location = new Point(126, 98);
-            btnToggleFreeze.Name = "btnToggleFreeze";
-            btnToggleFreeze.Size = new Size(126, 34);
-            btnToggleFreeze.TabIndex = 15;
-            btnToggleFreeze.Text = "TOGGLE FREEZE";
-            btnToggleFreeze.Tone = BTButtonTone.Success;
-            btnToggleFreeze.Click += btnToggleFreeze_Click;
-            // 
-            // btnSetWatchValue
-            // 
-            btnSetWatchValue.BackColor = Color.Transparent;
-            btnSetWatchValue.ChamferSize = 6;
-            btnSetWatchValue.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnSetWatchValue.Icon = BTIcon.Edit;
-            btnSetWatchValue.Location = new Point(12, 98);
-            btnSetWatchValue.Name = "btnSetWatchValue";
-            btnSetWatchValue.Size = new Size(108, 34);
-            btnSetWatchValue.TabIndex = 14;
-            btnSetWatchValue.Text = "SET VALUE";
-            btnSetWatchValue.Tone = BTButtonTone.Primary;
-            btnSetWatchValue.Click += btnSetWatchValue_Click;
-            // 
-            // btnRestoreAllWrites
-            // 
-            btnRestoreAllWrites.BackColor = Color.Transparent;
-            btnRestoreAllWrites.ChamferSize = 6;
-            btnRestoreAllWrites.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnRestoreAllWrites.Icon = BTIcon.Undo;
-            btnRestoreAllWrites.Location = new Point(976, 55);
-            btnRestoreAllWrites.Name = "btnRestoreAllWrites";
-            btnRestoreAllWrites.Size = new Size(114, 32);
-            btnRestoreAllWrites.TabIndex = 13;
-            btnRestoreAllWrites.Text = "RESTORE ALL";
-            btnRestoreAllWrites.Tone = BTButtonTone.Ghost;
-            btnRestoreAllWrites.Click += btnRestoreAllWrites_Click;
-            // 
-            // btnApplyHotkey
-            // 
-            btnApplyHotkey.BackColor = Color.Transparent;
-            btnApplyHotkey.ChamferSize = 6;
-            btnApplyHotkey.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnApplyHotkey.Icon = BTIcon.Save;
-            btnApplyHotkey.Location = new Point(848, 55);
-            btnApplyHotkey.Name = "btnApplyHotkey";
-            btnApplyHotkey.Size = new Size(122, 32);
-            btnApplyHotkey.TabIndex = 12;
-            btnApplyHotkey.Text = "SAVE INFO/KEY";
-            btnApplyHotkey.Tone = BTButtonTone.Secondary;
-            btnApplyHotkey.Click += btnApplyHotkey_Click;
-            // 
-            // txtHotkeyStep
-            // 
-            txtHotkeyStep.BackColor = Color.Transparent;
-            txtHotkeyStep.Location = new Point(756, 55);
-            txtHotkeyStep.Name = "txtHotkeyStep";
-            txtHotkeyStep.PlaceholderText = "100";
-            txtHotkeyStep.ReadOnly = false;
-            txtHotkeyStep.Size = new Size(84, 32);
-            txtHotkeyStep.TabIndex = 11;
-            txtHotkeyStep.Text = "100";
-            txtHotkeyStep.UseMonospace = true;
-            // 
-            // lblHotkeyStep
-            // 
-            lblHotkeyStep.Font = new Font("Consolas", 7.75F, FontStyle.Bold);
-            lblHotkeyStep.ForeColor = Color.FromArgb(106, 108, 120);
-            lblHotkeyStep.Location = new Point(756, 38);
-            lblHotkeyStep.Name = "lblHotkeyStep";
-            lblHotkeyStep.Size = new Size(84, 16);
-            lblHotkeyStep.TabIndex = 10;
-            lblHotkeyStep.Text = "ADD STEP";
-            // 
-            // cmbHotkeyAction
-            // 
-            cmbHotkeyAction.BackColor = Color.FromArgb(11, 11, 15);
-            cmbHotkeyAction.DrawMode = DrawMode.OwnerDrawFixed;
-            cmbHotkeyAction.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbHotkeyAction.Font = new Font("Segoe UI", 9F);
-            cmbHotkeyAction.ForeColor = Color.FromArgb(238, 238, 242);
-            cmbHotkeyAction.ItemHeight = 26;
-            cmbHotkeyAction.Items.AddRange(new object[] { "Toggle Freeze", "Set Value", "Add Step (+N)" });
-            cmbHotkeyAction.Location = new Point(604, 55);
-            cmbHotkeyAction.Name = "cmbHotkeyAction";
-            cmbHotkeyAction.Size = new Size(144, 32);
-            cmbHotkeyAction.TabIndex = 9;
-            // 
-            // lblHotkeyAction
-            // 
-            lblHotkeyAction.Font = new Font("Consolas", 7.75F, FontStyle.Bold);
-            lblHotkeyAction.ForeColor = Color.FromArgb(106, 108, 120);
-            lblHotkeyAction.Location = new Point(604, 38);
-            lblHotkeyAction.Name = "lblHotkeyAction";
-            lblHotkeyAction.Size = new Size(144, 16);
-            lblHotkeyAction.TabIndex = 8;
-            lblHotkeyAction.Text = "HOTKEY ACTION";
-            // 
-            // hkWatchEntry
-            // 
-            hkWatchEntry.BackColor = Color.Transparent;
-            hkWatchEntry.Font = new Font("Consolas", 8.5F, FontStyle.Bold);
-            hkWatchEntry.Hotkey = "";
-            hkWatchEntry.Location = new Point(470, 55);
-            hkWatchEntry.Name = "hkWatchEntry";
-            hkWatchEntry.Size = new Size(126, 32);
-            hkWatchEntry.TabIndex = 7;
-            hkWatchEntry.CaptureStateChanged += HotkeyBox_CaptureStateChanged;
-            // 
-            // lblWatchHotkey
-            // 
-            lblWatchHotkey.Font = new Font("Consolas", 7.75F, FontStyle.Bold);
-            lblWatchHotkey.ForeColor = Color.FromArgb(106, 108, 120);
-            lblWatchHotkey.Location = new Point(470, 38);
-            lblWatchHotkey.Name = "lblWatchHotkey";
-            lblWatchHotkey.Size = new Size(126, 16);
-            lblWatchHotkey.TabIndex = 6;
-            lblWatchHotkey.Text = "HOTKEY (R-CLK CLR)";
-            // 
-            // txtWatchValue
-            // 
-            txtWatchValue.BackColor = Color.Transparent;
-            txtWatchValue.Location = new Point(330, 55);
-            txtWatchValue.Name = "txtWatchValue";
-            txtWatchValue.PlaceholderText = "9999";
-            txtWatchValue.ReadOnly = false;
-            txtWatchValue.Size = new Size(132, 32);
-            txtWatchValue.TabIndex = 5;
-            txtWatchValue.UseMonospace = true;
-            txtWatchValue.KeyDown += txtWatchValue_KeyDown;
-            // 
-            // lblWatchValue
-            // 
-            lblWatchValue.Font = new Font("Consolas", 7.75F, FontStyle.Bold);
-            lblWatchValue.ForeColor = Color.FromArgb(106, 108, 120);
-            lblWatchValue.Location = new Point(330, 38);
-            lblWatchValue.Name = "lblWatchValue";
-            lblWatchValue.Size = new Size(132, 16);
-            lblWatchValue.TabIndex = 4;
-            lblWatchValue.Text = "NEW VALUE";
-            // 
-            // txtWatchLabel
-            // 
-            txtWatchLabel.BackColor = Color.Transparent;
-            txtWatchLabel.Location = new Point(146, 55);
-            txtWatchLabel.Name = "txtWatchLabel";
-            txtWatchLabel.PlaceholderText = "Selected stat";
-            txtWatchLabel.ReadOnly = false;
-            txtWatchLabel.Size = new Size(176, 32);
-            txtWatchLabel.TabIndex = 3;
-            txtWatchLabel.UseMonospace = false;
-            // 
-            // lblWatchLabel
-            // 
-            lblWatchLabel.Font = new Font("Consolas", 7.75F, FontStyle.Bold);
-            lblWatchLabel.ForeColor = Color.FromArgb(106, 108, 120);
-            lblWatchLabel.Location = new Point(146, 38);
-            lblWatchLabel.Name = "lblWatchLabel";
-            lblWatchLabel.Size = new Size(176, 16);
-            lblWatchLabel.TabIndex = 2;
-            lblWatchLabel.Text = "STAT NAME";
-            // 
-            // txtWatchGroup
-            // 
-            txtWatchGroup.BackColor = Color.Transparent;
-            txtWatchGroup.Location = new Point(12, 55);
-            txtWatchGroup.Name = "txtWatchGroup";
-            txtWatchGroup.PlaceholderText = "Player, Combat...";
-            txtWatchGroup.ReadOnly = false;
-            txtWatchGroup.Size = new Size(126, 32);
-            txtWatchGroup.TabIndex = 1;
-            txtWatchGroup.UseMonospace = false;
-            // 
-            // lblWatchGroup
-            // 
-            lblWatchGroup.Font = new Font("Consolas", 7.75F, FontStyle.Bold);
-            lblWatchGroup.ForeColor = Color.FromArgb(106, 108, 120);
-            lblWatchGroup.Location = new Point(12, 38);
-            lblWatchGroup.Name = "lblWatchGroup";
-            lblWatchGroup.Size = new Size(126, 16);
-            lblWatchGroup.TabIndex = 0;
-            lblWatchGroup.Text = "GROUP";
             // 
             // pnlPageTools
             // 
-            pnlPageTools.BackColor = Color.FromArgb(9, 9, 12);
+            pnlPageTools.BackColor = Color.FromArgb(11, 12, 16);
             pnlPageTools.Controls.Add(pnlAobPanel);
             pnlPageTools.Controls.Add(pnlPtrPanel);
             pnlPageTools.Dock = DockStyle.Fill;
@@ -3926,9 +4881,9 @@ namespace ByteTools_Modding_Engine
             pnlAobPanel.Controls.Add(pnlAobBar);
             pnlAobPanel.Dock = DockStyle.Fill;
             pnlAobPanel.Font = new Font("Segoe UI", 9F);
-            pnlAobPanel.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlAobPanel.HeaderMeta = "WILDCARD PATTERN MATCHER (??)";
-            pnlAobPanel.HeaderTitle = "AOB SIGNATURE SCANNER";
+            pnlAobPanel.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlAobPanel.HeaderMeta = "";
+            pnlAobPanel.HeaderTitle = "AOB Signature Scanner";
             pnlAobPanel.Location = new Point(0, 326);
             pnlAobPanel.Name = "pnlAobPanel";
             pnlAobPanel.Padding = new Padding(12, 38, 12, 12);
@@ -3941,38 +4896,38 @@ namespace ByteTools_Modding_Engine
             gridAob.AllowUserToAddRows = false;
             gridAob.AllowUserToDeleteRows = false;
             gridAob.AllowUserToResizeRows = false;
-            dataGridViewCellStyle13.BackColor = Color.FromArgb(15, 15, 20);
-            dataGridViewCellStyle13.ForeColor = Color.FromArgb(238, 238, 242);
-            dataGridViewCellStyle13.SelectionBackColor = Color.FromArgb(48, 18, 24);
-            dataGridViewCellStyle13.SelectionForeColor = Color.White;
-            gridAob.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle13;
+            dataGridViewCellStyle16.BackColor = Color.FromArgb(16, 18, 24);
+            dataGridViewCellStyle16.ForeColor = Color.FromArgb(238, 240, 244);
+            dataGridViewCellStyle16.SelectionBackColor = Color.FromArgb(46, 20, 25);
+            dataGridViewCellStyle16.SelectionForeColor = Color.White;
+            gridAob.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle16;
             gridAob.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            gridAob.BackgroundColor = Color.FromArgb(11, 11, 15);
+            gridAob.BackgroundColor = Color.FromArgb(13, 14, 19);
             gridAob.BorderStyle = BorderStyle.None;
             gridAob.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
             gridAob.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle14.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle14.BackColor = Color.FromArgb(33, 33, 42);
-            dataGridViewCellStyle14.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            dataGridViewCellStyle14.ForeColor = Color.FromArgb(164, 166, 178);
-            dataGridViewCellStyle14.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle14.SelectionBackColor = Color.FromArgb(33, 33, 42);
-            dataGridViewCellStyle14.SelectionForeColor = Color.FromArgb(164, 166, 178);
-            gridAob.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle14;
+            dataGridViewCellStyle17.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle17.BackColor = Color.FromArgb(24, 26, 33);
+            dataGridViewCellStyle17.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
+            dataGridViewCellStyle17.ForeColor = Color.FromArgb(164, 169, 182);
+            dataGridViewCellStyle17.Padding = new Padding(8, 0, 8, 0);
+            dataGridViewCellStyle17.SelectionBackColor = Color.FromArgb(24, 26, 33);
+            dataGridViewCellStyle17.SelectionForeColor = Color.FromArgb(164, 169, 182);
+            gridAob.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle17;
             gridAob.ColumnHeadersHeight = 34;
             gridAob.Columns.AddRange(new DataGridViewColumn[] { colAobAddress, colAobModule, colAobOffset });
-            dataGridViewCellStyle15.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle15.BackColor = Color.FromArgb(11, 11, 15);
-            dataGridViewCellStyle15.Font = new Font("Consolas", 8.75F);
-            dataGridViewCellStyle15.ForeColor = Color.FromArgb(238, 238, 242);
-            dataGridViewCellStyle15.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle15.SelectionBackColor = Color.FromArgb(48, 18, 24);
-            dataGridViewCellStyle15.SelectionForeColor = Color.White;
-            dataGridViewCellStyle15.WrapMode = DataGridViewTriState.False;
-            gridAob.DefaultCellStyle = dataGridViewCellStyle15;
+            dataGridViewCellStyle18.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle18.BackColor = Color.FromArgb(13, 14, 19);
+            dataGridViewCellStyle18.Font = new Font("Consolas", 8.75F);
+            dataGridViewCellStyle18.ForeColor = Color.FromArgb(238, 240, 244);
+            dataGridViewCellStyle18.Padding = new Padding(8, 0, 8, 0);
+            dataGridViewCellStyle18.SelectionBackColor = Color.FromArgb(46, 20, 25);
+            dataGridViewCellStyle18.SelectionForeColor = Color.White;
+            dataGridViewCellStyle18.WrapMode = DataGridViewTriState.False;
+            gridAob.DefaultCellStyle = dataGridViewCellStyle18;
             gridAob.Dock = DockStyle.Fill;
             gridAob.EnableHeadersVisualStyles = false;
-            gridAob.GridColor = Color.FromArgb(30, 30, 38);
+            gridAob.GridColor = Color.FromArgb(34, 37, 46);
             gridAob.Location = new Point(12, 80);
             gridAob.Name = "gridAob";
             gridAob.ReadOnly = true;
@@ -3985,21 +4940,21 @@ namespace ByteTools_Modding_Engine
             // colAobAddress
             // 
             colAobAddress.FillWeight = 34F;
-            colAobAddress.HeaderText = "MATCH ADDRESS";
+            colAobAddress.HeaderText = "Address";
             colAobAddress.Name = "colAobAddress";
             colAobAddress.ReadOnly = true;
             // 
             // colAobModule
             // 
             colAobModule.FillWeight = 33F;
-            colAobModule.HeaderText = "MODULE";
+            colAobModule.HeaderText = "Module";
             colAobModule.Name = "colAobModule";
             colAobModule.ReadOnly = true;
             // 
             // colAobOffset
             // 
             colAobOffset.FillWeight = 33F;
-            colAobOffset.HeaderText = "MODULE OFFSET";
+            colAobOffset.HeaderText = "Offset";
             colAobOffset.Name = "colAobOffset";
             colAobOffset.ReadOnly = true;
             // 
@@ -4027,7 +4982,7 @@ namespace ByteTools_Modding_Engine
             btnAobAddWatch.Name = "btnAobAddWatch";
             btnAobAddWatch.Size = new Size(134, 34);
             btnAobAddWatch.TabIndex = 4;
-            btnAobAddWatch.Text = "ADD TO STATS";
+            btnAobAddWatch.Text = "Add to Table";
             btnAobAddWatch.Tone = BTButtonTone.Success;
             btnAobAddWatch.Click += btnAobAddWatch_Click;
             // 
@@ -4036,12 +4991,11 @@ namespace ByteTools_Modding_Engine
             btnMakeSig.BackColor = Color.Transparent;
             btnMakeSig.ChamferSize = 6;
             btnMakeSig.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnMakeSig.Icon = BTIcon.Code;
             btnMakeSig.Location = new Point(655, 3);
             btnMakeSig.Name = "btnMakeSig";
             btnMakeSig.Size = new Size(140, 34);
             btnMakeSig.TabIndex = 3;
-            btnMakeSig.Text = "CAPTURE STAT";
+            btnMakeSig.Text = "Capture Stat";
             btnMakeSig.Tone = BTButtonTone.Secondary;
             btnMakeSig.Click += btnMakeSig_Click;
             // 
@@ -4055,7 +5009,7 @@ namespace ByteTools_Modding_Engine
             btnRunAobScan.Name = "btnRunAobScan";
             btnRunAobScan.Size = new Size(116, 34);
             btnRunAobScan.TabIndex = 2;
-            btnRunAobScan.Text = "SCAN AOB";
+            btnRunAobScan.Text = "Scan AOB";
             btnRunAobScan.Tone = BTButtonTone.Primary;
             btnRunAobScan.Click += btnRunAobScan_Click;
             // 
@@ -4072,11 +5026,11 @@ namespace ByteTools_Modding_Engine
             // 
             // cmbAobModule
             // 
-            cmbAobModule.BackColor = Color.FromArgb(11, 11, 15);
+            cmbAobModule.BackColor = Color.FromArgb(13, 14, 19);
             cmbAobModule.DrawMode = DrawMode.OwnerDrawFixed;
             cmbAobModule.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbAobModule.Font = new Font("Segoe UI", 9F);
-            cmbAobModule.ForeColor = Color.FromArgb(238, 238, 242);
+            cmbAobModule.ForeColor = Color.FromArgb(238, 240, 244);
             cmbAobModule.ItemHeight = 26;
             cmbAobModule.Location = new Point(0, 4);
             cmbAobModule.Name = "cmbAobModule";
@@ -4092,9 +5046,9 @@ namespace ByteTools_Modding_Engine
             pnlPtrPanel.Controls.Add(pnlPtrBar);
             pnlPtrPanel.Dock = DockStyle.Top;
             pnlPtrPanel.Font = new Font("Segoe UI", 9F);
-            pnlPtrPanel.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlPtrPanel.HeaderMeta = "STATIC CHAINS + MULTI-RESTART .BTPTR POINTERMAPS";
-            pnlPtrPanel.HeaderTitle = "AUTOMATIC POINTER CLIMBER & ROOT ANCHORS";
+            pnlPtrPanel.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlPtrPanel.HeaderMeta = "";
+            pnlPtrPanel.HeaderTitle = "Pointer Climber & Root Anchors";
             pnlPtrPanel.Location = new Point(0, 0);
             pnlPtrPanel.Name = "pnlPtrPanel";
             pnlPtrPanel.Padding = new Padding(12, 38, 12, 12);
@@ -4107,38 +5061,38 @@ namespace ByteTools_Modding_Engine
             gridPointers.AllowUserToAddRows = false;
             gridPointers.AllowUserToDeleteRows = false;
             gridPointers.AllowUserToResizeRows = false;
-            dataGridViewCellStyle16.BackColor = Color.FromArgb(15, 15, 20);
-            dataGridViewCellStyle16.ForeColor = Color.FromArgb(238, 238, 242);
-            dataGridViewCellStyle16.SelectionBackColor = Color.FromArgb(48, 18, 24);
-            dataGridViewCellStyle16.SelectionForeColor = Color.White;
-            gridPointers.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle16;
+            dataGridViewCellStyle19.BackColor = Color.FromArgb(16, 18, 24);
+            dataGridViewCellStyle19.ForeColor = Color.FromArgb(238, 240, 244);
+            dataGridViewCellStyle19.SelectionBackColor = Color.FromArgb(46, 20, 25);
+            dataGridViewCellStyle19.SelectionForeColor = Color.White;
+            gridPointers.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle19;
             gridPointers.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            gridPointers.BackgroundColor = Color.FromArgb(11, 11, 15);
+            gridPointers.BackgroundColor = Color.FromArgb(13, 14, 19);
             gridPointers.BorderStyle = BorderStyle.None;
             gridPointers.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
             gridPointers.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle17.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle17.BackColor = Color.FromArgb(33, 33, 42);
-            dataGridViewCellStyle17.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            dataGridViewCellStyle17.ForeColor = Color.FromArgb(164, 166, 178);
-            dataGridViewCellStyle17.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle17.SelectionBackColor = Color.FromArgb(33, 33, 42);
-            dataGridViewCellStyle17.SelectionForeColor = Color.FromArgb(164, 166, 178);
-            gridPointers.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle17;
+            dataGridViewCellStyle20.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle20.BackColor = Color.FromArgb(24, 26, 33);
+            dataGridViewCellStyle20.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
+            dataGridViewCellStyle20.ForeColor = Color.FromArgb(164, 169, 182);
+            dataGridViewCellStyle20.Padding = new Padding(8, 0, 8, 0);
+            dataGridViewCellStyle20.SelectionBackColor = Color.FromArgb(24, 26, 33);
+            dataGridViewCellStyle20.SelectionForeColor = Color.FromArgb(164, 169, 182);
+            gridPointers.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle20;
             gridPointers.ColumnHeadersHeight = 34;
             gridPointers.Columns.AddRange(new DataGridViewColumn[] { colPtrChain, colPtrDepth, colPtrConf, colPtrAddr });
-            dataGridViewCellStyle18.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle18.BackColor = Color.FromArgb(11, 11, 15);
-            dataGridViewCellStyle18.Font = new Font("Consolas", 8.75F);
-            dataGridViewCellStyle18.ForeColor = Color.FromArgb(238, 238, 242);
-            dataGridViewCellStyle18.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle18.SelectionBackColor = Color.FromArgb(48, 18, 24);
-            dataGridViewCellStyle18.SelectionForeColor = Color.White;
-            dataGridViewCellStyle18.WrapMode = DataGridViewTriState.False;
-            gridPointers.DefaultCellStyle = dataGridViewCellStyle18;
+            dataGridViewCellStyle21.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle21.BackColor = Color.FromArgb(13, 14, 19);
+            dataGridViewCellStyle21.Font = new Font("Consolas", 8.75F);
+            dataGridViewCellStyle21.ForeColor = Color.FromArgb(238, 240, 244);
+            dataGridViewCellStyle21.Padding = new Padding(8, 0, 8, 0);
+            dataGridViewCellStyle21.SelectionBackColor = Color.FromArgb(46, 20, 25);
+            dataGridViewCellStyle21.SelectionForeColor = Color.White;
+            dataGridViewCellStyle21.WrapMode = DataGridViewTriState.False;
+            gridPointers.DefaultCellStyle = dataGridViewCellStyle21;
             gridPointers.Dock = DockStyle.Fill;
             gridPointers.EnableHeadersVisualStyles = false;
-            gridPointers.GridColor = Color.FromArgb(30, 30, 38);
+            gridPointers.GridColor = Color.FromArgb(34, 37, 46);
             gridPointers.Location = new Point(12, 122);
             gridPointers.MultiSelect = false;
             gridPointers.Name = "gridPointers";
@@ -4151,28 +5105,28 @@ namespace ByteTools_Modding_Engine
             // colPtrChain
             // 
             colPtrChain.FillWeight = 58F;
-            colPtrChain.HeaderText = "POINTER CHAIN";
+            colPtrChain.HeaderText = "Pointer Chain";
             colPtrChain.Name = "colPtrChain";
             colPtrChain.ReadOnly = true;
             // 
             // colPtrDepth
             // 
             colPtrDepth.FillWeight = 10F;
-            colPtrDepth.HeaderText = "DEPTH";
+            colPtrDepth.HeaderText = "Depth";
             colPtrDepth.Name = "colPtrDepth";
             colPtrDepth.ReadOnly = true;
             // 
             // colPtrConf
             // 
             colPtrConf.FillWeight = 10F;
-            colPtrConf.HeaderText = "SCORE";
+            colPtrConf.HeaderText = "Score";
             colPtrConf.Name = "colPtrConf";
             colPtrConf.ReadOnly = true;
             // 
             // colPtrAddr
             // 
             colPtrAddr.FillWeight = 22F;
-            colPtrAddr.HeaderText = "RESOLVED";
+            colPtrAddr.HeaderText = "Resolved";
             colPtrAddr.Name = "colPtrAddr";
             colPtrAddr.ReadOnly = true;
             // 
@@ -4200,7 +5154,7 @@ namespace ByteTools_Modding_Engine
             btnClearAnchors.Name = "btnClearAnchors";
             btnClearAnchors.Size = new Size(124, 34);
             btnClearAnchors.TabIndex = 4;
-            btnClearAnchors.Text = "CLEAR CAVES";
+            btnClearAnchors.Text = "Clear Caves";
             btnClearAnchors.Tone = BTButtonTone.Ghost;
             btnClearAnchors.Click += btnClearAnchors_Click;
             // 
@@ -4209,22 +5163,21 @@ namespace ByteTools_Modding_Engine
             btnInstallAnchor.BackColor = Color.Transparent;
             btnInstallAnchor.ChamferSize = 6;
             btnInstallAnchor.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnInstallAnchor.Icon = BTIcon.Next;
             btnInstallAnchor.Location = new Point(591, 3);
             btnInstallAnchor.Name = "btnInstallAnchor";
             btnInstallAnchor.Size = new Size(195, 34);
             btnInstallAnchor.TabIndex = 3;
-            btnInstallAnchor.Text = "INSTALL ROOT ANCHOR";
-            btnInstallAnchor.Tone = BTButtonTone.Primary;
+            btnInstallAnchor.Text = "Install Anchor";
+            btnInstallAnchor.Tone = BTButtonTone.Secondary;
             btnInstallAnchor.Click += btnInstallAnchor_Click;
             // 
             // cmbAnchorReg
             // 
-            cmbAnchorReg.BackColor = Color.FromArgb(11, 11, 15);
+            cmbAnchorReg.BackColor = Color.FromArgb(13, 14, 19);
             cmbAnchorReg.DrawMode = DrawMode.OwnerDrawFixed;
             cmbAnchorReg.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbAnchorReg.Font = new Font("Segoe UI", 9F);
-            cmbAnchorReg.ForeColor = Color.FromArgb(238, 238, 242);
+            cmbAnchorReg.ForeColor = Color.FromArgb(238, 240, 244);
             cmbAnchorReg.ItemHeight = 26;
             cmbAnchorReg.Items.AddRange(new object[] { "RCX", "RDX", "RBX", "RAX", "RSI", "RDI", "RBP", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15" });
             cmbAnchorReg.Location = new Point(491, 4);
@@ -4276,12 +5229,11 @@ namespace ByteTools_Modding_Engine
             btnComparePointermap.BackColor = Color.Transparent;
             btnComparePointermap.ChamferSize = 6;
             btnComparePointermap.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnComparePointermap.Icon = BTIcon.Compare;
             btnComparePointermap.Location = new Point(878, 3);
             btnComparePointermap.Name = "btnComparePointermap";
             btnComparePointermap.Size = new Size(194, 34);
             btnComparePointermap.TabIndex = 6;
-            btnComparePointermap.Text = "COMPARE .BTPTR MAP";
+            btnComparePointermap.Text = "Compare .btptr";
             btnComparePointermap.Tone = BTButtonTone.Secondary;
             btnComparePointermap.Click += btnComparePointermap_Click;
             // 
@@ -4295,7 +5247,7 @@ namespace ByteTools_Modding_Engine
             btnSavePointermap.Name = "btnSavePointermap";
             btnSavePointermap.Size = new Size(158, 34);
             btnSavePointermap.TabIndex = 5;
-            btnSavePointermap.Text = "SAVE .BTPTR MAP";
+            btnSavePointermap.Text = "Save .btptr";
             btnSavePointermap.Tone = BTButtonTone.Secondary;
             btnSavePointermap.Click += btnSavePointermap_Click;
             // 
@@ -4304,12 +5256,11 @@ namespace ByteTools_Modding_Engine
             btnAttachChainToWatch.BackColor = Color.Transparent;
             btnAttachChainToWatch.ChamferSize = 6;
             btnAttachChainToWatch.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnAttachChainToWatch.Icon = BTIcon.Link;
             btnAttachChainToWatch.Location = new Point(542, 3);
             btnAttachChainToWatch.Name = "btnAttachChainToWatch";
             btnAttachChainToWatch.Size = new Size(166, 34);
             btnAttachChainToWatch.TabIndex = 4;
-            btnAttachChainToWatch.Text = "BIND TO STAT";
+            btnAttachChainToWatch.Text = "Bind to Stat";
             btnAttachChainToWatch.Tone = BTButtonTone.Success;
             btnAttachChainToWatch.Click += btnAttachChainToWatch_Click;
             // 
@@ -4318,12 +5269,11 @@ namespace ByteTools_Modding_Engine
             btnRunPtrClimb.BackColor = Color.Transparent;
             btnRunPtrClimb.ChamferSize = 6;
             btnRunPtrClimb.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnRunPtrClimb.Icon = BTIcon.Pin;
             btnRunPtrClimb.Location = new Point(402, 3);
             btnRunPtrClimb.Name = "btnRunPtrClimb";
             btnRunPtrClimb.Size = new Size(134, 34);
             btnRunPtrClimb.TabIndex = 3;
-            btnRunPtrClimb.Text = "CLIMB POINTERS";
+            btnRunPtrClimb.Text = "Climb Pointers";
             btnRunPtrClimb.Tone = BTButtonTone.Primary;
             btnRunPtrClimb.Click += btnRunPtrClimb_Click;
             // 
@@ -4366,467 +5316,9 @@ namespace ByteTools_Modding_Engine
             txtPtrTargetAddr.TabIndex = 0;
             txtPtrTargetAddr.UseMonospace = true;
             // 
-            // pnlPageCodeLab
-            // 
-            pnlPageCodeLab.BackColor = Color.FromArgb(9, 9, 12);
-            pnlPageCodeLab.Controls.Add(pnlCodeBottom);
-            pnlPageCodeLab.Controls.Add(pnlCodeHitsHost);
-            pnlPageCodeLab.Controls.Add(pnlCodeTop);
-            pnlPageCodeLab.Dock = DockStyle.Fill;
-            pnlPageCodeLab.Location = new Point(0, 8);
-            pnlPageCodeLab.Name = "pnlPageCodeLab";
-            pnlPageCodeLab.Size = new Size(1102, 620);
-            pnlPageCodeLab.TabIndex = 3;
-            pnlPageCodeLab.Visible = false;
-            // 
-            // pnlCodeBottom
-            // 
-            pnlCodeBottom.BackColor = Color.FromArgb(9, 9, 12);
-            pnlCodeBottom.Controls.Add(pnlAaStudioHost);
-            pnlCodeBottom.Controls.Add(pnlCodeTraceHost);
-            pnlCodeBottom.Dock = DockStyle.Fill;
-            pnlCodeBottom.Location = new Point(0, 322);
-            pnlCodeBottom.Name = "pnlCodeBottom";
-            pnlCodeBottom.Size = new Size(1102, 298);
-            pnlCodeBottom.TabIndex = 0;
-            // 
-            // pnlAaStudioHost
-            // 
-            pnlAaStudioHost.BackColor = Color.Transparent;
-            pnlAaStudioHost.ChamferSize = 8;
-            pnlAaStudioHost.Controls.Add(txtAaScript);
-            pnlAaStudioHost.Controls.Add(pnlAaBar);
-            pnlAaStudioHost.Dock = DockStyle.Fill;
-            pnlAaStudioHost.Font = new Font("Segoe UI", 9F);
-            pnlAaStudioHost.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlAaStudioHost.HeaderMeta = "NATIVE X86/X64 .CT SCRIPT ENGINE";
-            pnlAaStudioHost.HeaderTitle = "AUTO ASSEMBLER SCRIPT STUDIO";
-            pnlAaStudioHost.Location = new Point(510, 0);
-            pnlAaStudioHost.Name = "pnlAaStudioHost";
-            pnlAaStudioHost.Padding = new Padding(12, 38, 12, 12);
-            pnlAaStudioHost.ShowHeader = true;
-            pnlAaStudioHost.Size = new Size(592, 298);
-            pnlAaStudioHost.TabIndex = 0;
-            // 
-            // txtAaScript
-            // 
-            txtAaScript.AcceptsReturn = true;
-            txtAaScript.AcceptsTab = true;
-            txtAaScript.BackColor = Color.FromArgb(11, 11, 15);
-            txtAaScript.BorderStyle = BorderStyle.FixedSingle;
-            txtAaScript.Dock = DockStyle.Fill;
-            txtAaScript.Font = new Font("Consolas", 8.5F);
-            txtAaScript.ForeColor = Color.FromArgb(238, 238, 242);
-            txtAaScript.Location = new Point(12, 76);
-            txtAaScript.Multiline = true;
-            txtAaScript.Name = "txtAaScript";
-            txtAaScript.ScrollBars = ScrollBars.Both;
-            txtAaScript.Size = new Size(568, 210);
-            txtAaScript.TabIndex = 0;
-            txtAaScript.WordWrap = false;
-            // 
-            // pnlAaBar
-            // 
-            pnlAaBar.BackColor = Color.Transparent;
-            pnlAaBar.Controls.Add(btnAaTemplate);
-            pnlAaBar.Controls.Add(btnLoadCtScript);
-            pnlAaBar.Controls.Add(btnStopAaScript);
-            pnlAaBar.Controls.Add(btnRunAaScript);
-            pnlAaBar.Dock = DockStyle.Top;
-            pnlAaBar.Location = new Point(12, 38);
-            pnlAaBar.Name = "pnlAaBar";
-            pnlAaBar.Size = new Size(568, 38);
-            pnlAaBar.TabIndex = 1;
-            // 
-            // btnAaTemplate
-            // 
-            btnAaTemplate.BackColor = Color.Transparent;
-            btnAaTemplate.ChamferSize = 6;
-            btnAaTemplate.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            btnAaTemplate.Icon = BTIcon.Code;
-            btnAaTemplate.Location = new Point(432, 2);
-            btnAaTemplate.Name = "btnAaTemplate";
-            btnAaTemplate.Size = new Size(120, 30);
-            btnAaTemplate.TabIndex = 3;
-            btnAaTemplate.Text = "AOB TEMPLATE";
-            btnAaTemplate.Tone = BTButtonTone.Ghost;
-            btnAaTemplate.Click += btnAaTemplate_Click;
-            // 
-            // btnLoadCtScript
-            // 
-            btnLoadCtScript.BackColor = Color.Transparent;
-            btnLoadCtScript.ChamferSize = 6;
-            btnLoadCtScript.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            btnLoadCtScript.Icon = BTIcon.Import;
-            btnLoadCtScript.Location = new Point(260, 2);
-            btnLoadCtScript.Name = "btnLoadCtScript";
-            btnLoadCtScript.Size = new Size(166, 30);
-            btnLoadCtScript.TabIndex = 2;
-            btnLoadCtScript.Text = "LOAD SELECTED .CT";
-            btnLoadCtScript.Tone = BTButtonTone.Secondary;
-            btnLoadCtScript.Click += btnLoadCtScript_Click;
-            // 
-            // btnStopAaScript
-            // 
-            btnStopAaScript.BackColor = Color.Transparent;
-            btnStopAaScript.ChamferSize = 6;
-            btnStopAaScript.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            btnStopAaScript.Icon = BTIcon.Stop;
-            btnStopAaScript.Location = new Point(130, 2);
-            btnStopAaScript.Name = "btnStopAaScript";
-            btnStopAaScript.Size = new Size(124, 30);
-            btnStopAaScript.TabIndex = 1;
-            btnStopAaScript.Text = "DISABLE SCRIPT";
-            btnStopAaScript.Tone = BTButtonTone.Danger;
-            btnStopAaScript.Click += btnStopAaScript_Click;
-            // 
-            // btnRunAaScript
-            // 
-            btnRunAaScript.BackColor = Color.Transparent;
-            btnRunAaScript.ChamferSize = 6;
-            btnRunAaScript.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            btnRunAaScript.Icon = BTIcon.Play;
-            btnRunAaScript.Location = new Point(0, 2);
-            btnRunAaScript.Name = "btnRunAaScript";
-            btnRunAaScript.Size = new Size(124, 30);
-            btnRunAaScript.TabIndex = 0;
-            btnRunAaScript.Text = "ENABLE SCRIPT";
-            btnRunAaScript.Tone = BTButtonTone.Success;
-            btnRunAaScript.Click += btnRunAaScript_Click;
-            // 
-            // pnlCodeTraceHost
-            // 
-            pnlCodeTraceHost.BackColor = Color.Transparent;
-            pnlCodeTraceHost.ChamferSize = 8;
-            pnlCodeTraceHost.Controls.Add(txtCodeDisasm);
-            pnlCodeTraceHost.Dock = DockStyle.Left;
-            pnlCodeTraceHost.Font = new Font("Segoe UI", 9F);
-            pnlCodeTraceHost.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlCodeTraceHost.HeaderMeta = "TRACE DECRYPTION + REGS";
-            pnlCodeTraceHost.HeaderTitle = "DISASSEMBLY CONTEXT";
-            pnlCodeTraceHost.Location = new Point(0, 0);
-            pnlCodeTraceHost.Name = "pnlCodeTraceHost";
-            pnlCodeTraceHost.Padding = new Padding(12, 38, 12, 12);
-            pnlCodeTraceHost.ShowHeader = true;
-            pnlCodeTraceHost.Size = new Size(510, 298);
-            pnlCodeTraceHost.TabIndex = 1;
-            // 
-            // txtCodeDisasm
-            // 
-            txtCodeDisasm.BackColor = Color.FromArgb(11, 11, 15);
-            txtCodeDisasm.BorderStyle = BorderStyle.FixedSingle;
-            txtCodeDisasm.Dock = DockStyle.Fill;
-            txtCodeDisasm.Font = new Font("Consolas", 8.5F);
-            txtCodeDisasm.ForeColor = Color.FromArgb(238, 238, 242);
-            txtCodeDisasm.Location = new Point(12, 38);
-            txtCodeDisasm.Multiline = true;
-            txtCodeDisasm.Name = "txtCodeDisasm";
-            txtCodeDisasm.ReadOnly = true;
-            txtCodeDisasm.ScrollBars = ScrollBars.Both;
-            txtCodeDisasm.Size = new Size(486, 248);
-            txtCodeDisasm.TabIndex = 0;
-            txtCodeDisasm.Text = "Run FIND WRITES / ACCESSES on any stat or HUD fake to trace surrounding instructions (e.g. xor, add, movss) and CPU registers.";
-            txtCodeDisasm.WordWrap = false;
-            // 
-            // pnlCodeHitsHost
-            // 
-            pnlCodeHitsHost.BackColor = Color.Transparent;
-            pnlCodeHitsHost.ChamferSize = 8;
-            pnlCodeHitsHost.Controls.Add(gridCodeHits);
-            pnlCodeHitsHost.Dock = DockStyle.Top;
-            pnlCodeHitsHost.Font = new Font("Segoe UI", 9F);
-            pnlCodeHitsHost.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlCodeHitsHost.HeaderMeta = "SELECT AN INSTRUCTION TO VIEW DECRYPTION CONTEXT & REGISTERS BELOW";
-            pnlCodeHitsHost.HeaderTitle = "CAPTURED GAME INSTRUCTIONS";
-            pnlCodeHitsHost.Location = new Point(0, 124);
-            pnlCodeHitsHost.Name = "pnlCodeHitsHost";
-            pnlCodeHitsHost.Padding = new Padding(12, 38, 12, 12);
-            pnlCodeHitsHost.ShowHeader = true;
-            pnlCodeHitsHost.Size = new Size(1102, 198);
-            pnlCodeHitsHost.TabIndex = 1;
-            // 
-            // gridCodeHits
-            // 
-            gridCodeHits.AllowUserToAddRows = false;
-            gridCodeHits.AllowUserToDeleteRows = false;
-            gridCodeHits.AllowUserToResizeRows = false;
-            dataGridViewCellStyle19.BackColor = Color.FromArgb(15, 15, 20);
-            dataGridViewCellStyle19.ForeColor = Color.FromArgb(238, 238, 242);
-            dataGridViewCellStyle19.SelectionBackColor = Color.FromArgb(48, 18, 24);
-            dataGridViewCellStyle19.SelectionForeColor = Color.White;
-            gridCodeHits.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle19;
-            gridCodeHits.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            gridCodeHits.BackgroundColor = Color.FromArgb(11, 11, 15);
-            gridCodeHits.BorderStyle = BorderStyle.None;
-            gridCodeHits.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            gridCodeHits.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle20.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle20.BackColor = Color.FromArgb(33, 33, 42);
-            dataGridViewCellStyle20.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            dataGridViewCellStyle20.ForeColor = Color.FromArgb(164, 166, 178);
-            dataGridViewCellStyle20.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle20.SelectionBackColor = Color.FromArgb(33, 33, 42);
-            dataGridViewCellStyle20.SelectionForeColor = Color.FromArgb(164, 166, 178);
-            gridCodeHits.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle20;
-            gridCodeHits.ColumnHeadersHeight = 34;
-            gridCodeHits.Columns.AddRange(new DataGridViewColumn[] { colCodeHitsCount, colCodeHitsLocation, colCodeHitsInstruction, colCodeHitsBytes, colCodeHitsBaseReg, colCodeHitsOffset });
-            dataGridViewCellStyle21.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle21.BackColor = Color.FromArgb(11, 11, 15);
-            dataGridViewCellStyle21.Font = new Font("Consolas", 8.75F);
-            dataGridViewCellStyle21.ForeColor = Color.FromArgb(238, 238, 242);
-            dataGridViewCellStyle21.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle21.SelectionBackColor = Color.FromArgb(48, 18, 24);
-            dataGridViewCellStyle21.SelectionForeColor = Color.White;
-            dataGridViewCellStyle21.WrapMode = DataGridViewTriState.False;
-            gridCodeHits.DefaultCellStyle = dataGridViewCellStyle21;
-            gridCodeHits.Dock = DockStyle.Fill;
-            gridCodeHits.EnableHeadersVisualStyles = false;
-            gridCodeHits.GridColor = Color.FromArgb(30, 30, 38);
-            gridCodeHits.Location = new Point(12, 38);
-            gridCodeHits.MultiSelect = false;
-            gridCodeHits.Name = "gridCodeHits";
-            gridCodeHits.ReadOnly = true;
-            gridCodeHits.RowHeadersVisible = false;
-            gridCodeHits.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            gridCodeHits.Size = new Size(1078, 148);
-            gridCodeHits.TabIndex = 0;
-            gridCodeHits.SelectionChanged += gridCodeHits_SelectionChanged;
-            // 
-            // colCodeHitsCount
-            // 
-            colCodeHitsCount.FillWeight = 8F;
-            colCodeHitsCount.HeaderText = "HITS";
-            colCodeHitsCount.Name = "colCodeHitsCount";
-            colCodeHitsCount.ReadOnly = true;
-            // 
-            // colCodeHitsLocation
-            // 
-            colCodeHitsLocation.FillWeight = 22F;
-            colCodeHitsLocation.HeaderText = "LOCATION";
-            colCodeHitsLocation.Name = "colCodeHitsLocation";
-            colCodeHitsLocation.ReadOnly = true;
-            // 
-            // colCodeHitsInstruction
-            // 
-            colCodeHitsInstruction.FillWeight = 32F;
-            colCodeHitsInstruction.HeaderText = "DISASSEMBLY";
-            colCodeHitsInstruction.Name = "colCodeHitsInstruction";
-            colCodeHitsInstruction.ReadOnly = true;
-            // 
-            // colCodeHitsBytes
-            // 
-            colCodeHitsBytes.FillWeight = 18F;
-            colCodeHitsBytes.HeaderText = "BYTES";
-            colCodeHitsBytes.Name = "colCodeHitsBytes";
-            colCodeHitsBytes.ReadOnly = true;
-            // 
-            // colCodeHitsBaseReg
-            // 
-            colCodeHitsBaseReg.FillWeight = 10F;
-            colCodeHitsBaseReg.HeaderText = "BASE REG";
-            colCodeHitsBaseReg.Name = "colCodeHitsBaseReg";
-            colCodeHitsBaseReg.ReadOnly = true;
-            // 
-            // colCodeHitsOffset
-            // 
-            colCodeHitsOffset.FillWeight = 10F;
-            colCodeHitsOffset.HeaderText = "OFFSET";
-            colCodeHitsOffset.Name = "colCodeHitsOffset";
-            colCodeHitsOffset.ReadOnly = true;
-            // 
-            // pnlCodeTop
-            // 
-            pnlCodeTop.BackColor = Color.Transparent;
-            pnlCodeTop.ChamferSize = 8;
-            pnlCodeTop.Controls.Add(btnCodeRestorePatches);
-            pnlCodeTop.Controls.Add(btnCodeMakeRoot);
-            pnlCodeTop.Controls.Add(btnCodeInspectBase);
-            pnlCodeTop.Controls.Add(btnCodeOverride);
-            pnlCodeTop.Controls.Add(txtCodeOverrideVal);
-            pnlCodeTop.Controls.Add(btnCodeNop);
-            pnlCodeTop.Controls.Add(lblCodeEngineMode);
-            pnlCodeTop.Controls.Add(btnStopCodeWatch);
-            pnlCodeTop.Controls.Add(btnStartCodeWatch);
-            pnlCodeTop.Controls.Add(numCodeWatchSec);
-            pnlCodeTop.Controls.Add(cmbCodeWatchMode);
-            pnlCodeTop.Controls.Add(txtCodeWatchAddr);
-            pnlCodeTop.Dock = DockStyle.Top;
-            pnlCodeTop.Font = new Font("Segoe UI", 9F);
-            pnlCodeTop.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlCodeTop.HeaderMeta = "ICED X86/X64 DISASSEMBLER + 1-CLICK NOP / OVERRIDE CAVES";
-            pnlCodeTop.HeaderTitle = "LIVE CODE INSPECTOR (WHAT WRITES / ACCESSES)";
-            pnlCodeTop.Location = new Point(0, 0);
-            pnlCodeTop.Name = "pnlCodeTop";
-            pnlCodeTop.Padding = new Padding(12, 38, 12, 12);
-            pnlCodeTop.ShowHeader = true;
-            pnlCodeTop.Size = new Size(1102, 124);
-            pnlCodeTop.TabIndex = 2;
-            // 
-            // btnCodeRestorePatches
-            // 
-            btnCodeRestorePatches.BackColor = Color.Transparent;
-            btnCodeRestorePatches.ChamferSize = 6;
-            btnCodeRestorePatches.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnCodeRestorePatches.Icon = BTIcon.Undo;
-            btnCodeRestorePatches.Location = new Point(836, 80);
-            btnCodeRestorePatches.Name = "btnCodeRestorePatches";
-            btnCodeRestorePatches.Size = new Size(188, 32);
-            btnCodeRestorePatches.TabIndex = 11;
-            btnCodeRestorePatches.Text = "RESTORE PATCHES (0)";
-            btnCodeRestorePatches.Tone = BTButtonTone.Ghost;
-            btnCodeRestorePatches.Click += btnCodeRestorePatches_Click;
-            // 
-            // btnCodeMakeRoot
-            // 
-            btnCodeMakeRoot.BackColor = Color.Transparent;
-            btnCodeMakeRoot.ChamferSize = 6;
-            btnCodeMakeRoot.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnCodeMakeRoot.Icon = BTIcon.Next;
-            btnCodeMakeRoot.Location = new Point(650, 80);
-            btnCodeMakeRoot.Name = "btnCodeMakeRoot";
-            btnCodeMakeRoot.Size = new Size(180, 32);
-            btnCodeMakeRoot.TabIndex = 10;
-            btnCodeMakeRoot.Text = "SEND TO ROOT ANCHOR";
-            btnCodeMakeRoot.Tone = BTButtonTone.Secondary;
-            btnCodeMakeRoot.Click += btnCodeMakeRoot_Click;
-            // 
-            // btnCodeInspectBase
-            // 
-            btnCodeInspectBase.BackColor = Color.Transparent;
-            btnCodeInspectBase.ChamferSize = 6;
-            btnCodeInspectBase.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnCodeInspectBase.Icon = BTIcon.View;
-            btnCodeInspectBase.Location = new Point(474, 80);
-            btnCodeInspectBase.Name = "btnCodeInspectBase";
-            btnCodeInspectBase.Size = new Size(168, 32);
-            btnCodeInspectBase.TabIndex = 9;
-            btnCodeInspectBase.Text = "INSPECT BASE STRUCT";
-            btnCodeInspectBase.Tone = BTButtonTone.Secondary;
-            btnCodeInspectBase.Click += btnCodeInspectBase_Click;
-            // 
-            // btnCodeOverride
-            // 
-            btnCodeOverride.BackColor = Color.Transparent;
-            btnCodeOverride.ChamferSize = 6;
-            btnCodeOverride.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnCodeOverride.Icon = BTIcon.Edit;
-            btnCodeOverride.Location = new Point(290, 80);
-            btnCodeOverride.Name = "btnCodeOverride";
-            btnCodeOverride.Size = new Size(176, 32);
-            btnCodeOverride.TabIndex = 8;
-            btnCodeOverride.Text = "FORCE OVERRIDE CAVE";
-            btnCodeOverride.Tone = BTButtonTone.Primary;
-            btnCodeOverride.Click += btnCodeOverride_Click;
-            // 
-            // txtCodeOverrideVal
-            // 
-            txtCodeOverrideVal.BackColor = Color.Transparent;
-            txtCodeOverrideVal.Location = new Point(176, 80);
-            txtCodeOverrideVal.Name = "txtCodeOverrideVal";
-            txtCodeOverrideVal.PlaceholderText = "9999";
-            txtCodeOverrideVal.ReadOnly = false;
-            txtCodeOverrideVal.Size = new Size(106, 32);
-            txtCodeOverrideVal.TabIndex = 7;
-            txtCodeOverrideVal.Text = "9999";
-            txtCodeOverrideVal.UseMonospace = true;
-            // 
-            // btnCodeNop
-            // 
-            btnCodeNop.BackColor = Color.Transparent;
-            btnCodeNop.ChamferSize = 6;
-            btnCodeNop.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnCodeNop.Icon = BTIcon.Zap;
-            btnCodeNop.Location = new Point(12, 80);
-            btnCodeNop.Name = "btnCodeNop";
-            btnCodeNop.Size = new Size(156, 32);
-            btnCodeNop.TabIndex = 6;
-            btnCodeNop.Text = "NOP INSTRUCTION";
-            btnCodeNop.Tone = BTButtonTone.Danger;
-            btnCodeNop.Click += btnCodeNop_Click;
-            // 
-            // lblCodeEngineMode
-            // 
-            lblCodeEngineMode.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            lblCodeEngineMode.Font = new Font("Consolas", 8F, FontStyle.Bold);
-            lblCodeEngineMode.ForeColor = Color.FromArgb(164, 166, 178);
-            lblCodeEngineMode.Location = new Point(790, 46);
-            lblCodeEngineMode.Name = "lblCodeEngineMode";
-            lblCodeEngineMode.Size = new Size(298, 20);
-            lblCodeEngineMode.TabIndex = 5;
-            lblCodeEngineMode.Text = "WIN32 DEBUGGER (NO INJECT)";
-            lblCodeEngineMode.TextAlign = ContentAlignment.MiddleRight;
-            // 
-            // btnStopCodeWatch
-            // 
-            btnStopCodeWatch.BackColor = Color.Transparent;
-            btnStopCodeWatch.ChamferSize = 6;
-            btnStopCodeWatch.Enabled = false;
-            btnStopCodeWatch.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnStopCodeWatch.Icon = BTIcon.Stop;
-            btnStopCodeWatch.Location = new Point(694, 39);
-            btnStopCodeWatch.Name = "btnStopCodeWatch";
-            btnStopCodeWatch.Size = new Size(88, 34);
-            btnStopCodeWatch.TabIndex = 4;
-            btnStopCodeWatch.Text = "STOP";
-            btnStopCodeWatch.Tone = BTButtonTone.Danger;
-            btnStopCodeWatch.Click += btnStopCodeWatch_Click;
-            // 
-            // btnStartCodeWatch
-            // 
-            btnStartCodeWatch.BackColor = Color.Transparent;
-            btnStartCodeWatch.ChamferSize = 6;
-            btnStartCodeWatch.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnStartCodeWatch.Icon = BTIcon.Search;
-            btnStartCodeWatch.Location = new Point(494, 39);
-            btnStartCodeWatch.Name = "btnStartCodeWatch";
-            btnStartCodeWatch.Size = new Size(192, 34);
-            btnStartCodeWatch.TabIndex = 3;
-            btnStartCodeWatch.Text = "FIND WRITES / ACCESSES";
-            btnStartCodeWatch.Tone = BTButtonTone.Primary;
-            btnStartCodeWatch.Click += btnStartCodeWatch_Click;
-            // 
-            // numCodeWatchSec
-            // 
-            numCodeWatchSec.BackColor = Color.Transparent;
-            numCodeWatchSec.Font = new Font("Consolas", 9F, FontStyle.Bold);
-            numCodeWatchSec.Location = new Point(374, 40);
-            numCodeWatchSec.Maximum = 120;
-            numCodeWatchSec.Minimum = 3;
-            numCodeWatchSec.Name = "numCodeWatchSec";
-            numCodeWatchSec.Size = new Size(112, 32);
-            numCodeWatchSec.Step = 5;
-            numCodeWatchSec.Suffix = " SEC";
-            numCodeWatchSec.TabIndex = 2;
-            numCodeWatchSec.Value = 20;
-            // 
-            // cmbCodeWatchMode
-            // 
-            cmbCodeWatchMode.BackColor = Color.FromArgb(11, 11, 15);
-            cmbCodeWatchMode.DrawMode = DrawMode.OwnerDrawFixed;
-            cmbCodeWatchMode.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbCodeWatchMode.Font = new Font("Segoe UI", 9F);
-            cmbCodeWatchMode.ForeColor = Color.FromArgb(238, 238, 242);
-            cmbCodeWatchMode.ItemHeight = 26;
-            cmbCodeWatchMode.Items.AddRange(new object[] { "Writes Only", "Reads & Writes" });
-            cmbCodeWatchMode.Location = new Point(206, 40);
-            cmbCodeWatchMode.Name = "cmbCodeWatchMode";
-            cmbCodeWatchMode.Size = new Size(160, 32);
-            cmbCodeWatchMode.TabIndex = 1;
-            // 
-            // txtCodeWatchAddr
-            // 
-            txtCodeWatchAddr.BackColor = Color.Transparent;
-            txtCodeWatchAddr.Location = new Point(12, 40);
-            txtCodeWatchAddr.Name = "txtCodeWatchAddr";
-            txtCodeWatchAddr.PlaceholderText = "Target Hex (0x...)";
-            txtCodeWatchAddr.ReadOnly = false;
-            txtCodeWatchAddr.Size = new Size(186, 32);
-            txtCodeWatchAddr.TabIndex = 0;
-            txtCodeWatchAddr.UseMonospace = true;
-            // 
             // pnlPageDumper
             // 
-            pnlPageDumper.BackColor = Color.FromArgb(9, 9, 12);
+            pnlPageDumper.BackColor = Color.FromArgb(11, 12, 16);
             pnlPageDumper.Controls.Add(pnlDumpModulesHost);
             pnlPageDumper.Controls.Add(pnlDumpTop);
             pnlPageDumper.Dock = DockStyle.Fill;
@@ -4843,9 +5335,9 @@ namespace ByteTools_Modding_Engine
             pnlDumpModulesHost.Controls.Add(gridDumpModules);
             pnlDumpModulesHost.Dock = DockStyle.Fill;
             pnlDumpModulesHost.Font = new Font("Segoe UI", 9F);
-            pnlDumpModulesHost.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlDumpModulesHost.HeaderMeta = "DOUBLE-CLICK A MODULE TO SELECT IT FOR DUMPING";
-            pnlDumpModulesHost.HeaderTitle = "LOADED MODULES";
+            pnlDumpModulesHost.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlDumpModulesHost.HeaderMeta = "";
+            pnlDumpModulesHost.HeaderTitle = "Loaded Modules";
             pnlDumpModulesHost.Location = new Point(0, 206);
             pnlDumpModulesHost.Name = "pnlDumpModulesHost";
             pnlDumpModulesHost.Padding = new Padding(12, 38, 12, 12);
@@ -4858,38 +5350,38 @@ namespace ByteTools_Modding_Engine
             gridDumpModules.AllowUserToAddRows = false;
             gridDumpModules.AllowUserToDeleteRows = false;
             gridDumpModules.AllowUserToResizeRows = false;
-            dataGridViewCellStyle22.BackColor = Color.FromArgb(15, 15, 20);
-            dataGridViewCellStyle22.ForeColor = Color.FromArgb(238, 238, 242);
-            dataGridViewCellStyle22.SelectionBackColor = Color.FromArgb(48, 18, 24);
+            dataGridViewCellStyle22.BackColor = Color.FromArgb(16, 18, 24);
+            dataGridViewCellStyle22.ForeColor = Color.FromArgb(238, 240, 244);
+            dataGridViewCellStyle22.SelectionBackColor = Color.FromArgb(46, 20, 25);
             dataGridViewCellStyle22.SelectionForeColor = Color.White;
             gridDumpModules.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle22;
             gridDumpModules.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            gridDumpModules.BackgroundColor = Color.FromArgb(11, 11, 15);
+            gridDumpModules.BackgroundColor = Color.FromArgb(13, 14, 19);
             gridDumpModules.BorderStyle = BorderStyle.None;
             gridDumpModules.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
             gridDumpModules.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
             dataGridViewCellStyle23.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle23.BackColor = Color.FromArgb(33, 33, 42);
+            dataGridViewCellStyle23.BackColor = Color.FromArgb(24, 26, 33);
             dataGridViewCellStyle23.Font = new Font("Consolas", 8.25F, FontStyle.Bold);
-            dataGridViewCellStyle23.ForeColor = Color.FromArgb(164, 166, 178);
+            dataGridViewCellStyle23.ForeColor = Color.FromArgb(164, 169, 182);
             dataGridViewCellStyle23.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle23.SelectionBackColor = Color.FromArgb(33, 33, 42);
-            dataGridViewCellStyle23.SelectionForeColor = Color.FromArgb(164, 166, 178);
+            dataGridViewCellStyle23.SelectionBackColor = Color.FromArgb(24, 26, 33);
+            dataGridViewCellStyle23.SelectionForeColor = Color.FromArgb(164, 169, 182);
             gridDumpModules.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle23;
             gridDumpModules.ColumnHeadersHeight = 34;
             gridDumpModules.Columns.AddRange(new DataGridViewColumn[] { colDumpName, colDumpBase, colDumpSize, colDumpPath });
             dataGridViewCellStyle24.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle24.BackColor = Color.FromArgb(11, 11, 15);
+            dataGridViewCellStyle24.BackColor = Color.FromArgb(13, 14, 19);
             dataGridViewCellStyle24.Font = new Font("Consolas", 8.75F);
-            dataGridViewCellStyle24.ForeColor = Color.FromArgb(238, 238, 242);
+            dataGridViewCellStyle24.ForeColor = Color.FromArgb(238, 240, 244);
             dataGridViewCellStyle24.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle24.SelectionBackColor = Color.FromArgb(48, 18, 24);
+            dataGridViewCellStyle24.SelectionBackColor = Color.FromArgb(46, 20, 25);
             dataGridViewCellStyle24.SelectionForeColor = Color.White;
             dataGridViewCellStyle24.WrapMode = DataGridViewTriState.False;
             gridDumpModules.DefaultCellStyle = dataGridViewCellStyle24;
             gridDumpModules.Dock = DockStyle.Fill;
             gridDumpModules.EnableHeadersVisualStyles = false;
-            gridDumpModules.GridColor = Color.FromArgb(30, 30, 38);
+            gridDumpModules.GridColor = Color.FromArgb(34, 37, 46);
             gridDumpModules.Location = new Point(12, 38);
             gridDumpModules.MultiSelect = false;
             gridDumpModules.Name = "gridDumpModules";
@@ -4903,28 +5395,28 @@ namespace ByteTools_Modding_Engine
             // colDumpName
             // 
             colDumpName.FillWeight = 24F;
-            colDumpName.HeaderText = "MODULE";
+            colDumpName.HeaderText = "Module";
             colDumpName.Name = "colDumpName";
             colDumpName.ReadOnly = true;
             // 
             // colDumpBase
             // 
             colDumpBase.FillWeight = 18F;
-            colDumpBase.HeaderText = "BASE ADDRESS";
+            colDumpBase.HeaderText = "Base Address";
             colDumpBase.Name = "colDumpBase";
             colDumpBase.ReadOnly = true;
             // 
             // colDumpSize
             // 
             colDumpSize.FillWeight = 13F;
-            colDumpSize.HeaderText = "SIZE";
+            colDumpSize.HeaderText = "Size";
             colDumpSize.Name = "colDumpSize";
             colDumpSize.ReadOnly = true;
             // 
             // colDumpPath
             // 
             colDumpPath.FillWeight = 45F;
-            colDumpPath.HeaderText = "DISK PATH";
+            colDumpPath.HeaderText = "Path";
             colDumpPath.Name = "colDumpPath";
             colDumpPath.ReadOnly = true;
             // 
@@ -4948,11 +5440,13 @@ namespace ByteTools_Modding_Engine
             pnlDumpTop.Controls.Add(cmbDumpModule);
             pnlDumpTop.Controls.Add(btnDumpUsmap);
             pnlDumpTop.Controls.Add(btnDumpUeSdk);
+            pnlDumpTop.Controls.Add(btnDumpUnityJson);
+            pnlDumpTop.Controls.Add(btnDumpUnitySdk);
             pnlDumpTop.Dock = DockStyle.Top;
             pnlDumpTop.Font = new Font("Segoe UI", 9F);
-            pnlDumpTop.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlDumpTop.HeaderMeta = "PE IMAGE REBUILDER  |  STRINGS  |  UE SDK (.H)  |  .USMAP";
-            pnlDumpTop.HeaderTitle = "GAME & MEMORY DUMPER";
+            pnlDumpTop.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlDumpTop.HeaderMeta = "";
+            pnlDumpTop.HeaderTitle = "Game & Memory Dumper";
             pnlDumpTop.Location = new Point(0, 0);
             pnlDumpTop.Name = "pnlDumpTop";
             pnlDumpTop.Padding = new Padding(12, 38, 12, 12);
@@ -4970,7 +5464,7 @@ namespace ByteTools_Modding_Engine
             btnDumpRegion.Name = "btnDumpRegion";
             btnDumpRegion.Size = new Size(146, 34);
             btnDumpRegion.TabIndex = 13;
-            btnDumpRegion.Text = "DUMP RAW .BIN";
+            btnDumpRegion.Text = "Dump Raw .bin";
             btnDumpRegion.Tone = BTButtonTone.Secondary;
             btnDumpRegion.Click += btnDumpRegion_Click;
             // 
@@ -5009,7 +5503,7 @@ namespace ByteTools_Modding_Engine
             btnDumpStrings.Name = "btnDumpStrings";
             btnDumpStrings.Size = new Size(154, 34);
             btnDumpStrings.TabIndex = 10;
-            btnDumpStrings.Text = "DUMP STRINGS";
+            btnDumpStrings.Text = "Dump Strings";
             btnDumpStrings.Tone = BTButtonTone.Secondary;
             btnDumpStrings.Click += btnDumpStrings_Click;
             // 
@@ -5081,7 +5575,7 @@ namespace ByteTools_Modding_Engine
             btnOpenDumpsFolder.Name = "btnOpenDumpsFolder";
             btnOpenDumpsFolder.Size = new Size(156, 34);
             btnOpenDumpsFolder.TabIndex = 4;
-            btnOpenDumpsFolder.Text = "OPEN DUMPS DIR";
+            btnOpenDumpsFolder.Text = "Open Folder";
             btnOpenDumpsFolder.Tone = BTButtonTone.Ghost;
             btnOpenDumpsFolder.Click += btnOpenDumpsFolder_Click;
             // 
@@ -5090,13 +5584,12 @@ namespace ByteTools_Modding_Engine
             btnDumpEngineReport.BackColor = Color.Transparent;
             btnDumpEngineReport.ChamferSize = 6;
             btnDumpEngineReport.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnDumpEngineReport.Icon = BTIcon.Download;
             btnDumpEngineReport.Location = new Point(610, 39);
             btnDumpEngineReport.Name = "btnDumpEngineReport";
             btnDumpEngineReport.Size = new Size(184, 34);
             btnDumpEngineReport.TabIndex = 3;
-            btnDumpEngineReport.Text = "DUMP ENGINE REPORT";
-            btnDumpEngineReport.Tone = BTButtonTone.Success;
+            btnDumpEngineReport.Text = "Engine Report";
+            btnDumpEngineReport.Tone = BTButtonTone.Secondary;
             btnDumpEngineReport.Click += btnDumpEngineReport_Click;
             // 
             // btnDumpPe
@@ -5109,7 +5602,7 @@ namespace ByteTools_Modding_Engine
             btnDumpPe.Name = "btnDumpPe";
             btnDumpPe.Size = new Size(168, 34);
             btnDumpPe.TabIndex = 2;
-            btnDumpPe.Text = "DUMP PE MODULE";
+            btnDumpPe.Text = "Dump PE Module";
             btnDumpPe.Tone = BTButtonTone.Primary;
             btnDumpPe.Click += btnDumpPe_Click;
             // 
@@ -5123,17 +5616,17 @@ namespace ByteTools_Modding_Engine
             btnDumpRefreshMods.Name = "btnDumpRefreshMods";
             btnDumpRefreshMods.Size = new Size(96, 34);
             btnDumpRefreshMods.TabIndex = 1;
-            btnDumpRefreshMods.Text = "REFRESH";
+            btnDumpRefreshMods.Text = "Refresh";
             btnDumpRefreshMods.Tone = BTButtonTone.Secondary;
             btnDumpRefreshMods.Click += btnDumpRefreshMods_Click;
             // 
             // cmbDumpModule
             // 
-            cmbDumpModule.BackColor = Color.FromArgb(11, 11, 15);
+            cmbDumpModule.BackColor = Color.FromArgb(13, 14, 19);
             cmbDumpModule.DrawMode = DrawMode.OwnerDrawFixed;
             cmbDumpModule.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbDumpModule.Font = new Font("Segoe UI", 9F);
-            cmbDumpModule.ForeColor = Color.FromArgb(238, 238, 242);
+            cmbDumpModule.ForeColor = Color.FromArgb(238, 240, 244);
             cmbDumpModule.ItemHeight = 26;
             cmbDumpModule.Location = new Point(12, 40);
             cmbDumpModule.Name = "cmbDumpModule";
@@ -5145,13 +5638,12 @@ namespace ByteTools_Modding_Engine
             btnDumpUsmap.BackColor = Color.Transparent;
             btnDumpUsmap.ChamferSize = 6;
             btnDumpUsmap.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnDumpUsmap.Icon = BTIcon.Download;
             btnDumpUsmap.Location = new Point(204, 156);
             btnDumpUsmap.Name = "btnDumpUsmap";
             btnDumpUsmap.Size = new Size(168, 34);
             btnDumpUsmap.TabIndex = 15;
-            btnDumpUsmap.Text = "DUMP .USMAP";
-            btnDumpUsmap.Tone = BTButtonTone.Success;
+            btnDumpUsmap.Text = "Dump .usmap";
+            btnDumpUsmap.Tone = BTButtonTone.Secondary;
             btnDumpUsmap.Click += btnDumpUsmap_Click;
             // 
             // btnDumpUeSdk
@@ -5164,13 +5656,40 @@ namespace ByteTools_Modding_Engine
             btnDumpUeSdk.Name = "btnDumpUeSdk";
             btnDumpUeSdk.Size = new Size(184, 34);
             btnDumpUeSdk.TabIndex = 14;
-            btnDumpUeSdk.Text = "DUMP UE SDK (.H)";
-            btnDumpUeSdk.Tone = BTButtonTone.Primary;
+            btnDumpUeSdk.Text = "Dump UE SDK (.h)";
+            btnDumpUeSdk.Tone = BTButtonTone.Secondary;
             btnDumpUeSdk.Click += btnDumpUeSdk_Click;
+            // 
+            // btnDumpUnityJson
+            // 
+            btnDumpUnityJson.BackColor = Color.Transparent;
+            btnDumpUnityJson.ChamferSize = 6;
+            btnDumpUnityJson.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnDumpUnityJson.Location = new Point(588, 156);
+            btnDumpUnityJson.Name = "btnDumpUnityJson";
+            btnDumpUnityJson.Size = new Size(184, 34);
+            btnDumpUnityJson.TabIndex = 17;
+            btnDumpUnityJson.Text = "Dump Unity JSON";
+            btnDumpUnityJson.Tone = BTButtonTone.Secondary;
+            btnDumpUnityJson.Click += btnDumpUnityJson_Click;
+            // 
+            // btnDumpUnitySdk
+            // 
+            btnDumpUnitySdk.BackColor = Color.Transparent;
+            btnDumpUnitySdk.ChamferSize = 6;
+            btnDumpUnitySdk.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnDumpUnitySdk.Icon = BTIcon.Download;
+            btnDumpUnitySdk.Location = new Point(388, 156);
+            btnDumpUnitySdk.Name = "btnDumpUnitySdk";
+            btnDumpUnitySdk.Size = new Size(192, 34);
+            btnDumpUnitySdk.TabIndex = 16;
+            btnDumpUnitySdk.Text = "Dump Unity SDK (.cs)";
+            btnDumpUnitySdk.Tone = BTButtonTone.Secondary;
+            btnDumpUnitySdk.Click += btnDumpUnitySdk_Click;
             // 
             // pnlStatusBar
             // 
-            pnlStatusBar.BackColor = Color.FromArgb(9, 9, 12);
+            pnlStatusBar.BackColor = Color.FromArgb(11, 12, 16);
             pnlStatusBar.Controls.Add(prgScan);
             pnlStatusBar.Controls.Add(btnCancelOp);
             pnlStatusBar.Dock = DockStyle.Bottom;
@@ -5183,11 +5702,11 @@ namespace ByteTools_Modding_Engine
             // 
             prgScan.BackColor = Color.Transparent;
             prgScan.Dock = DockStyle.Fill;
-            prgScan.Font = new Font("Consolas", 8F, FontStyle.Bold);
+            prgScan.Font = new Font("Segoe UI", 8.25F);
             prgScan.Location = new Point(0, 0);
             prgScan.Name = "prgScan";
             prgScan.Size = new Size(1002, 28);
-            prgScan.StatusText = "READY  |  SELECT A SINGLE-PLAYER GAME TO BEGIN";
+            prgScan.StatusText = "Ready - select a single-player game above to begin.";
             prgScan.TabIndex = 0;
             prgScan.Value = 0;
             // 
@@ -5202,14 +5721,14 @@ namespace ByteTools_Modding_Engine
             btnCancelOp.Name = "btnCancelOp";
             btnCancelOp.Size = new Size(100, 28);
             btnCancelOp.TabIndex = 1;
-            btnCancelOp.Text = "CANCEL";
+            btnCancelOp.Text = "Cancel";
             btnCancelOp.Tone = BTButtonTone.Danger;
             btnCancelOp.Visible = false;
             btnCancelOp.Click += btnCancelOp_Click;
             // 
             // pnlAttachBar
             // 
-            pnlAttachBar.BackColor = Color.FromArgb(9, 9, 12);
+            pnlAttachBar.BackColor = Color.FromArgb(11, 12, 16);
             pnlAttachBar.Controls.Add(bdgAttachState);
             pnlAttachBar.Controls.Add(btnAttach);
             pnlAttachBar.Controls.Add(btnRefreshProcs);
@@ -5224,12 +5743,12 @@ namespace ByteTools_Modding_Engine
             // 
             bdgAttachState.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             bdgAttachState.BackColor = Color.Transparent;
-            bdgAttachState.Font = new Font("Consolas", 8F, FontStyle.Bold);
+            bdgAttachState.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
             bdgAttachState.Location = new Point(894, 10);
             bdgAttachState.Name = "bdgAttachState";
             bdgAttachState.Size = new Size(208, 26);
             bdgAttachState.TabIndex = 3;
-            bdgAttachState.Text = "WAITING FOR PROCESS";
+            bdgAttachState.Text = "Not attached";
             bdgAttachState.Tone = BTBadgeTone.Neutral;
             // 
             // btnAttach
@@ -5242,7 +5761,7 @@ namespace ByteTools_Modding_Engine
             btnAttach.Name = "btnAttach";
             btnAttach.Size = new Size(130, 34);
             btnAttach.TabIndex = 2;
-            btnAttach.Text = "ATTACH GAME";
+            btnAttach.Text = "Attach Game";
             btnAttach.Tone = BTButtonTone.Primary;
             btnAttach.Click += btnAttach_Click;
             // 
@@ -5257,18 +5776,18 @@ namespace ByteTools_Modding_Engine
             btnRefreshProcs.Name = "btnRefreshProcs";
             btnRefreshProcs.Size = new Size(100, 34);
             btnRefreshProcs.TabIndex = 1;
-            btnRefreshProcs.Text = "REFRESH";
+            btnRefreshProcs.Text = "Refresh";
             btnRefreshProcs.Tone = BTButtonTone.Secondary;
             btnRefreshProcs.Click += btnRefreshProcs_Click;
             // 
             // cmbProcess
             // 
             cmbProcess.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            cmbProcess.BackColor = Color.FromArgb(11, 11, 15);
+            cmbProcess.BackColor = Color.FromArgb(13, 14, 19);
             cmbProcess.DrawMode = DrawMode.OwnerDrawFixed;
             cmbProcess.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbProcess.Font = new Font("Segoe UI", 9F);
-            cmbProcess.ForeColor = Color.FromArgb(238, 238, 242);
+            cmbProcess.ForeColor = Color.FromArgb(238, 240, 244);
             cmbProcess.ItemHeight = 26;
             cmbProcess.Location = new Point(0, 7);
             cmbProcess.Name = "cmbProcess";
@@ -5277,11 +5796,10 @@ namespace ByteTools_Modding_Engine
             // 
             // pnlRail
             // 
-            pnlRail.BackColor = Color.FromArgb(14, 14, 18);
+            pnlRail.BackColor = Color.FromArgb(15, 16, 21);
             pnlRail.Controls.Add(bmacLink);
             pnlRail.Controls.Add(label2);
             pnlRail.Controls.Add(btDivider1);
-            pnlRail.Controls.Add(lblProToolChk);
             pnlRail.Controls.Add(btnQuickSave);
             pnlRail.Controls.Add(lblRailInfo);
             pnlRail.Controls.Add(bdgEngine);
@@ -5304,18 +5822,21 @@ namespace ByteTools_Modding_Engine
             // 
             // bmacLink
             // 
+            bmacLink.ActiveLinkColor = Color.FromArgb(224, 54, 70);
             bmacLink.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            bmacLink.AutoSize = true;
-            bmacLink.BackColor = Color.FromArgb(11, 11, 15);
-            bmacLink.Font = new Font("Consolas", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            bmacLink.LinkColor = Color.FromArgb(228, 56, 72);
-            bmacLink.Location = new Point(60, 493);
+            bmacLink.BackColor = Color.Transparent;
+            bmacLink.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            bmacLink.ForeColor = Color.FromArgb(224, 54, 70);
+            bmacLink.LinkBehavior = LinkBehavior.HoverUnderline;
+            bmacLink.LinkColor = Color.FromArgb(224, 54, 70);
+            bmacLink.Location = new Point(10, 502);
             bmacLink.Name = "bmacLink";
-            bmacLink.Size = new Size(92, 14);
+            bmacLink.Size = new Size(192, 22);
             bmacLink.TabIndex = 26;
             bmacLink.TabStop = true;
             bmacLink.Text = "Click Here ↗";
-            bmacLink.VisitedLinkColor = Color.White;
+            bmacLink.TextAlign = ContentAlignment.MiddleCenter;
+            bmacLink.VisitedLinkColor = Color.FromArgb(164, 169, 182);
             bmacLink.LinkClicked += bmacLink_LinkClicked;
             // 
             // label2
@@ -5324,7 +5845,7 @@ namespace ByteTools_Modding_Engine
             label2.BackColor = Color.Transparent;
             label2.Font = new Font("Consolas", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
             label2.ForeColor = Color.White;
-            label2.Location = new Point(28, 508);
+            label2.Location = new Point(28, 478);
             label2.Name = "label2";
             label2.Size = new Size(156, 24);
             label2.TabIndex = 29;
@@ -5340,19 +5861,6 @@ namespace ByteTools_Modding_Engine
             btDivider1.Size = new Size(192, 2);
             btDivider1.TabIndex = 27;
             // 
-            // lblProToolChk
-            // 
-            lblProToolChk.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            lblProToolChk.BackColor = Color.Transparent;
-            lblProToolChk.Font = new Font("Consolas", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblProToolChk.ForeColor = Color.White;
-            lblProToolChk.Location = new Point(80, 546);
-            lblProToolChk.Name = "lblProToolChk";
-            lblProToolChk.Size = new Size(84, 24);
-            lblProToolChk.TabIndex = 26;
-            lblProToolChk.Text = "PRO MODE";
-            lblProToolChk.TextAlign = ContentAlignment.MiddleCenter;
-            // 
             // btnQuickSave
             // 
             btnQuickSave.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
@@ -5364,7 +5872,7 @@ namespace ByteTools_Modding_Engine
             btnQuickSave.Name = "btnQuickSave";
             btnQuickSave.Size = new Size(192, 34);
             btnQuickSave.TabIndex = 11;
-            btnQuickSave.Text = "SAVE GAME TABLE";
+            btnQuickSave.Text = "Save Table";
             btnQuickSave.Tone = BTButtonTone.Secondary;
             btnQuickSave.Click += btnQuickSave_Click;
             // 
@@ -5372,23 +5880,23 @@ namespace ByteTools_Modding_Engine
             // 
             lblRailInfo.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             lblRailInfo.Font = new Font("Consolas", 8F);
-            lblRailInfo.ForeColor = Color.FromArgb(106, 108, 120);
+            lblRailInfo.ForeColor = Color.FromArgb(108, 113, 128);
             lblRailInfo.Location = new Point(10, 622);
             lblRailInfo.Name = "lblRailInfo";
             lblRailInfo.Size = new Size(192, 52);
             lblRailInfo.TabIndex = 10;
-            lblRailInfo.Text = "PID: --\r\nARCH: --\r\nSTATS: 0  |  PORT: 0";
+            lblRailInfo.Text = "PID: --\r\nArch: --\r\nStats: 0 · Portable: 0";
             // 
             // bdgEngine
             // 
             bdgEngine.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             bdgEngine.BackColor = Color.Transparent;
-            bdgEngine.Font = new Font("Consolas", 8F, FontStyle.Bold);
+            bdgEngine.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
             bdgEngine.Location = new Point(10, 588);
             bdgEngine.Name = "bdgEngine";
             bdgEngine.Size = new Size(192, 26);
             bdgEngine.TabIndex = 9;
-            bdgEngine.Text = "NO ENGINE";
+            bdgEngine.Text = "No engine";
             bdgEngine.Tone = BTBadgeTone.Neutral;
             // 
             // divRail
@@ -5405,11 +5913,11 @@ namespace ByteTools_Modding_Engine
             tglProMode.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             tglProMode.BackColor = Color.Transparent;
             tglProMode.Checked = true;
-            tglProMode.Font = new Font("Consolas", 8F, FontStyle.Bold);
-            tglProMode.Label = "";
-            tglProMode.Location = new Point(28, 546);
+            tglProMode.Font = new Font("Segoe UI", 8.75F);
+            tglProMode.Label = "Pro Mode";
+            tglProMode.Location = new Point(14, 546);
             tglProMode.Name = "tglProMode";
-            tglProMode.Size = new Size(156, 24);
+            tglProMode.Size = new Size(184, 24);
             tglProMode.TabIndex = 7;
             tglProMode.CheckedChanged += tglProMode_CheckedChanged;
             // 
@@ -5425,7 +5933,7 @@ namespace ByteTools_Modding_Engine
             navSettings.Size = new Size(192, 46);
             navSettings.SubLabel = "Profiles, Perf & VEH";
             navSettings.TabIndex = 6;
-            navSettings.Text = "SETTINGS";
+            navSettings.Text = "Settings";
             // 
             // navDumper
             // 
@@ -5439,7 +5947,7 @@ namespace ByteTools_Modding_Engine
             navDumper.Size = new Size(192, 46);
             navDumper.SubLabel = "PE, Strings & Report";
             navDumper.TabIndex = 5;
-            navDumper.Text = "DUMPER";
+            navDumper.Text = "Dumper";
             // 
             // navTools
             // 
@@ -5453,7 +5961,7 @@ namespace ByteTools_Modding_Engine
             navTools.Size = new Size(192, 46);
             navTools.SubLabel = "Ptrmaps, Caves & AOB";
             navTools.TabIndex = 4;
-            navTools.Text = "PTR & AOB";
+            navTools.Text = "Pointers & AOB";
             // 
             // navCodeLab
             // 
@@ -5467,7 +5975,7 @@ namespace ByteTools_Modding_Engine
             navCodeLab.Size = new Size(192, 46);
             navCodeLab.SubLabel = "Writes, NOP & .CT ASM";
             navCodeLab.TabIndex = 3;
-            navCodeLab.Text = "CODE LAB";
+            navCodeLab.Text = "Code Lab";
             // 
             // navDissect
             // 
@@ -5481,7 +5989,7 @@ namespace ByteTools_Modding_Engine
             navDissect.Size = new Size(192, 46);
             navDissect.SubLabel = "Struct Spy & Compare";
             navDissect.TabIndex = 2;
-            navDissect.Text = "DISSECTOR";
+            navDissect.Text = "Dissector";
             // 
             // navWatch
             // 
@@ -5495,7 +6003,7 @@ namespace ByteTools_Modding_Engine
             navWatch.Size = new Size(192, 46);
             navWatch.SubLabel = "Tables, Freeze & Keys";
             navWatch.TabIndex = 1;
-            navWatch.Text = "CHEAT TABLE";
+            navWatch.Text = "Cheat Table";
             // 
             // navEasy
             // 
@@ -5505,17 +6013,17 @@ namespace ByteTools_Modding_Engine
             navEasy.LinkedPanel = pnlPageEasy;
             navEasy.Location = new Point(10, 12);
             navEasy.Name = "navEasy";
-            navEasy.Selected = true;
+            navEasy.Selected = false;
             navEasy.Size = new Size(192, 46);
             navEasy.SubLabel = "Guided / Formula / Bisect";
             navEasy.TabIndex = 0;
-            navEasy.Text = "EASY FINDER";
+            navEasy.Text = "Easy Finder";
             // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(9, 9, 12);
+            BackColor = Color.FromArgb(11, 12, 16);
             ClientSize = new Size(1340, 780);
             Controls.Add(frameRoot);
             FormBorderStyle = FormBorderStyle.None;
@@ -5531,6 +6039,12 @@ namespace ByteTools_Modding_Engine
             frameRoot.ResumeLayout(false);
             pnlContent.ResumeLayout(false);
             pnlPages.ResumeLayout(false);
+            pnlPageWatch.ResumeLayout(false);
+            pnlWatchGridHost.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)gridWatch).EndInit();
+            ctxGridWatch.ResumeLayout(false);
+            pnlTableBar.ResumeLayout(false);
+            pnlWatchTop.ResumeLayout(false);
             pnlPageEasy.ResumeLayout(false);
             pnlEasyResults.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)gridHits).EndInit();
@@ -5538,6 +6052,29 @@ namespace ByteTools_Modding_Engine
             pnlHitActions.ResumeLayout(false);
             pnlBisectBar.ResumeLayout(false);
             pnlEasyControls.ResumeLayout(false);
+            pnlPageCodeLab.ResumeLayout(false);
+            pnlCodeBottom.ResumeLayout(false);
+            pnlAaStudioHost.ResumeLayout(false);
+            pnlAaStudioHost.PerformLayout();
+            pnlAaBar.ResumeLayout(false);
+            pnlCodeTraceHost.ResumeLayout(false);
+            pnlCodeTraceHost.PerformLayout();
+            pnlCodeHitsHost.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)gridCodeHits).EndInit();
+            ctxGridCodeHits.ResumeLayout(false);
+            pnlCodeTop.ResumeLayout(false);
+            pnlPageDissect.ResumeLayout(false);
+            pnlDissectUeContainer.ResumeLayout(false);
+            pnlUeTreeHost.ResumeLayout(false);
+            pnlUeTreeTop.ResumeLayout(false);
+            pnlDissectUnityContainer.ResumeLayout(false);
+            pnlUnityTreeHost.ResumeLayout(false);
+            pnlUnityTreeTop.ResumeLayout(false);
+            pnlDissectRawContainer.ResumeLayout(false);
+            pnlDissectGridHost.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)gridDissect).EndInit();
+            pnlDissectTop.ResumeLayout(false);
+            pnlDissectModeBar.ResumeLayout(false);
             pnlPageSettings.ResumeLayout(false);
             pnlProfilesPanel.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)gridProfiles).EndInit();
@@ -5549,21 +6086,6 @@ namespace ByteTools_Modding_Engine
             pnlSettingsHotkeys.ResumeLayout(false);
             pnlSettingsHotkeys.PerformLayout();
             pnlSettingsTabBar.ResumeLayout(false);
-            pnlPageDissect.ResumeLayout(false);
-            pnlDissectRawContainer.ResumeLayout(false);
-            pnlDissectGridHost.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)gridDissect).EndInit();
-            pnlDissectTop.ResumeLayout(false);
-            pnlDissectUeContainer.ResumeLayout(false);
-            pnlUeTreeHost.ResumeLayout(false);
-            pnlUeTreeTop.ResumeLayout(false);
-            pnlDissectModeBar.ResumeLayout(false);
-            pnlPageWatch.ResumeLayout(false);
-            pnlWatchGridHost.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)gridWatch).EndInit();
-            ctxGridWatch.ResumeLayout(false);
-            pnlTableBar.ResumeLayout(false);
-            pnlWatchTop.ResumeLayout(false);
             pnlPageTools.ResumeLayout(false);
             pnlAobPanel.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)gridAob).EndInit();
@@ -5572,16 +6094,6 @@ namespace ByteTools_Modding_Engine
             ((System.ComponentModel.ISupportInitialize)gridPointers).EndInit();
             pnlRootAnchorBar.ResumeLayout(false);
             pnlPtrBar.ResumeLayout(false);
-            pnlPageCodeLab.ResumeLayout(false);
-            pnlCodeBottom.ResumeLayout(false);
-            pnlAaStudioHost.ResumeLayout(false);
-            pnlAaStudioHost.PerformLayout();
-            pnlAaBar.ResumeLayout(false);
-            pnlCodeTraceHost.ResumeLayout(false);
-            pnlCodeTraceHost.PerformLayout();
-            pnlCodeHitsHost.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)gridCodeHits).EndInit();
-            pnlCodeTop.ResumeLayout(false);
             pnlPageDumper.ResumeLayout(false);
             pnlDumpModulesHost.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)gridDumpModules).EndInit();
@@ -5589,7 +6101,6 @@ namespace ByteTools_Modding_Engine
             pnlStatusBar.ResumeLayout(false);
             pnlAttachBar.ResumeLayout(false);
             pnlRail.ResumeLayout(false);
-            pnlRail.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -5599,7 +6110,6 @@ namespace ByteTools_Modding_Engine
         private DataGridViewTextBoxColumn colCodeHitsBytes;
         private DataGridViewTextBoxColumn colCodeHitsBaseReg;
         private DataGridViewTextBoxColumn colCodeHitsOffset;
-        private Label lblProToolChk;
         private BTDivider btDivider1;
         private Label label2;
         private LinkLabel linkLabel1;

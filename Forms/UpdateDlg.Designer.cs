@@ -1,4 +1,4 @@
-﻿#pragma warning disable WFO1000
+#pragma warning disable WFO1000
 #nullable enable
 
 using System.Drawing;
@@ -46,20 +46,20 @@ namespace ByteTools_Modding_Engine
             frameDlg.AllowMaximize = false;
             frameDlg.AppIcon = Properties.Resources.btlogo1;
             frameDlg.AppIconSize = 30;
-            frameDlg.AppTitle = "ByteTools UPDATE";
-            frameDlg.BackColor = Color.FromArgb(9, 9, 12);
+            frameDlg.AppTitle = "ByteTools Update";
+            frameDlg.BackColor = Color.FromArgb(11, 12, 16);
             frameDlg.Controls.Add(btnLater);
             frameDlg.Controls.Add(btnDownload);
             frameDlg.Controls.Add(pnlInfo);
             frameDlg.Dock = DockStyle.Fill;
             frameDlg.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            frameDlg.ForeColor = Color.FromArgb(238, 238, 242);
+            frameDlg.ForeColor = Color.FromArgb(238, 240, 244);
             frameDlg.Location = new Point(0, 0);
             frameDlg.Name = "frameDlg";
             frameDlg.Padding = new Padding(1, 45, 1, 1);
             frameDlg.Size = new Size(480, 320);
-            frameDlg.StatusBadge = "NEW RELEASE";
-            frameDlg.StatusColor = Color.FromArgb(224, 52, 68);
+            frameDlg.StatusBadge = "New release";
+            frameDlg.StatusColor = Color.FromArgb(224, 54, 70);
             frameDlg.TabIndex = 0;
             // 
             // btnLater
@@ -71,7 +71,7 @@ namespace ByteTools_Modding_Engine
             btnLater.Name = "btnLater";
             btnLater.Size = new Size(112, 34);
             btnLater.TabIndex = 0;
-            btnLater.Text = "LATER";
+            btnLater.Text = "Later";
             btnLater.Tone = BTButtonTone.Ghost;
             // 
             // btnDownload
@@ -83,7 +83,7 @@ namespace ByteTools_Modding_Engine
             btnDownload.Name = "btnDownload";
             btnDownload.Size = new Size(150, 34);
             btnDownload.TabIndex = 1;
-            btnDownload.Text = "DOWNLOAD";
+            btnDownload.Text = "Download";
             btnDownload.Tone = BTButtonTone.Primary;
             // 
             // pnlInfo
@@ -94,9 +94,9 @@ namespace ByteTools_Modding_Engine
             pnlInfo.Controls.Add(bdgVersion);
             pnlInfo.Controls.Add(lblHeader);
             pnlInfo.Font = new Font("Segoe UI", 9F);
-            pnlInfo.ForeColor = Color.FromArgb(238, 238, 242);
-            pnlInfo.HeaderMeta = "CHANGELOG";
-            pnlInfo.HeaderTitle = "UPDATE AVAILABLE";
+            pnlInfo.ForeColor = Color.FromArgb(238, 240, 244);
+            pnlInfo.HeaderMeta = "";
+            pnlInfo.HeaderTitle = "Update Available";
             pnlInfo.Location = new Point(14, 56);
             pnlInfo.Name = "pnlInfo";
             pnlInfo.Padding = new Padding(12, 38, 12, 12);
@@ -106,9 +106,9 @@ namespace ByteTools_Modding_Engine
             // 
             // txtNotes
             // 
-            txtNotes.BackColor = Color.FromArgb(11, 11, 15);
-            txtNotes.Font = new Font("Consolas", 8.75F);
-            txtNotes.ForeColor = Color.FromArgb(164, 166, 178);
+            txtNotes.BackColor = Color.FromArgb(13, 14, 19);
+            txtNotes.Font = new Font("Segoe UI", 8.75F);
+            txtNotes.ForeColor = Color.FromArgb(164, 169, 182);
             txtNotes.Location = new Point(12, 68);
             txtNotes.Name = "txtNotes";
             txtNotes.Size = new Size(428, 124);
@@ -117,18 +117,18 @@ namespace ByteTools_Modding_Engine
             // bdgVersion
             // 
             bdgVersion.BackColor = Color.Transparent;
-            bdgVersion.Font = new Font("Consolas", 8F, FontStyle.Bold);
+            bdgVersion.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
             bdgVersion.Location = new Point(286, 37);
             bdgVersion.Name = "bdgVersion";
             bdgVersion.Size = new Size(154, 24);
             bdgVersion.TabIndex = 1;
-            bdgVersion.Text = "V2.0";
+            bdgVersion.Text = "v2.0";
             bdgVersion.Tone = BTBadgeTone.Emerald;
             // 
             // lblHeader
             // 
             lblHeader.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblHeader.ForeColor = Color.FromArgb(238, 238, 242);
+            lblHeader.ForeColor = Color.FromArgb(238, 240, 244);
             lblHeader.Location = new Point(12, 38);
             lblHeader.Name = "lblHeader";
             lblHeader.Size = new Size(265, 22);
@@ -139,7 +139,7 @@ namespace ByteTools_Modding_Engine
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(9, 9, 12);
+            BackColor = Color.FromArgb(11, 12, 16);
             ClientSize = new Size(480, 320);
             Controls.Add(frameDlg);
             FormBorderStyle = FormBorderStyle.None;

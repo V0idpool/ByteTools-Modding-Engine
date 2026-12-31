@@ -1,10 +1,11 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using ByteTools_Modding_Engine.Engine;
 using ByteTools_Modding_Engine.Helpers;
 using ByteTools_Modding_Engine.Models;
@@ -14,6 +15,13 @@ namespace ByteTools_Modding_Engine.Core
     public static class ProfileManager
     {
         private static readonly object IoLock = new();
+        private const long MaxProfileBytes = 50L * 1024 * 1024;
+        private static readonly HashSet<string> ReservedDeviceNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "CON", "PRN", "AUX", "NUL",
+            "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+            "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+        };
 
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
@@ -23,7 +31,6 @@ namespace ByteTools_Modding_Engine.Core
 
         public static string GetProfilePath(string executableName)
         {
-            Directory.CreateDirectory(AppSettings.ProfilesDirectory);
             string safe = SanitizeName(executableName);
             return Path.Combine(AppSettings.ProfilesDirectory, $"{safe}.json");
         }
@@ -42,6 +49,9 @@ namespace ByteTools_Modding_Engine.Core
 
                     try
                     {
+                        if (new FileInfo(path).Length > MaxProfileBytes)
+                            throw new InvalidDataException($"Profile exceeds {MaxProfileBytes / (1024 * 1024)} MB limit.");
+
                         string json = File.ReadAllText(path);
                         GameCheatProfile? loaded = JsonSerializer.Deserialize<GameCheatProfile>(json, JsonOptions);
                         if (loaded is not null)
@@ -56,10 +66,13 @@ namespace ByteTools_Modding_Engine.Core
                             NormalizeEntries(loaded.Entries);
                             return loaded;
                         }
+
+                        BackupCorruptProfile(path);
                     }
                     catch (Exception ex)
                     {
                         ExceptionHandler.LogError(ex);
+                        BackupCorruptProfile(path);
                     }
                 }
             }
@@ -117,9 +130,10 @@ namespace ByteTools_Modding_Engine.Core
                     profile.Entries ??= new List<WatchEntry>();
                     NormalizeEntries(profile.Entries);
 
-                    string path = GetProfilePath(profile.ExecutableName);
+                    GameCheatProfile snapshot = SnapshotProfile(profile);
+                    string path = GetProfilePath(snapshot.ExecutableName);
                     string tmp = path + ".tmp";
-                    string json = JsonSerializer.Serialize(profile, JsonOptions);
+                    string json = JsonSerializer.Serialize(snapshot, JsonOptions);
                     File.WriteAllText(tmp, json);
                     File.Move(tmp, path, overwrite: true);
                 }
@@ -134,36 +148,84 @@ namespace ByteTools_Modding_Engine.Core
             GameCheatProfile profile,
             MemoryProcess process,
             AobScanner aobScanner,
-            PointerClimber pointerClimber)
+            PointerClimber pointerClimber,
+            UnrealReflectionEngine? ueReflection = null,
+            UnityReflectionEngine? unityReflection = null)
         {
+            return ResolveProfileOnAttach(
+                profile, process, aobScanner, pointerClimber,
+                ueReflection, unityReflection, out _, out _);
+        }
+
+        public static int ResolveProfileOnAttach(
+            GameCheatProfile profile,
+            MemoryProcess process,
+            AobScanner aobScanner,
+            PointerClimber pointerClimber,
+            UnrealReflectionEngine? ueReflection,
+            UnityReflectionEngine? unityReflection,
+            out int reflectionHealedCount,
+            out bool anyOffsetsUpdated,
+            CancellationToken ct = default)
+        {
+            reflectionHealedCount = 0;
+            anyOffsetsUpdated = false;
             if (!process.IsAttached || profile.Entries.Count == 0) return 0;
 
             int resolvedCount = 0;
 
-            for (int i = 0; i < profile.Entries.Count; i++)
+            for (int i = 0; i < profile.Entries.Count && !ct.IsCancellationRequested; i++)
             {
                 WatchEntry entry = profile.Entries[i];
+                bool hasReflection;
+                bool isBitField;
+                byte bitMask;
+                List<PointerChain> chainsCopy;
+                AobSignature? aobSig;
+
                 lock (entry.SyncRoot)
                 {
-                    if (entry.PointerChains.Count > 0 || entry.AobSignature is not null || entry.CodeHook is not null)
-                        entry.CurrentAddress = 0;
+                    hasReflection = entry.HasAnchoredReflectionPath;
+                    isBitField = entry.IsBitField;
+                    bitMask = entry.BitMask;
+                    chainsCopy = entry.PointerChains.Count > 0
+                        ? new List<PointerChain>(entry.PointerChains)
+                        : new List<PointerChain>();
+                    aobSig = entry.AobSignature;
+                    bool hasHook = entry.CodeHook is not null && !string.IsNullOrWhiteSpace(entry.CodeHook.Pattern);
+                    bool hasAob = aobSig is not null && !string.IsNullOrWhiteSpace(aobSig.Pattern);
+                    bool isPortable = hasReflection || chainsCopy.Count > 0 || hasAob || hasHook;
+
+                    entry.CurrentAddress = 0;
                     entry.FreezePausedByWatchdog = false;
+                    if (!isPortable)
+                        entry.Frozen = false;
                 }
 
-                if (entry.IsBitField && entry.PointerChains.Count > 0)
+                if (hasReflection &&
+                    TryHealEntryViaReflection(entry, ueReflection, unityReflection, out bool chainChanged))
+                {
+                    resolvedCount++;
+                    reflectionHealedCount++;
+                    if (chainChanged) anyOffsetsUpdated = true;
+                    continue;
+                }
+
+                if (isBitField && chainsCopy.Count > 0)
                 {
                     bool healedBit = false;
-                    for (int c = 0; c < entry.PointerChains.Count; c++)
+                    for (int c = 0; c < chainsCopy.Count; c++)
                     {
-                        if (process.ResolvePointerChain(entry.PointerChains[c], out ulong bitAddr) &&
-                            process.ReadBit(bitAddr, entry.BitMask, out bool liveBit))
+                        PointerChain chain = chainsCopy[c];
+                        if (process.ResolvePointerChain(chain, out ulong bitAddr) &&
+                            process.ReadBit(bitAddr, bitMask, out bool liveBit))
                         {
                             lock (entry.SyncRoot)
                             {
                                 entry.CurrentAddress = bitAddr;
                                 entry.CurrentValue = liveBit ? "1" : "0";
+                                chain.LastValidValue = entry.CurrentValue;
                             }
-                            entry.PointerChains[c].LastValidValue = liveBit ? "1" : "0";
                             resolvedCount++;
                             healedBit = true;
                             break;
@@ -172,15 +234,15 @@ namespace ByteTools_Modding_Engine.Core
                     if (healedBit) continue;
                 }
 
-                if (entry.PointerChains.Count > 0 && pointerClimber.ResolveBestChain(entry))
+                if (chainsCopy.Count > 0 && pointerClimber.ResolveBestChain(entry))
                 {
                     resolvedCount++;
                     continue;
                 }
 
-                if (entry.AobSignature is not null && !string.IsNullOrWhiteSpace(entry.AobSignature.Pattern))
+                if (aobSig is not null && !string.IsNullOrWhiteSpace(aobSig.Pattern))
                 {
-                    if (aobScanner.ResolveSignature(entry.AobSignature, out ulong aobAddr))
+                    if (aobScanner.ResolveSignature(aobSig, out ulong aobAddr, ct))
                     {
                         lock (entry.SyncRoot) entry.CurrentAddress = aobAddr;
                         resolvedCount++;
@@ -189,6 +251,120 @@ namespace ByteTools_Modding_Engine.Core
             }
 
             return resolvedCount;
+        }
+
+        public static bool TryHealEntryViaReflection(
+            WatchEntry entry,
+            UnrealReflectionEngine? ueReflection,
+            UnityReflectionEngine? unityReflection,
+            out bool chainUpdated)
+        {
+            chainUpdated = false;
+            if (!WatchEntry.TryParseAnchoredReflectionPath(entry.ReflectionPath, out string anchorKey, out _))
+                return false;
+
+            if (anchorKey.StartsWith("UNITY:", StringComparison.OrdinalIgnoreCase))
+            {
+                if (unityReflection is null || !unityReflection.IsReady)
+                    return false;
+
+                if (!unityReflection.TryResolveReflectionPath(
+                    entry.ReflectionPath,
+                    out ulong addr,
+                    out UnityTreeNode? node,
+                    out PointerChain? rebuiltChain))
+                    return false;
+
+                lock (entry.SyncRoot)
+                {
+                    entry.CurrentAddress = addr;
+                    entry.FreezePausedByWatchdog = false;
+                    if (node is not null)
+                    {
+                        entry.CurrentValue = node.Kind == UnityFieldKind.Bool
+                            ? (node.ValueText.StartsWith("1", StringComparison.Ordinal) ? "1" : "0")
+                            : node.ValueText;
+                        if (rebuiltChain is not null)
+                            rebuiltChain.LastValidValue = entry.CurrentValue;
+                    }
+                    if (rebuiltChain is not null)
+                        chainUpdated = UpsertSelfHealedChain(entry, rebuiltChain);
+                }
+                return true;
+            }
+
+            if (ueReflection is null || !ueReflection.IsReady)
+                return false;
+
+            if (!ueReflection.TryResolveReflectionPath(
+                entry.ReflectionPath,
+                out ulong ueAddr,
+                out UnrealTreeNode? ueNode,
+                out PointerChain? ueChain))
+                return false;
+
+            lock (entry.SyncRoot)
+            {
+                entry.CurrentAddress = ueAddr;
+                entry.FreezePausedByWatchdog = false;
+
+                if (ueNode is not null)
+                {
+                    if (ueNode.IsPackedBit)
+                    {
+                        if (entry.BitMask != ueNode.BitMask || entry.BitIndex != ueNode.BitIndex)
+                            chainUpdated = true;
+                        entry.BitMask = ueNode.BitMask;
+                        entry.BitIndex = ueNode.BitIndex;
+                        entry.ValueType = ScanValueType.Byte;
+                    }
+                    else if (ueNode.Kind == UnrealPropertyKind.Bool)
+                    {
+                        entry.BitMask = 0;
+                        entry.BitIndex = 0;
+                    }
+
+                    entry.CurrentValue = ueNode.Kind == UnrealPropertyKind.Bool
+                        ? (ueNode.ValueText.StartsWith("1", StringComparison.Ordinal) ? "1" : "0")
+                        : ueNode.ValueText;
+                    if (ueChain is not null)
+                        ueChain.LastValidValue = entry.CurrentValue;
+                }
+
+                if (ueChain is not null)
+                    chainUpdated |= UpsertSelfHealedChain(entry, ueChain);
+            }
+            return true;
+        }
+
+        private static bool UpsertSelfHealedChain(WatchEntry entry, PointerChain fresh)
+        {
+            if (entry.PointerChains.Count > 0)
+            {
+                PointerChain cur = entry.PointerChains[0];
+                bool identical =
+                    string.Equals(cur.AnchorKey, fresh.AnchorKey, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(cur.ModuleName, fresh.ModuleName, StringComparison.OrdinalIgnoreCase) &&
+                    cur.BaseOffset == fresh.BaseOffset &&
+                    cur.Offsets.Length == fresh.Offsets.Length &&
+                    cur.Offsets.SequenceEqual(fresh.Offsets);
+
+                if (identical)
+                {
+                    cur.ResolvedAddress = fresh.ResolvedAddress;
+                    cur.LastValidValue = fresh.LastValidValue;
+                    return false;
+                }
+
+                if (!string.IsNullOrWhiteSpace(fresh.AnchorKey))
+                {
+                    entry.PointerChains.RemoveAll(c =>
+                        string.Equals(c.AnchorKey, fresh.AnchorKey, StringComparison.OrdinalIgnoreCase));
+                }
+            }
+
+            entry.PointerChains.Insert(0, fresh);
+            return true;
         }
 
         public static List<GameCheatProfile> LoadAllProfiles()
@@ -203,6 +379,7 @@ namespace ByteTools_Modding_Engine.Core
                     {
                         try
                         {
+                            if (new FileInfo(file).Length > MaxProfileBytes) continue;
                             string json = File.ReadAllText(file);
                             GameCheatProfile? p = JsonSerializer.Deserialize<GameCheatProfile>(json, JsonOptions);
                             if (p is not null)
@@ -213,7 +390,10 @@ namespace ByteTools_Modding_Engine.Core
                                 profiles.Add(p);
                             }
                         }
-                        catch { }
+                        catch (Exception ex)
+                        {
+                            ExceptionHandler.LogError(ex);
+                        }
                     }
                 }
                 catch (Exception ex)
@@ -293,6 +473,76 @@ namespace ByteTools_Modding_Engine.Core
             }
         }
 
+        private static void BackupCorruptProfile(string path)
+        {
+            try
+            {
+                if (!File.Exists(path)) return;
+                string bak = $"{path}.corrupt.{DateTime.UtcNow:yyyyMMddHHmmss}.bak";
+                File.Move(path, bak, overwrite: true);
+            }
+            catch (Exception ex)
+            {
+                ExceptionHandler.LogError(ex);
+            }
+        }
+
+        private static GameCheatProfile SnapshotProfile(GameCheatProfile profile)
+        {
+            var copy = new GameCheatProfile
+            {
+                Format = profile.Format,
+                FormatVersion = profile.FormatVersion,
+                GameName = profile.GameName,
+                ExecutableName = profile.ExecutableName,
+                ExecutableHash = profile.ExecutableHash,
+                Author = profile.Author,
+                TableVersion = profile.TableVersion,
+                Description = profile.Description,
+                EngineType = profile.EngineType,
+                LastPlayedUtc = profile.LastPlayedUtc,
+                RootAnchors = new List<RootAnchorSignature>(profile.RootAnchors),
+                Entries = new List<WatchEntry>(profile.Entries.Count)
+            };
+
+            for (int i = 0; i < profile.Entries.Count; i++)
+            {
+                WatchEntry e = profile.Entries[i];
+                lock (e.SyncRoot)
+                {
+                    copy.Entries.Add(new WatchEntry
+                    {
+                        Id = e.Id,
+                        Group = e.Group,
+                        Label = e.Label,
+                        Notes = e.Notes,
+                        ValueType = e.ValueType,
+                        BitMask = e.BitMask,
+                        BitIndex = e.BitIndex,
+                        CurrentAddress = e.CurrentAddress,
+                        Frozen = e.Frozen,
+                        FrozenValue = e.FrozenValue,
+                        CurrentValue = e.CurrentValue,
+                        MinSanity = e.MinSanity,
+                        MaxSanity = e.MaxSanity,
+                        Hotkey = e.Hotkey,
+                        HotkeyAction = e.HotkeyAction,
+                        HotkeyStep = e.HotkeyStep,
+                        ReflectionPath = e.ReflectionPath,
+                        CeScript = e.CeScript,
+                        PointerChains = new List<PointerChain>(e.PointerChains),
+                        AobSignature = e.AobSignature,
+                        CodeHook = e.CodeHook,
+                        Verified = e.Verified,
+                        RequiresApproval = e.RequiresApproval,
+                        LastUpdatedUtc = e.LastUpdatedUtc
+                    });
+                }
+            }
+
+            return copy;
+        }
+
         private static string SanitizeName(string raw)
         {
             string trimmed = raw.Trim();
@@ -300,8 +550,10 @@ namespace ByteTools_Modding_Engine.Core
                 trimmed = trimmed[..^4];
 
             char[] invalid = Path.GetInvalidFileNameChars();
-            string clean = string.Concat(trimmed.Where(c => !invalid.Contains(c))).Trim();
-            return string.IsNullOrWhiteSpace(clean) ? "unknown_game" : clean.ToLowerInvariant();
+            string clean = string.Concat(trimmed.Where(c => !invalid.Contains(c))).Trim().TrimEnd('.');
+            if (string.IsNullOrWhiteSpace(clean)) return "unknown_game";
+            if (ReservedDeviceNames.Contains(clean)) clean = "_" + clean;
+            return clean.ToLowerInvariant();
         }
     }
 }

@@ -1,7 +1,8 @@
-﻿#pragma warning disable WFO1000
+#pragma warning disable WFO1000
 #nullable enable
 
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
@@ -32,7 +33,7 @@ namespace ByteTools_Modding_Engine.UI
 
     public class BTPanel : ContainerControl
     {
-        private string _headerTitle = "MODULE";
+        private string _headerTitle = "Module";
         [Category("ByteTools")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public string HeaderTitle
@@ -64,7 +65,7 @@ namespace ByteTools_Modding_Engine.UI
             }
         }
 
-        private int _chamferSize = 8;
+        private int _chamferSize = 6;
         [Category("ByteTools")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public int ChamferSize
@@ -94,69 +95,43 @@ namespace ByteTools_Modding_Engine.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
-            Rectangle card = new(0, 1, Width - 1, Height - 6);
-            int radius = Math.Max(6, _chamferSize);
-
-            using (GraphicsPath shOuter = BTGeometry.CreateRoundedRectPath(new Rectangle(1, 5, Width - 2, Height - 6), radius + 1))
-            using (SolidBrush sbOuter = new(Color.FromArgb(65, 0, 0, 0)))
-                g.FillPath(sbOuter, shOuter);
-
-            using (GraphicsPath shInner = BTGeometry.CreateRoundedRectPath(new Rectangle(1, 3, Width - 2, Height - 6), radius))
-            using (SolidBrush sbInner = new(BTPalette.Shadow))
-                g.FillPath(sbInner, shInner);
+            Rectangle card = new(0, 0, Width - 1, Height - 4);
+            int radius = Math.Clamp(_chamferSize, 4, 8);
 
             using GraphicsPath path = BTGeometry.CreateRoundedRectPath(card, radius);
-            using (LinearGradientBrush bodyGrad = new(card, BTPalette.SurfaceTop, BTPalette.Surface, LinearGradientMode.Vertical))
-                g.FillPath(bodyGrad, path);
+            using (SolidBrush bodyBg = new(BTPalette.Surface))
+                g.FillPath(bodyBg, path);
 
             if (_showHeader)
             {
-                const int headerH = 31;
+                const int headerH = 32;
                 GraphicsState st = g.Save();
                 g.SetClip(path);
 
-                Rectangle hdrRect = new(card.X, card.Y, card.Width, headerH);
-                using (LinearGradientBrush hdrGrad = new(hdrRect, BTPalette.SurfaceElevated, BTPalette.SurfaceTop, LinearGradientMode.Vertical))
-                    g.FillRectangle(hdrGrad, hdrRect);
-
-                Rectangle washRect = new(card.X, card.Y, Math.Min(180, card.Width / 2), headerH);
-                using (LinearGradientBrush wash = new(washRect, Color.FromArgb(26, BTPalette.ScarletRed), Color.Transparent, LinearGradientMode.Horizontal))
-                    g.FillRectangle(wash, washRect);
-
-                using (LinearGradientBrush tabGrad = new(
-                    new Rectangle(card.X, card.Y + 6, 3, headerH - 12),
-                    BTPalette.ScarletRed, BTPalette.Magenta, LinearGradientMode.Vertical))
-                    g.FillRectangle(tabGrad, card.X, card.Y + 6, 3, headerH - 12);
-
                 using (Pen div = new(BTPalette.Line, 1f))
-                    g.DrawLine(div, card.X, card.Y + headerH, card.Right, card.Y + headerH);
+                    g.DrawLine(div, card.X + 1, card.Y + headerH, card.Right - 1, card.Y + headerH);
 
-                int fadeW = Math.Max(70, card.Width / 3);
-                using (LinearGradientBrush accentFade = new(
-                    new Rectangle(card.X, card.Y + headerH, fadeW, 1),
-                    Color.FromArgb(165, BTPalette.ScarletRed), Color.Transparent, LinearGradientMode.Horizontal))
-                    g.FillRectangle(accentFade, card.X, card.Y + headerH, fadeW, 1);
-
-                using Font hdrFont = new("Consolas", 8.5f, FontStyle.Bold);
-                BTGeometry.DrawText(g, _headerTitle.ToUpperInvariant(), hdrFont,
-                    new Rectangle(card.X + 14, card.Y, card.Width - 28, headerH), BTPalette.Text,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                using Font hdrFont = new("Segoe UI", 8.75f, FontStyle.Bold);
+                int metaReserve = 0;
 
                 if (!string.IsNullOrWhiteSpace(_headerMeta))
                 {
-                    using Font metaFont = new("Consolas", 7.75f, FontStyle.Regular);
+                    using Font metaFont = new("Segoe UI", 8f, FontStyle.Regular);
+                    Size mSz = TextRenderer.MeasureText(g, _headerMeta, metaFont, new Size(card.Width / 2, headerH), TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+                    metaReserve = Math.Min(card.Width / 2, mSz.Width + 12);
                     BTGeometry.DrawText(g, _headerMeta, metaFont,
-                        new Rectangle(card.X + 14, card.Y, card.Width - 28, headerH), BTPalette.TextSub,
-                        TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                        new Rectangle(card.Right - metaReserve - 12, card.Y, metaReserve, headerH), BTPalette.TextDim,
+                        TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
                 }
+
+                BTGeometry.DrawText(g, _headerTitle, hdrFont,
+                    new Rectangle(card.X + 12, card.Y, Math.Max(20, card.Width - 24 - metaReserve), headerH), BTPalette.Text,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
 
                 g.Restore(st);
             }
 
-            using (Pen topHighlight = new(BTPalette.Specular, 1f))
-                g.DrawLine(topHighlight, card.X + radius, card.Y + 1, card.Right - radius, card.Y + 1);
-
-            using Pen border = new(BTPalette.LineStrong, 1f);
+            using Pen border = new(BTPalette.Line, 1f);
             g.DrawPath(border, path);
         }
     }
@@ -189,6 +164,26 @@ namespace ByteTools_Modding_Engine.UI
             set { _subLabel = value; Invalidate(); }
         }
 
+        private bool _showSubLabel;
+        [Category("ByteTools")]
+        [DefaultValue(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+        public bool ShowSubLabel
+        {
+            get => _showSubLabel;
+            set { _showSubLabel = value; Invalidate(); }
+        }
+
+        private BTIcon _icon = BTIcon.None;
+        [Category("ByteTools")]
+        [DefaultValue(BTIcon.None)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+        public BTIcon Icon
+        {
+            get => _icon;
+            set { _icon = value; Invalidate(); }
+        }
+
         [Category("ByteTools")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public bool Selected
@@ -210,7 +205,7 @@ namespace ByteTools_Modding_Engine.UI
                      ControlStyles.SupportsTransparentBackColor, true);
             BackColor = Color.Transparent;
             Font = new Font("Segoe UI", 9f, FontStyle.Bold);
-            Size = new Size(192, 48);
+            Size = new Size(192, 46);
             Cursor = Cursors.Hand;
         }
 
@@ -242,6 +237,24 @@ namespace ByteTools_Modding_Engine.UI
             }
         }
 
+        private string ResolveGlyph()
+        {
+            if (_icon != BTIcon.None)
+                return BTButton.GetGlyphForIcon(_icon);
+
+            return _code switch
+            {
+                "01" => "\uE721", // Search & Easy Finder
+                "02" => "\uE8FD", // Cheat Table
+                "03" => "\uE890", // Dissector
+                "04" => "\uE943", // Code Lab
+                "05" => "\uE71B", // Pointers & AOB
+                "06" => "\uE896", // Dumper
+                "07" => "\uE713", // Settings
+                _ => string.Empty
+            };
+        }
+
         protected override void OnMouseEnter(EventArgs e) { _hovered = true; Invalidate(); base.OnMouseEnter(e); }
         protected override void OnMouseLeave(EventArgs e) { _hovered = false; Invalidate(); base.OnMouseLeave(e); }
         protected override void OnClick(EventArgs e) { Selected = true; base.OnClick(e); }
@@ -254,63 +267,53 @@ namespace ByteTools_Modding_Engine.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
-            Rectangle rect = new(0, 1, Width - 1, Height - 3);
-            using GraphicsPath p = BTGeometry.CreateRoundedRectPath(rect, 7);
+            int vPad = _showSubLabel ? 2 : 3;
+            Rectangle rect = new(0, vPad, Width - 1, Height - (vPad * 2));
+            using GraphicsPath p = BTGeometry.CreateRoundedRectPath(rect, 6);
 
             if (_selected)
             {
-                using LinearGradientBrush grad = new(rect, Color.FromArgb(74, BTPalette.ScarletRed), Color.FromArgb(18, BTPalette.SurfaceElevated), LinearGradientMode.Horizontal);
-                g.FillPath(grad, p);
+                using SolidBrush bg = new(BTPalette.SurfaceElevated);
+                g.FillPath(bg, p);
 
-                using (Pen topSpec = new(Color.FromArgb(40, 255, 255, 255), 1f))
-                    g.DrawLine(topSpec, rect.X + 7, rect.Y + 1, rect.Right - 7, rect.Y + 1);
-
-                using Pen pen = new(Color.FromArgb(145, BTPalette.ScarletRed), 1f);
-                g.DrawPath(pen, p);
-
-                Rectangle barRect = new(1, 8, 3, Height - 17);
-                using (SolidBrush glow = new(Color.FromArgb(70, BTPalette.ScarletRed)))
-                    g.FillRectangle(glow, barRect.X, barRect.Y - 1, barRect.Width + 3, barRect.Height + 2);
-
-                using (GraphicsPath bar = BTGeometry.CreateRoundedRectPath(barRect, 2))
-                using (LinearGradientBrush barFill = new(barRect, BTPalette.ScarletRed, BTPalette.Magenta, LinearGradientMode.Vertical))
-                    g.FillPath(barFill, bar);
+                Rectangle barRect = new(0, rect.Y + 9, 3, Math.Max(8, rect.Height - 18));
+                using GraphicsPath bar = BTGeometry.CreateRoundedRectPath(barRect, 2);
+                using SolidBrush barFill = new(BTPalette.ScarletRed);
+                g.FillPath(barFill, bar);
             }
             else if (_hovered)
             {
-                using LinearGradientBrush hGrad = new(rect, BTPalette.SurfaceTop, BTPalette.Surface, LinearGradientMode.Vertical);
-                g.FillPath(hGrad, p);
-                using Pen pen = new(BTPalette.LineStrong, 1f);
-                g.DrawPath(pen, p);
+                using SolidBrush hBg = new(BTPalette.Surface);
+                g.FillPath(hBg, p);
             }
 
-            Rectangle pill = new(11, (Height - 22) / 2, 24, 22);
-            using (GraphicsPath pp = BTGeometry.CreateRoundedRectPath(pill, 5))
-            using (SolidBrush pb = new(_selected ? Color.FromArgb(64, BTPalette.ScarletRed) : BTPalette.InputBg))
-            using (Pen ppen = new(_selected ? Color.FromArgb(175, BTPalette.ScarletRed) : BTPalette.Line, 1f))
+            string glyph = ResolveGlyph();
+            int textX = 14;
+            if (!string.IsNullOrEmpty(glyph))
             {
-                g.FillPath(pb, pp);
-                g.DrawPath(ppen, pp);
+                using Font iconFont = new(BTButton.IconFontFamily, 10.5f, FontStyle.Regular);
+                Color iconCol = _selected ? BTPalette.ScarletRed : (_hovered ? BTPalette.Text : BTPalette.TextDim);
+                BTGeometry.DrawText(g, glyph, iconFont,
+                    new Rectangle(12, rect.Y, 20, rect.Height), iconCol,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                textX = 39;
             }
-
-            using Font codeFont = new("Consolas", 8f, FontStyle.Bold);
-            Color codeCol = _selected ? Color.FromArgb(255, 145, 154) : (_hovered ? BTPalette.Text : BTPalette.TextDim);
-            BTGeometry.DrawText(g, _code, codeFont, pill, codeCol,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
 
             Color txtCol = _selected ? BTPalette.Text : (_hovered ? BTPalette.Text : BTPalette.TextSub);
-            if (string.IsNullOrWhiteSpace(_subLabel))
+            if (!_showSubLabel || string.IsNullOrWhiteSpace(_subLabel))
             {
-                BTGeometry.DrawText(g, Text, Font, new Rectangle(42, 0, Width - 48, Height), txtCol,
+                using Font lblFont = new("Segoe UI", 9.25f, _selected ? FontStyle.Bold : FontStyle.Regular);
+                BTGeometry.DrawText(g, Text, lblFont, new Rectangle(textX, rect.Y, Width - textX - 10, rect.Height), txtCol,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
             }
             else
             {
-                BTGeometry.DrawText(g, Text, Font, new Rectangle(42, 6, Width - 48, 18), txtCol,
+                using Font lblFont = new("Segoe UI", 8.75f, _selected ? FontStyle.Bold : FontStyle.Regular);
+                BTGeometry.DrawText(g, Text, lblFont, new Rectangle(textX, rect.Y + 4, Width - textX - 10, 17), txtCol,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
-                using Font subFont = new("Segoe UI", 7.5f, FontStyle.Regular);
-                BTGeometry.DrawText(g, _subLabel, subFont, new Rectangle(42, 24, Width - 48, 16),
-                    _selected ? BTPalette.TextSub : BTPalette.TextDim,
+                using Font subFont = new("Segoe UI", 7.25f, FontStyle.Regular);
+                BTGeometry.DrawText(g, _subLabel, subFont, new Rectangle(textX, rect.Y + 21, Width - textX - 10, 15),
+                    BTPalette.TextDim,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
             }
         }
@@ -351,8 +354,10 @@ namespace ByteTools_Modding_Engine.UI
         Heart,
         Star,
         Info,
-        Globe
+        Globe,
+        Settings
     }
+
     [DefaultEvent("Click")]
     public class BTButton : Control
     {
@@ -368,7 +373,7 @@ namespace ByteTools_Modding_Engine.UI
             set { _tone = value; Invalidate(); }
         }
 
-        private int _chamferSize = 6;
+        private int _chamferSize = 5;
         [Category("ByteTools")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public int ChamferSize
@@ -390,6 +395,7 @@ namespace ByteTools_Modding_Engine.UI
                 _linkedPanel = value;
                 if (_selected && _linkedPanel is not null)
                     ActivateLinkedPanel();
+                Invalidate();
             }
         }
 
@@ -441,7 +447,7 @@ namespace ByteTools_Modding_Engine.UI
             base.OnClick(e);
         }
 
-        private static readonly string IconFontFamily = ResolveIconFontFamily();
+        internal static readonly string IconFontFamily = ResolveIconFontFamily();
 
         private BTIcon _icon = BTIcon.None;
         [Category("ByteTools")]
@@ -458,7 +464,7 @@ namespace ByteTools_Modding_Engine.UI
             }
         }
 
-        private string GetIconGlyph() => _icon switch
+        internal static string GetGlyphForIcon(BTIcon icon) => icon switch
         {
             BTIcon.Refresh => "\uE72C",
             BTIcon.Save => "\uE74E",
@@ -493,6 +499,7 @@ namespace ByteTools_Modding_Engine.UI
             BTIcon.Star => "\uE734",
             BTIcon.Info => "\uE946",
             BTIcon.Globe => "\uE774",
+            BTIcon.Settings => "\uE713",
             _ => string.Empty
         };
 
@@ -534,92 +541,63 @@ namespace ByteTools_Modding_Engine.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
-            int yShift = (_pressed && Enabled) ? 1 : 0;
-            Rectangle rect = new(0, yShift, Width - 1, Height - 3);
-            int radius = Math.Max(5, _chamferSize);
+            if (_linkedPanel is not null)
+            {
+                PaintTabButton(g);
+                return;
+            }
+
+            int yShift = (_pressed && Enabled && _tone != BTButtonTone.Ghost) ? 1 : 0;
+            Rectangle rect = new(0, yShift, Width - 1, Height - 2);
+            int radius = Math.Clamp(_chamferSize, 4, 14);
             using GraphicsPath path = BTGeometry.CreateRoundedRectPath(rect, radius);
 
-            Color topCol;
-            Color botCol;
+            Color fill;
             Color border;
             Color fg;
-            Color glowCol = Color.Transparent;
-            bool showSpecular = true;
 
             if (!Enabled)
             {
-                topCol = BTPalette.Rail;
-                botCol = BTPalette.InputBg;
+                fill = BTPalette.SurfaceTop;
                 border = BTPalette.Line;
                 fg = BTPalette.TextDim;
-                showSpecular = false;
             }
             else
             {
                 switch (_tone)
                 {
                     case BTButtonTone.Primary:
-                        topCol = _pressed ? Color.FromArgb(148, 26, 40) : (_hovered ? Color.FromArgb(240, 74, 88) : Color.FromArgb(212, 46, 62));
-                        botCol = _pressed ? Color.FromArgb(112, 18, 30) : (_hovered ? Color.FromArgb(188, 36, 52) : Color.FromArgb(156, 26, 40));
-                        border = _hovered ? Color.FromArgb(255, 120, 130) : Color.FromArgb(232, 76, 90);
+                        fill = _pressed ? BTPalette.ScarletRedDim : (_hovered ? BTPalette.ScarletRedHover : BTPalette.ScarletRed);
+                        border = fill;
                         fg = Color.White;
-                        if (_hovered && !_pressed) glowCol = Color.FromArgb(46, BTPalette.ScarletRed);
                         break;
                     case BTButtonTone.Success:
-                        topCol = _pressed ? Color.FromArgb(20, 72, 46) : (_hovered ? Color.FromArgb(38, 134, 86) : Color.FromArgb(24, 68, 46));
-                        botCol = _pressed ? Color.FromArgb(14, 54, 34) : (_hovered ? Color.FromArgb(26, 98, 62) : BTPalette.EmeraldTint);
-                        border = _hovered ? BTPalette.Emerald : Color.FromArgb(175, BTPalette.Emerald);
+                        fill = _pressed ? Color.FromArgb(24, 96, 62) : (_hovered ? Color.FromArgb(30, 122, 78) : BTPalette.EmeraldTint);
+                        border = _hovered ? BTPalette.Emerald : Color.FromArgb(95, BTPalette.Emerald);
                         fg = _hovered ? Color.White : BTPalette.Emerald;
-                        if (_hovered && !_pressed) glowCol = Color.FromArgb(42, BTPalette.Emerald);
                         break;
                     case BTButtonTone.Danger:
-                        topCol = _pressed ? Color.FromArgb(110, 24, 34) : (_hovered ? Color.FromArgb(178, 40, 56) : Color.FromArgb(66, 24, 30));
-                        botCol = _pressed ? Color.FromArgb(84, 18, 26) : (_hovered ? Color.FromArgb(132, 28, 40) : BTPalette.DangerTint);
-                        border = _hovered ? BTPalette.Danger : Color.FromArgb(170, BTPalette.Danger);
-                        fg = _hovered ? Color.White : Color.FromArgb(246, 126, 136);
-                        if (_hovered && !_pressed) glowCol = Color.FromArgb(42, BTPalette.Danger);
+                        fill = _pressed ? BTPalette.ScarletRedDim : (_hovered ? BTPalette.ScarletRed : BTPalette.DangerTint);
+                        border = _hovered ? BTPalette.ScarletRed : Color.FromArgb(100, BTPalette.Danger);
+                        fg = _hovered ? Color.White : Color.FromArgb(244, 134, 144);
                         break;
                     case BTButtonTone.Ghost:
-                        topCol = _pressed ? BTPalette.InputBg : (_hovered ? BTPalette.SurfaceElevated : Color.Transparent);
-                        botCol = _pressed ? BTPalette.InputBg : (_hovered ? BTPalette.SurfaceTop : Color.Transparent);
-                        border = _hovered ? BTPalette.LineStrong : Color.FromArgb(95, BTPalette.LineStrong);
+                        fill = _pressed ? BTPalette.SurfaceTop : (_hovered ? BTPalette.SurfaceElevated : Color.Transparent);
+                        border = _hovered ? BTPalette.LineStrong : Color.Transparent;
                         fg = _hovered ? BTPalette.Text : BTPalette.TextSub;
-                        showSpecular = _hovered && !_pressed;
                         break;
                     default:
-                        topCol = _pressed ? BTPalette.InputBg : (_hovered ? BTPalette.SurfaceHover : BTPalette.SurfaceElevated);
-                        botCol = _pressed ? BTPalette.InputBg : (_hovered ? BTPalette.SurfaceElevated : BTPalette.SurfaceTop);
-                        border = _hovered ? Color.FromArgb(195, BTPalette.ScarletRed) : BTPalette.LineStrong;
+                        fill = _pressed ? BTPalette.SurfaceTop : (_hovered ? BTPalette.SurfaceHover : BTPalette.SurfaceElevated);
+                        border = _hovered ? Color.FromArgb(70, 75, 92) : BTPalette.LineStrong;
                         fg = BTPalette.Text;
-                        if (_hovered && !_pressed) glowCol = Color.FromArgb(30, BTPalette.ScarletRed);
                         break;
                 }
             }
 
-            if (Enabled && !_pressed && _tone != BTButtonTone.Ghost)
+            if (fill != Color.Transparent)
             {
-                using GraphicsPath sh = BTGeometry.CreateRoundedRectPath(new Rectangle(0, 2, Width - 1, Height - 3), radius);
-                using SolidBrush sb = new(Color.FromArgb(95, 0, 0, 0));
-                g.FillPath(sb, sh);
-            }
-
-            if (topCol != Color.Transparent)
-            {
-                using LinearGradientBrush grad = new(rect, topCol, botCol, LinearGradientMode.Vertical);
-                g.FillPath(grad, path);
-            }
-
-            if (glowCol != Color.Transparent)
-            {
-                using Pen glowPen = new(glowCol, 2.2f);
-                g.DrawPath(glowPen, path);
-            }
-
-            if (showSpecular && !_pressed)
-            {
-                Color spec = _tone == BTButtonTone.Primary ? Color.FromArgb(68, 255, 255, 255) : BTPalette.Specular;
-                using Pen sp = new(spec, 1f);
-                g.DrawLine(sp, rect.X + radius, rect.Y + 1, rect.Right - radius, rect.Y + 1);
+                using SolidBrush b = new(fill);
+                g.FillPath(b, path);
             }
 
             if (border != Color.Transparent)
@@ -628,9 +606,39 @@ namespace ByteTools_Modding_Engine.UI
                 g.DrawPath(p, path);
             }
 
-           Rectangle contentRect = new(8, yShift, Width - 16, Height - 2);
-            string glyph = GetIconGlyph();
+            DrawContent(g, new Rectangle(8, yShift, Width - 16, Height - 2), fg, fg);
+        }
 
+        private void PaintTabButton(Graphics g)
+        {
+            bool active = _selected || _tone == BTButtonTone.Primary;
+            Rectangle rect = new(0, 1, Width - 1, Height - 3);
+            using GraphicsPath path = BTGeometry.CreateRoundedRectPath(rect, 5);
+
+            if (active)
+            {
+                using SolidBrush bg = new(BTPalette.SurfaceElevated);
+                g.FillPath(bg, path);
+
+                int barInset = Math.Min(10, Width / 6);
+                Rectangle bar = new(barInset, rect.Bottom - 2, Math.Max(8, Width - (barInset * 2) - 1), 2);
+                using SolidBrush accent = new(BTPalette.ScarletRed);
+                g.FillRectangle(accent, bar);
+            }
+            else if (_hovered)
+            {
+                using SolidBrush bg = new(BTPalette.Surface);
+                g.FillPath(bg, path);
+            }
+
+            Color fg = active ? BTPalette.Text : (_hovered ? BTPalette.Text : BTPalette.TextSub);
+            Color iconCol = active ? BTPalette.ScarletRed : (_hovered ? BTPalette.TextSub : BTPalette.TextDim);
+            DrawContent(g, new Rectangle(8, 0, Width - 16, Height - 2), fg, iconCol);
+        }
+
+        private void DrawContent(Graphics g, Rectangle contentRect, Color fg, Color iconCol)
+        {
+            string glyph = GetGlyphForIcon(_icon);
             if (string.IsNullOrEmpty(glyph))
             {
                 BTGeometry.DrawText(g, Text, Font, contentRect, fg,
@@ -638,18 +646,18 @@ namespace ByteTools_Modding_Engine.UI
                 return;
             }
 
-            using var iconFont = new Font(IconFontFamily, Font.Size + 1.25f, FontStyle.Regular);
+            using var iconFont = new Font(IconFontFamily, Font.Size + 1f, FontStyle.Regular);
             TextFormatFlags measureFlags = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
             Size iconSize = TextRenderer.MeasureText(g, glyph, iconFont, new Size(int.MaxValue, int.MaxValue), measureFlags);
 
             if (string.IsNullOrEmpty(Text))
             {
-                BTGeometry.DrawText(g, glyph, iconFont, contentRect, fg,
+                BTGeometry.DrawText(g, glyph, iconFont, contentRect, iconCol,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
                 return;
             }
 
-            const int gap = 5;
+            const int gap = 6;
             Size textSize = TextRenderer.MeasureText(g, Text, Font, new Size(Math.Max(1, contentRect.Width - iconSize.Width - gap), contentRect.Height), measureFlags);
             int totalW = Math.Min(contentRect.Width, iconSize.Width + gap + textSize.Width);
             int startX = contentRect.X + Math.Max(0, (contentRect.Width - totalW) / 2);
@@ -657,7 +665,7 @@ namespace ByteTools_Modding_Engine.UI
             Rectangle iconRect = new(startX, contentRect.Y, iconSize.Width, contentRect.Height);
             Rectangle textRect = new(startX + iconSize.Width + gap, contentRect.Y, Math.Max(1, contentRect.Right - (startX + iconSize.Width + gap)), contentRect.Height);
 
-            BTGeometry.DrawText(g, glyph, iconFont, iconRect, fg,
+            BTGeometry.DrawText(g, glyph, iconFont, iconRect, iconCol,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             BTGeometry.DrawText(g, Text, Font, textRect, fg,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
@@ -724,8 +732,8 @@ namespace ByteTools_Modding_Engine.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
-            int switchW = 40;
-            int switchH = 20;
+            const int switchW = 36;
+            const int switchH = 19;
             int sy = Math.Max(0, (Height - switchH) / 2);
             Rectangle track = new(0, sy, switchW, switchH);
 
@@ -733,14 +741,12 @@ namespace ByteTools_Modding_Engine.UI
             {
                 if (_checked)
                 {
-                    using LinearGradientBrush bg = new(track, BTPalette.ScarletRed, BTPalette.ScarletRedDim, LinearGradientMode.Horizontal);
+                    using SolidBrush bg = new(Color.FromArgb(204, 48, 64));
                     g.FillPath(bg, tp);
-                    using Pen border = new(Color.FromArgb(215, BTPalette.ScarletRed), 1f);
-                    g.DrawPath(border, tp);
                 }
                 else
                 {
-                    using SolidBrush bg = new(BTPalette.InputBg);
+                    using SolidBrush bg = new(BTPalette.SurfaceElevated);
                     g.FillPath(bg, tp);
                     using Pen border = new(BTPalette.LineStrong, 1f);
                     g.DrawPath(border, tp);
@@ -750,9 +756,6 @@ namespace ByteTools_Modding_Engine.UI
             int knobSize = switchH - 6;
             int kx = _checked ? (switchW - knobSize - 3) : 3;
             int ky = sy + 3;
-
-            using (SolidBrush kShadow = new(Color.FromArgb(100, 0, 0, 0)))
-                g.FillEllipse(kShadow, kx, ky + 1, knobSize, knobSize);
 
             using (SolidBrush knob = new(_checked ? Color.White : BTPalette.TextSub))
                 g.FillEllipse(knob, kx, ky, knobSize, knobSize);
@@ -798,8 +801,8 @@ namespace ByteTools_Modding_Engine.UI
             {
                 _useMonospace = value;
                 Inner.Font = _useMonospace
-                    ? new Font("Consolas", 9.5f, FontStyle.Regular)
-                    : new Font("Segoe UI", 9.25f, FontStyle.Regular);
+                    ? new Font("Consolas", 9.25f, FontStyle.Regular)
+                    : new Font("Segoe UI", 9f, FontStyle.Regular);
                 LayoutInner();
             }
         }
@@ -814,7 +817,7 @@ namespace ByteTools_Modding_Engine.UI
             set { Inner.Text = value; base.Text = value; }
         }
 
-        protected override Size DefaultSize => new(220, 34);
+        protected override Size DefaultSize => new(220, 32);
 
         public BTTextBox()
         {
@@ -828,7 +831,7 @@ namespace ByteTools_Modding_Engine.UI
                 BorderStyle = BorderStyle.None,
                 BackColor = BTPalette.InputBg,
                 ForeColor = BTPalette.Text,
-                Font = new Font("Segoe UI", 9.25f, FontStyle.Regular),
+                Font = new Font("Segoe UI", 9f, FontStyle.Regular),
                 Location = new Point(10, 8)
             };
 
@@ -844,9 +847,7 @@ namespace ByteTools_Modding_Engine.UI
         private void ApplyPlaceholder()
         {
             if (Inner.IsHandleCreated)
-            {
                 SendMessage(Inner.Handle, EM_SETCUEBANNER, 1, _placeholder);
-            }
         }
 
         private void LayoutInner()
@@ -855,6 +856,14 @@ namespace ByteTools_Modding_Engine.UI
             Inner.Width = Math.Max(12, Width - 20);
             Height = Math.Max(32, Inner.Height + 14);
             Inner.Top = Math.Max(4, (Height - Inner.Height) / 2);
+        }
+
+        protected override void OnEnabledChanged(EventArgs e)
+        {
+            base.OnEnabledChanged(e);
+            Inner.BackColor = Enabled ? BTPalette.InputBg : BTPalette.SurfaceTop;
+            Inner.ForeColor = Enabled ? BTPalette.Text : BTPalette.TextDim;
+            Invalidate();
         }
 
         protected override void OnResize(EventArgs e) { LayoutInner(); Invalidate(); base.OnResize(e); }
@@ -868,28 +877,14 @@ namespace ByteTools_Modding_Engine.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             Rectangle rect = new(0, 0, Width - 1, Height - 1);
-            using GraphicsPath path = BTGeometry.CreateRoundedRectPath(rect, 6);
+            using GraphicsPath path = BTGeometry.CreateRoundedRectPath(rect, 5);
 
-            using (SolidBrush bg = new(BTPalette.InputBg))
+            using (SolidBrush bg = new(Enabled ? BTPalette.InputBg : BTPalette.SurfaceTop))
                 g.FillPath(bg, path);
 
-            using (Pen innerTop = new(Color.FromArgb(135, 0, 0, 0), 1f))
-                g.DrawLine(innerTop, 6, 1, Width - 7, 1);
-            using (Pen innerTop2 = new(Color.FromArgb(65, 0, 0, 0), 1f))
-                g.DrawLine(innerTop2, 6, 2, Width - 7, 2);
-
-            if (Inner.Focused)
-            {
-                using Pen glow = new(Color.FromArgb(64, BTPalette.ScarletRed), 2.2f);
-                g.DrawPath(glow, path);
-                using Pen border = new(BTPalette.ScarletRed, 1f);
-                g.DrawPath(border, path);
-            }
-            else
-            {
-                using Pen border = new(BTPalette.LineStrong, 1f);
-                g.DrawPath(border, path);
-            }
+            Color borderCol = !Enabled ? BTPalette.Line : (Inner.Focused ? BTPalette.ScarletRed : BTPalette.LineStrong);
+            using Pen border = new(borderCol, 1f);
+            g.DrawPath(border, path);
         }
     }
 
@@ -918,30 +913,25 @@ namespace ByteTools_Modding_Engine.UI
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            g.Clear(Parent?.BackColor ?? BTPalette.Surface);
+            g.Clear(Parent?.BackColor == Color.Transparent ? BTPalette.Surface : (Parent?.BackColor ?? BTPalette.Surface));
 
             Rectangle rect = new(0, 0, Width - 1, Height - 1);
-            using GraphicsPath path = BTGeometry.CreateRoundedRectPath(rect, 6);
+            using GraphicsPath path = BTGeometry.CreateRoundedRectPath(rect, 5);
 
-            using (SolidBrush bg = new(Enabled ? BTPalette.InputBg : BTPalette.Rail))
+            using (SolidBrush bg = new(Enabled ? BTPalette.InputBg : BTPalette.SurfaceTop))
                 g.FillPath(bg, path);
 
-            if (Enabled)
-            {
-                using Pen innerTop = new(Color.FromArgb(110, 0, 0, 0), 1f);
-                g.DrawLine(innerTop, 6, 1, Width - 7, 1);
-            }
-
-            Color borderCol = !Enabled ? BTPalette.Line : (Focused ? BTPalette.ScarletRed : (_hovered ? BTPalette.ScarletRedDim : BTPalette.LineStrong));
+            Color borderCol = !Enabled ? BTPalette.Line : (Focused ? BTPalette.ScarletRed : (_hovered ? BTPalette.TextDim : BTPalette.LineStrong));
             using (Pen border = new(borderCol, 1f))
                 g.DrawPath(border, path);
 
             string display = SelectedIndex >= 0 ? (GetItemText(SelectedItem) ?? string.Empty) : string.Empty;
-            BTGeometry.DrawText(g, display, Font, new Rectangle(10, 0, Math.Max(10, Width - 34), Height),
+            BTGeometry.DrawText(g, display, Font, new Rectangle(10, 0, Math.Max(10, Width - 32), Height),
                 Enabled ? BTPalette.Text : BTPalette.TextDim,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
 
-            using Pen chevron = new(Enabled ? BTPalette.ScarletRed : BTPalette.TextDim, 1.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+            Color chevCol = !Enabled ? BTPalette.TextDim : (Focused || _hovered ? BTPalette.Text : BTPalette.TextSub);
+            using Pen chevron = new(chevCol, 1.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
             int x = Width - 18;
             int y = Height / 2 - 2;
             g.DrawLine(chevron, x, y, x + 4, y + 4);
@@ -953,13 +943,13 @@ namespace ByteTools_Modding_Engine.UI
             if (e.Index < 0) return;
             bool sel = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
 
-            using (SolidBrush bg = new(sel ? BTPalette.ScarletRedTint : BTPalette.Surface))
+            using (SolidBrush bg = new(sel ? BTPalette.SurfaceElevated : BTPalette.Surface))
                 e.Graphics.FillRectangle(bg, e.Bounds);
 
             if (sel)
             {
                 using SolidBrush marker = new(BTPalette.ScarletRed);
-                e.Graphics.FillRectangle(marker, e.Bounds.X, e.Bounds.Y + 4, 3, e.Bounds.Height - 8);
+                e.Graphics.FillRectangle(marker, e.Bounds.X, e.Bounds.Y + 4, 2, e.Bounds.Height - 8);
             }
 
             string text = GetItemText(Items[e.Index]) ?? string.Empty;
@@ -987,9 +977,9 @@ namespace ByteTools_Modding_Engine.UI
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
                      ControlStyles.SupportsTransparentBackColor, true);
             BackColor = Color.Transparent;
-            Font = new Font("Consolas", 8f, FontStyle.Bold);
+            Font = new Font("Segoe UI", 8f, FontStyle.Bold);
             Size = new Size(110, 26);
-            Text = "READY";
+            Text = "Ready";
         }
 
         protected override void OnTextChanged(EventArgs e) { base.OnTextChanged(e); Invalidate(); }
@@ -1004,17 +994,17 @@ namespace ByteTools_Modding_Engine.UI
 
             (Color fill, Color border, Color fg) = _tone switch
             {
-                BTBadgeTone.ScarletRed => (BTPalette.ScarletRedTint, BTPalette.ScarletRed, Color.FromArgb(248, 124, 134)),
-                BTBadgeTone.Emerald => (BTPalette.EmeraldTint, BTPalette.Emerald, BTPalette.Emerald),
-                BTBadgeTone.Amber => (BTPalette.AmberTint, BTPalette.Amber, BTPalette.Amber),
-                BTBadgeTone.Danger => (BTPalette.DangerTint, BTPalette.Danger, BTPalette.Danger),
-                _ => (BTPalette.SurfaceElevated, BTPalette.LineStrong, BTPalette.TextSub)
+                BTBadgeTone.ScarletRed => (BTPalette.ScarletRedTint, Color.FromArgb(75, BTPalette.ScarletRed), Color.FromArgb(244, 134, 144)),
+                BTBadgeTone.Emerald => (BTPalette.EmeraldTint, Color.FromArgb(75, BTPalette.Emerald), BTPalette.Emerald),
+                BTBadgeTone.Amber => (BTPalette.AmberTint, Color.FromArgb(75, BTPalette.Amber), BTPalette.Amber),
+                BTBadgeTone.Danger => (BTPalette.DangerTint, Color.FromArgb(75, BTPalette.Danger), BTPalette.Danger),
+                _ => (BTPalette.SurfaceTop, BTPalette.Line, BTPalette.TextDim)
             };
 
             Rectangle rect = new(0, 0, Width - 1, Height - 1);
-            using GraphicsPath p = BTGeometry.CreateRoundedRectPath(rect, 6);
+            using GraphicsPath p = BTGeometry.CreateRoundedRectPath(rect, 5);
             using SolidBrush b = new(fill);
-            using Pen pen = new(Color.FromArgb(150, border), 1f);
+            using Pen pen = new(border, 1f);
             g.FillPath(b, p);
             g.DrawPath(pen, p);
 
@@ -1024,13 +1014,13 @@ namespace ByteTools_Modding_Engine.UI
                 using SolidBrush dot = new(fg);
                 g.FillEllipse(dot, 10, dy, 6, 6);
 
-                BTGeometry.DrawText(g, Text.ToUpperInvariant(), Font,
+                BTGeometry.DrawText(g, Text, Font,
                     new Rectangle(20, 0, Width - 26, Height), fg,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
             }
             else
             {
-                BTGeometry.DrawText(g, Text.ToUpperInvariant(), Font, rect, fg,
+                BTGeometry.DrawText(g, Text, Font, rect, fg,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
             }
         }
@@ -1058,7 +1048,7 @@ namespace ByteTools_Modding_Engine.UI
             }
         }
 
-        private string _statusText = "IDLE";
+        private string _statusText = "Ready";
         [Category("ByteTools")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public string StatusText
@@ -1078,7 +1068,7 @@ namespace ByteTools_Modding_Engine.UI
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
                      ControlStyles.SupportsTransparentBackColor, true);
             BackColor = Color.Transparent;
-            Font = new Font("Consolas", 8f, FontStyle.Bold);
+            Font = new Font("Segoe UI", 8.25f, FontStyle.Regular);
             Size = new Size(300, 26);
         }
 
@@ -1134,9 +1124,9 @@ namespace ByteTools_Modding_Engine.UI
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
             Rectangle rect = new(0, 0, Width - 1, Height - 1);
-            using GraphicsPath path = BTGeometry.CreateRoundedRectPath(rect, 6);
+            using GraphicsPath path = BTGeometry.CreateRoundedRectPath(rect, 5);
 
-            using (SolidBrush bg = new(BTPalette.InputBg))
+            using (SolidBrush bg = new(BTPalette.Surface))
                 g.FillPath(bg, path);
 
             if (_value > 0)
@@ -1145,34 +1135,30 @@ namespace ByteTools_Modding_Engine.UI
                 GraphicsState st = g.Save();
                 g.SetClip(path);
 
-                Rectangle fillRect = new(1, 1, fillW, Height - 2);
-                using (LinearGradientBrush bar = new(fillRect, Color.FromArgb(52, BTPalette.ScarletRed), Color.FromArgb(92, BTPalette.ScarletRed), LinearGradientMode.Horizontal))
-                    g.FillRectangle(bar, fillRect);
+                using (SolidBrush bar = new(BTPalette.ScarletRedTint))
+                    g.FillRectangle(bar, 1, 1, fillW, Height - 2);
 
-                using (LinearGradientBrush edge = new(new Rectangle(1, Height - 3, fillW, 2), BTPalette.ScarletRed, BTPalette.Magenta, LinearGradientMode.Horizontal))
+                using (SolidBrush edge = new(BTPalette.ScarletRed))
                     g.FillRectangle(edge, 1, Height - 3, fillW, 2);
 
                 g.Restore(st);
             }
 
-            using (Pen border = new(_value > 0 ? Color.FromArgb(135, BTPalette.ScarletRed) : BTPalette.LineStrong, 1f))
+            using (Pen border = new(_value > 0 && _value < 100 ? Color.FromArgb(95, BTPalette.ScarletRed) : BTPalette.Line, 1f))
                 g.DrawPath(border, path);
 
             string rightTxt = string.Empty;
             if (_value > 0 && _value < 100)
-            {
-                rightTxt = string.IsNullOrEmpty(_etaText)
-                    ? $"{_value}%"
-                    : $"{_etaText}  |  {_value}%";
-            }
+                rightTxt = string.IsNullOrEmpty(_etaText) ? $"{_value}%" : $"{_etaText} · {_value}%";
 
             int rightReserve = 0;
             if (!string.IsNullOrEmpty(rightTxt))
             {
-                Size rSz = TextRenderer.MeasureText(rightTxt, Font);
+                using Font rFont = new("Segoe UI", 8f, FontStyle.Bold);
+                Size rSz = TextRenderer.MeasureText(rightTxt, rFont);
                 rightReserve = rSz.Width + 14;
-                BTGeometry.DrawText(g, rightTxt, Font, new Rectangle(Width - rightReserve - 8, 0, rightReserve, Height),
-                    BTPalette.Amber,
+                BTGeometry.DrawText(g, rightTxt, rFont, new Rectangle(Width - rightReserve - 8, 0, rightReserve, Height),
+                    BTPalette.TextSub,
                     TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
             }
 
@@ -1233,7 +1219,7 @@ namespace ByteTools_Modding_Engine.UI
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
                      ControlStyles.SupportsTransparentBackColor, true);
             BackColor = Color.Transparent;
-            Font = new Font("Consolas", 9.25f, FontStyle.Bold);
+            Font = new Font("Consolas", 9f, FontStyle.Regular);
             Size = new Size(124, 32);
             Cursor = Cursors.Hand;
         }
@@ -1241,7 +1227,7 @@ namespace ByteTools_Modding_Engine.UI
         protected override void OnSizeChanged(EventArgs e)
         {
             base.OnSizeChanged(e);
-            int bw = 28;
+            const int bw = 28;
             _decRect = new Rectangle(1, 1, bw, Height - 2);
             _incRect = new Rectangle(Width - bw - 1, 1, bw, Height - 2);
         }
@@ -1280,7 +1266,7 @@ namespace ByteTools_Modding_Engine.UI
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
             Rectangle rect = new(0, 0, Width - 1, Height - 1);
-            using GraphicsPath path = BTGeometry.CreateRoundedRectPath(rect, 6);
+            using GraphicsPath path = BTGeometry.CreateRoundedRectPath(rect, 5);
 
             using (SolidBrush bg = new(BTPalette.InputBg))
                 g.FillPath(bg, path);
@@ -1288,10 +1274,7 @@ namespace ByteTools_Modding_Engine.UI
             GraphicsState st = g.Save();
             g.SetClip(path);
 
-            using (Pen innerTop = new(Color.FromArgb(115, 0, 0, 0), 1f))
-                g.DrawLine(innerTop, _decRect.Right, 1, _incRect.Left, 1);
-
-            DrawBtn(g, _decRect, "-", _hover == -1);
+            DrawBtn(g, _decRect, "−", _hover == -1);
             DrawBtn(g, _incRect, "+", _hover == 1);
             using (Pen sep = new(BTPalette.Line, 1f))
             {
@@ -1300,7 +1283,7 @@ namespace ByteTools_Modding_Engine.UI
             }
             g.Restore(st);
 
-            using (Pen border = new(_hover != 0 ? BTPalette.ScarletRedDim : BTPalette.LineStrong, 1f))
+            using (Pen border = new(_hover != 0 ? BTPalette.TextDim : BTPalette.LineStrong, 1f))
                 g.DrawPath(border, path);
 
             Rectangle mid = new(_decRect.Right, 0, _incRect.Left - _decRect.Right, Height);
@@ -1312,13 +1295,10 @@ namespace ByteTools_Modding_Engine.UI
         private static void DrawBtn(Graphics g, Rectangle r, string sym, bool hot)
         {
             if (r.Width <= 0 || r.Height <= 0) return;
-            using LinearGradientBrush b = new(r,
-                hot ? BTPalette.ScarletRedTint : BTPalette.SurfaceElevated,
-                hot ? BTPalette.InputBg : BTPalette.SurfaceTop,
-                LinearGradientMode.Vertical);
+            using SolidBrush b = new(hot ? BTPalette.SurfaceElevated : BTPalette.SurfaceTop);
             g.FillRectangle(b, r);
-            using Font f = new("Consolas", 10.5f, FontStyle.Bold);
-            BTGeometry.DrawText(g, sym, f, r, hot ? BTPalette.ScarletRed : BTPalette.TextSub,
+            using Font f = new("Segoe UI", 10f, FontStyle.Bold);
+            BTGeometry.DrawText(g, sym, f, r, hot ? BTPalette.Text : BTPalette.TextSub,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
     }
@@ -1336,10 +1316,10 @@ namespace ByteTools_Modding_Engine.UI
 
         private static readonly string[] StepLabels =
         {
-            "ATTACH GAME",
-            "ENTER VALUE",
-            "CHANGE IN-GAME",
-            "VERIFY & LOCK"
+            "Attach Game",
+            "Enter Value",
+            "Change In-Game",
+            "Verify & Lock"
         };
 
         public BTWizardBanner()
@@ -1348,7 +1328,7 @@ namespace ByteTools_Modding_Engine.UI
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
                      ControlStyles.SupportsTransparentBackColor, true);
             BackColor = Color.Transparent;
-            Font = new Font("Consolas", 8f, FontStyle.Bold);
+            Font = new Font("Segoe UI", 8.25f, FontStyle.Bold);
             Size = new Size(760, 34);
         }
 
@@ -1360,42 +1340,49 @@ namespace ByteTools_Modding_Engine.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
-            int gap = 8;
-            int stepW = (Width - gap * 3) / 4;
+            Rectangle outer = new(0, 0, Width - 1, Height - 6);
+            using GraphicsPath outerPath = BTGeometry.CreateRoundedRectPath(outer, 5);
+            using (SolidBrush bg = new(BTPalette.Surface))
+                g.FillPath(bg, outerPath);
+            using (Pen border = new(BTPalette.Line, 1f))
+                g.DrawPath(border, outerPath);
 
+            int stepW = outer.Width / 4;
             for (int i = 0; i < 4; i++)
             {
                 int stepNum = i + 1;
-                Rectangle r = new(i * (stepW + gap), 1, stepW - 1, Height - 4);
-                using GraphicsPath p = BTGeometry.CreateRoundedRectPath(r, 6);
-
+                Rectangle r = new(outer.X + (i * stepW), outer.Y, (i == 3) ? (outer.Width - i * stepW) : stepW, outer.Height);
                 bool done = stepNum < _currentStep;
                 bool active = stepNum == _currentStep;
 
-                Color topCol = done ? Color.FromArgb(22, 58, 40) : (active ? Color.FromArgb(64, 24, 31) : BTPalette.SurfaceTop);
-                Color botCol = done ? BTPalette.EmeraldTint : (active ? BTPalette.ScarletRedTint : BTPalette.Surface);
-                Color border = done ? Color.FromArgb(175, BTPalette.Emerald) : (active ? BTPalette.ScarletRed : BTPalette.LineStrong);
-                Color fg = done ? BTPalette.Emerald : (active ? BTPalette.Text : BTPalette.TextDim);
-                Color badgeBg = done ? BTPalette.Emerald : (active ? BTPalette.ScarletRed : BTPalette.LineStrong);
+                if (active)
+                {
+                    using SolidBrush ab = new(BTPalette.ScarletRed);
+                    g.FillRectangle(ab, r.X + 10, r.Bottom - 2, Math.Max(12, r.Width - 20), 2);
+                }
 
-                using (LinearGradientBrush b = new(r, topCol, botCol, LinearGradientMode.Vertical))
-                    g.FillPath(b, p);
+                if (i > 0)
+                {
+                    using Pen sep = new(BTPalette.Line, 1f);
+                    g.DrawLine(sep, r.X, r.Y + 6, r.X, r.Bottom - 6);
+                }
 
-                using (Pen pen = new(border, 1f))
-                    g.DrawPath(pen, p);
+                Color badgeBg = done ? BTPalette.Emerald : (active ? BTPalette.ScarletRed : BTPalette.SurfaceElevated);
+                Color badgeFg = (done || active) ? Color.White : BTPalette.TextDim;
+                Color textCol = active ? BTPalette.Text : (done ? BTPalette.TextSub : BTPalette.TextDim);
 
-                Rectangle numBadge = new(r.X + 8, r.Y + (r.Height - 16) / 2, 16, 16);
+                Rectangle numBadge = new(r.X + 12, r.Y + (r.Height - 16) / 2, 16, 16);
                 using (SolidBrush nb = new(badgeBg))
                     g.FillEllipse(nb, numBadge);
 
-                using Font numFont = new("Consolas", 7.5f, FontStyle.Bold);
+                using Font numFont = new("Segoe UI", 7.25f, FontStyle.Bold);
                 string badgeChar = done ? "✓" : stepNum.ToString();
-                BTGeometry.DrawText(g, badgeChar, numFont, numBadge,
-                    done ? BTPalette.Canvas : (active ? Color.White : BTPalette.TextSub),
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                BTGeometry.DrawText(g, badgeChar, numFont, numBadge, badgeFg,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
 
-                BTGeometry.DrawText(g, StepLabels[i], Font,
-                    new Rectangle(numBadge.Right + 6, r.Y, r.Width - 32, r.Height), fg,
+                using Font lblFont = new("Segoe UI", 8.25f, active ? FontStyle.Bold : FontStyle.Regular);
+                BTGeometry.DrawText(g, StepLabels[i], lblFont,
+                    new Rectangle(numBadge.Right + 8, r.Y, Math.Max(10, r.Width - 40), r.Height), textCol,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
             }
         }
@@ -1438,17 +1425,17 @@ namespace ByteTools_Modding_Engine.UI
         public void ApplyTheme()
         {
             BackgroundColor = BTPalette.InputBg;
-            GridColor = Color.FromArgb(30, 32, 42);
-            ColumnHeadersHeight = 34;
+            GridColor = BTPalette.Line;
+            ColumnHeadersHeight = 32;
             RowTemplate.Height = 31;
 
             ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
             {
-                BackColor = BTPalette.SurfaceElevated,
+                BackColor = BTPalette.SurfaceTop,
                 ForeColor = BTPalette.TextSub,
-                SelectionBackColor = BTPalette.SurfaceElevated,
+                SelectionBackColor = BTPalette.SurfaceTop,
                 SelectionForeColor = BTPalette.TextSub,
-                Font = new Font("Consolas", 8.25f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 8f, FontStyle.Bold),
                 Alignment = DataGridViewContentAlignment.MiddleLeft,
                 Padding = new Padding(8, 0, 8, 0)
             };
@@ -1480,27 +1467,14 @@ namespace ByteTools_Modding_Engine.UI
                 Graphics g = e.Graphics;
                 Rectangle b = e.CellBounds;
 
-                using (LinearGradientBrush bg = new(b, BTPalette.SurfaceElevated, BTPalette.SurfaceTop, LinearGradientMode.Vertical))
+                using (SolidBrush bg = new(BTPalette.SurfaceTop))
                     g.FillRectangle(bg, b);
 
-                using (Pen topSpec = new(BTPalette.Specular, 1f))
-                    g.DrawLine(topSpec, b.Left, b.Top, b.Right, b.Top);
-
-                using (Pen bottomLine = new(BTPalette.LineStrong, 1f))
+                using (Pen bottomLine = new(BTPalette.Line, 1f))
                     g.DrawLine(bottomLine, b.Left, b.Bottom - 1, b.Right, b.Bottom - 1);
 
-                if (e.ColumnIndex < Columns.Count - 1)
-                {
-                    int y1 = b.Top + 6;
-                    int y2 = b.Bottom - 7;
-                    using Pen darkSeam = new(Color.FromArgb(145, 0, 0, 0), 1f);
-                    using Pen lightSeam = new(BTPalette.LineStrong, 1f);
-                    g.DrawLine(darkSeam, b.Right - 2, y1, b.Right - 2, y2);
-                    g.DrawLine(lightSeam, b.Right - 1, y1, b.Right - 1, y2);
-                }
-
                 string headerText = Columns[e.ColumnIndex].HeaderText ?? string.Empty;
-                Font hdrFont = e.CellStyle?.Font ?? ColumnHeadersDefaultCellStyle.Font ?? Font;
+                using Font hdrFont = new("Segoe UI", 8f, FontStyle.Bold);
                 Rectangle textRect = new(b.Left + 8, b.Top, Math.Max(4, b.Width - 14), b.Height);
                 BTGeometry.DrawText(g, headerText, hdrFont, textRect, BTPalette.TextSub,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
@@ -1538,13 +1512,9 @@ namespace ByteTools_Modding_Engine.UI
         protected override void OnRowPrePaint(DataGridViewRowPrePaintEventArgs e)
         {
             if (e.RowIndex == _hoverRow && !Rows[e.RowIndex].Selected)
-            {
                 Rows[e.RowIndex].DefaultCellStyle.BackColor = BTPalette.RowHover;
-            }
             else if (e.RowIndex >= 0 && !Rows[e.RowIndex].Selected)
-            {
                 Rows[e.RowIndex].DefaultCellStyle.BackColor = (e.RowIndex % 2 == 1) ? BTPalette.RowAlt : BTPalette.InputBg;
-            }
             base.OnRowPrePaint(e);
         }
 
@@ -1554,14 +1524,14 @@ namespace ByteTools_Modding_Engine.UI
             if (e.RowIndex >= 0 && e.RowIndex < RowCount && Rows[e.RowIndex].Selected)
             {
                 using SolidBrush accent = new(BTPalette.ScarletRed);
-                e.Graphics.FillRectangle(accent, e.RowBounds.Left + 1, e.RowBounds.Top + 2, 3, e.RowBounds.Height - 4);
+                e.Graphics.FillRectangle(accent, e.RowBounds.Left + 1, e.RowBounds.Top + 2, 2, e.RowBounds.Height - 4);
             }
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
-            using Pen frame = new(BTPalette.LineStrong, 1f);
+            using Pen frame = new(BTPalette.Line, 1f);
             e.Graphics.DrawRectangle(frame, 0, 0, Width - 1, Height - 1);
         }
     }
@@ -1580,14 +1550,8 @@ namespace ByteTools_Modding_Engine.UI
         protected override void OnPaint(PaintEventArgs e)
         {
             if (Width <= 4) return;
-            using LinearGradientBrush grad = new(new Rectangle(0, 0, Width, 2),
-                Color.Transparent, Color.Transparent, LinearGradientMode.Horizontal);
-            grad.InterpolationColors = new ColorBlend
-            {
-                Colors = new[] { Color.Transparent, BTPalette.LineStrong, Color.Transparent },
-                Positions = new[] { 0f, 0.5f, 1f }
-            };
-            e.Graphics.FillRectangle(grad, 0, Height / 2, Width, 1);
+            using Pen p = new(BTPalette.Line, 1f);
+            e.Graphics.DrawLine(p, 0, Height / 2, Width, Height / 2);
         }
     }
 
@@ -1705,15 +1669,10 @@ namespace ByteTools_Modding_Engine.UI
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
             Rectangle card = new(0, 0, Width - 1, Height - 1);
-            using GraphicsPath cardPath = BTGeometry.CreateRoundedRectPath(card, 6);
+            using GraphicsPath cardPath = BTGeometry.CreateRoundedRectPath(card, 5);
 
             using (SolidBrush bg = new(BTPalette.InputBg))
                 g.FillPath(bg, cardPath);
-
-            using (Pen innerTop = new(Color.FromArgb(135, 0, 0, 0), 1f))
-                g.DrawLine(innerTop, 6, 1, Width - 7, 1);
-            using (Pen innerTop2 = new(Color.FromArgb(65, 0, 0, 0), 1f))
-                g.DrawLine(innerTop2, 6, 2, Width - 7, 2);
 
             Rectangle viewport = new(14, 10, Width - 30, Height - 20);
             if (viewport.Width > 10 && viewport.Height > 10)
@@ -1787,10 +1746,8 @@ namespace ByteTools_Modding_Engine.UI
                         }
                         else if (b.HeadingLevel == 2)
                         {
-                            using LinearGradientBrush tabGrad = new(
-                                new Rectangle(viewport.X, curY + 2, 2, Math.Max(10, b.Height - 9)),
-                                BTPalette.ScarletRed, BTPalette.Magenta, LinearGradientMode.Vertical);
-                            g.FillRectangle(tabGrad, viewport.X, curY + 2, 2, Math.Max(10, b.Height - 9));
+                            using SolidBrush tab = new(BTPalette.ScarletRed);
+                            g.FillRectangle(tab, viewport.X, curY + 2, 2, Math.Max(10, b.Height - 9));
 
                             Rectangle r = new(viewport.X + 8, curY, Math.Max(20, viewport.Width - 8), b.Height);
                             TextRenderer.DrawText(g, b.Text, headingFont, r, BTPalette.Text, wrapFlags);
@@ -1810,7 +1767,7 @@ namespace ByteTools_Modding_Engine.UI
                 {
                     _trackRect = new Rectangle(Width - 9, 8, 4, Height - 16);
                     using (GraphicsPath trackPath = BTGeometry.CreateRoundedRectPath(_trackRect, 2))
-                    using (SolidBrush trackBrush = new(Color.FromArgb(90, BTPalette.Line)))
+                    using (SolidBrush trackBrush = new(BTPalette.Line))
                         g.FillPath(trackBrush, trackPath);
 
                     float ratio = (float)viewport.Height / Math.Max(1, totalH);
@@ -1829,7 +1786,7 @@ namespace ByteTools_Modding_Engine.UI
                 }
             }
 
-            using Pen border = new(BTPalette.LineStrong, 1f);
+            using Pen border = new(BTPalette.Line, 1f);
             g.DrawPath(border, cardPath);
         }
     }
@@ -1838,15 +1795,15 @@ namespace ByteTools_Modding_Engine.UI
     {
         private sealed class BTMenuColorTable : ProfessionalColorTable
         {
-            public override Color ToolStripDropDownBackground => BTPalette.Surface;
+            public override Color ToolStripDropDownBackground => BTPalette.SurfaceElevated;
             public override Color MenuBorder => BTPalette.LineStrong;
-            public override Color MenuItemBorder => BTPalette.ScarletRed;
+            public override Color MenuItemBorder => Color.Transparent;
             public override Color MenuItemSelected => BTPalette.ScarletRedTint;
             public override Color MenuItemSelectedGradientBegin => BTPalette.ScarletRedTint;
             public override Color MenuItemSelectedGradientEnd => BTPalette.ScarletRedTint;
-            public override Color ImageMarginGradientBegin => BTPalette.Surface;
-            public override Color ImageMarginGradientMiddle => BTPalette.Surface;
-            public override Color ImageMarginGradientEnd => BTPalette.Surface;
+            public override Color ImageMarginGradientBegin => BTPalette.SurfaceElevated;
+            public override Color ImageMarginGradientMiddle => BTPalette.SurfaceElevated;
+            public override Color ImageMarginGradientEnd => BTPalette.SurfaceElevated;
             public override Color SeparatorDark => BTPalette.Line;
             public override Color SeparatorLight => BTPalette.Line;
         }
@@ -1867,7 +1824,7 @@ namespace ByteTools_Modding_Engine.UI
         public BTContextMenu()
         {
             ShowImageMargin = false;
-            BackColor = BTPalette.Surface;
+            BackColor = BTPalette.SurfaceElevated;
             ForeColor = BTPalette.Text;
             Font = new Font("Segoe UI", 9f, FontStyle.Regular);
             Renderer = new BTMenuRenderer();

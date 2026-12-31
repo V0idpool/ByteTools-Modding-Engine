@@ -34,8 +34,12 @@ namespace ByteTools_Modding_Engine.Engine
             "48 8B 05 ?? ?? ?? ?? 48 8B 0C C8 48 8D 14 D1",
             "48 8B 0D ?? ?? ?? ?? 48 8B 04 C1 48 8D 04 D0",
             "48 8B 05 ?? ?? ?? ?? 48 8B 0C C8 48 8B 04 D1",
+            "48 8B 05 ?? ?? ?? ?? 48 8B 0C C8 4C 8D 04 D1",
+            "48 8B 15 ?? ?? ?? ?? 48 8B 04 C2 48 8D 04 D0",
+            "48 8B 05 ?? ?? ?? ?? 48 8B 0C C8",
+            "4C 8B 05 ?? ?? ?? ?? 49 8B 0C C8",
             "48 8B 05 ?? ?? ?? ?? 48 8D 14 C8",
-            "48 8B 05 ?? ?? ?? ?? 48 8B 0C C8 4C 8D 04 D1"
+            "48 8D 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B ?? 48 85"
         };
 
         private static readonly string[] GEngineAobPatterns =
@@ -43,6 +47,14 @@ namespace ByteTools_Modding_Engine.Engine
             "48 8B 05 ?? ?? ?? ?? 48 8B 88 ?? ?? ?? ?? 48 85 C9 74 ?? 48 8B 01",
             "48 89 05 ?? ?? ?? ?? 48 85 C9 74 05 E8 ?? ?? ?? ?? 48 8B 0D",
             "48 8B 0D ?? ?? ?? ?? 48 85 C9 74 ?? 48 8B 01 FF 90 ?? ?? 00 00 48 8B"
+        };
+
+        private static readonly string[] ContainerOwnerPriorityKeywords =
+        {
+            "playerstate", "inventory", "wallet", "currency", "economy", "resource",
+            "savegame", "savedata", "profile", "attribute", "ability", "character",
+            "player", "pawn", "controller", "subsystem", "manager", "parameter",
+            "equipment", "stats", "progression", "storage", "bag", "item"
         };
 
         private readonly MemoryProcess _process;
@@ -115,9 +127,9 @@ namespace ByteTools_Modding_Engine.Engine
             }
 
             reportStatus?.Invoke("UE REFLECTION: LOCATING FUOBJECTARRAY (GOBJECTS)...", 68);
-            if (!DiscoverGObjects(mainExe, hintGObjects, layout, ct))
+            if (!DiscoverGObjects(mainExe, hintGObjects, layout, out string gobjDiag, ct))
             {
-                layout.StatusMessage = $"Found GNames (0x{layout.GNamesAddress:X}), but GObjects was not located.";
+                layout.StatusMessage = $"Found GNames (0x{layout.GNamesAddress:X}), but GObjects not located ({gobjDiag}).";
                 Layout = layout;
                 return false;
             }
@@ -294,6 +306,374 @@ namespace ByteTools_Modding_Engine.Engine
                 .ToList();
         }
 
+        public UnrealOwnerHit? FindOwningUObject(ulong targetAddress, CancellationToken ct = default)
+        {
+            if (!IsReady || !_process.IsAttached || !_process.IsValidUserAddress(targetAddress) ||
+                Layout.FUObjectObjectsPtr < 0x10000UL)
+                return null;
+
+            RefreshPlayerAnchorsLive();
+            Dictionary<ulong, string> anchorByAddr = BuildReverseAnchorMap();
+
+            int total = Math.Min(Layout.FUObjectNumElements, 2_000_000);
+            int chunkSize = Math.Max(1024, Layout.FUObjectChunkSize);
+            int itemSize = Layout.FUObjectItemSize;
+            int chunkCount = (total + chunkSize - 1) / chunkSize;
+            byte[] chunkBuf = new byte[chunkSize * itemSize];
+
+            const ulong maxDirectSpan = 0x10000UL;
+            var directCandidates = new List<(ulong ObjAddr, int Delta)>(16);
+
+            for (int c = 0; c < chunkCount && !ct.IsCancellationRequested; c++)
+            {
+                if (!_process.ReadPointer(Layout.FUObjectObjectsPtr + (ulong)(c * 8), out ulong chunkPtr) ||
+                    !_process.IsValidUserAddress(chunkPtr))
+                    continue;
+
+                int itemsInChunk = Math.Min(chunkSize, total - (c * chunkSize));
+                if (!_process.ReadBytes(chunkPtr, chunkBuf, itemsInChunk * itemSize, out int read) || read < itemSize)
+                    continue;
+
+                int readable = read / itemSize;
+                for (int i = 0; i < readable; i++)
+                {
+                    ulong objAddr = BinaryPrimitives.ReadUInt64LittleEndian(chunkBuf.AsSpan(i * itemSize, 8));
+                    if (objAddr < 0x10000UL || objAddr > targetAddress) continue;
+
+                    ulong delta = targetAddress - objAddr;
+                    if (delta < maxDirectSpan)
+                        directCandidates.Add((objAddr, (int)delta));
+                }
+            }
+
+            UnrealOwnerHit? fallbackDefault = null;
+            directCandidates.Sort((a, b) => a.Delta.CompareTo(b.Delta));
+
+            for (int i = 0; i < directCandidates.Count && !ct.IsCancellationRequested; i++)
+            {
+                var (objAddr, delta) = directCandidates[i];
+                ulong clsAddr = ReadObjectClass(objAddr);
+                if (!_process.IsValidUserAddress(clsAddr)) continue;
+
+                UnrealStructInfo info = GetOrReadStructInfo(clsAddr);
+                int maxSize = info.PropertiesSize > 0 ? info.PropertiesSize : 0x2000;
+                if (delta >= maxSize) continue;
+
+                string objName = ReadObjectName(objAddr);
+                if (string.IsNullOrEmpty(objName)) continue;
+
+                TryMatchPropertyAtOffset(info, delta, out string pName, out string pPath, out UnrealPropertyMeta? pMeta);
+                anchorByAddr.TryGetValue(objAddr, out string? anchorKey);
+
+                var hit = new UnrealOwnerHit
+                {
+                    ObjectAddress = objAddr,
+                    ClassAddress = clsAddr,
+                    ObjectName = objName,
+                    ClassName = info.Name,
+                    OffsetInObject = delta,
+                    PropertyName = pName,
+                    PropertyPath = pPath,
+                    PropertyMeta = pMeta,
+                    AnchorKey = anchorKey ?? string.Empty,
+                    MatchedViaContainer = false
+                };
+
+                if (!objName.StartsWith("Default__", StringComparison.Ordinal))
+                    return hit;
+
+                fallbackDefault ??= hit;
+            }
+
+            if (fallbackDefault is not null)
+                return fallbackDefault;
+
+            return FindContainerOwnerForAddress(targetAddress, anchorByAddr, chunkBuf, total, chunkSize, itemSize, chunkCount, ct);
+        }
+
+        private UnrealOwnerHit? FindContainerOwnerForAddress(
+            ulong targetAddress,
+            Dictionary<ulong, string> anchorByAddr,
+            byte[] chunkBuf,
+            int total,
+            int chunkSize,
+            int itemSize,
+            int chunkCount,
+            CancellationToken ct)
+        {
+            var inspected = new HashSet<ulong>(2048);
+            var priorityQueue = new List<ulong>(256);
+
+            foreach (ulong anchorAddr in anchorByAddr.Keys)
+            {
+                if (inspected.Add(anchorAddr))
+                    priorityQueue.Add(anchorAddr);
+            }
+
+            int initialAnchors = priorityQueue.Count;
+            for (int i = 0; i < initialAnchors && !ct.IsCancellationRequested; i++)
+            {
+                ulong parentAddr = priorityQueue[i];
+                ulong clsAddr = ReadObjectClass(parentAddr);
+                if (!_process.IsValidUserAddress(clsAddr)) continue;
+
+                UnrealStructInfo info = GetOrReadStructInfo(clsAddr);
+                UnrealOwnerHit? directHit = CheckObjectContainersForAddress(parentAddr, info, targetAddress, anchorByAddr);
+                if (directHit is not null) return directHit;
+
+                for (int p = 0; p < info.Properties.Count; p++)
+                {
+                    UnrealPropertyMeta prop = info.Properties[p];
+                    if (prop.Kind != UnrealPropertyKind.Object) continue;
+                    if (_process.ReadPointer(parentAddr + (ulong)prop.Offset, out ulong childObj) &&
+                        _process.IsValidUserAddress(childObj) &&
+                        inspected.Add(childObj))
+                    {
+                        priorityQueue.Add(childObj);
+                    }
+                }
+            }
+
+            for (int i = initialAnchors; i < priorityQueue.Count && !ct.IsCancellationRequested; i++)
+            {
+                ulong objAddr = priorityQueue[i];
+                ulong clsAddr = ReadObjectClass(objAddr);
+                if (!_process.IsValidUserAddress(clsAddr)) continue;
+
+                UnrealStructInfo info = GetOrReadStructInfo(clsAddr);
+                UnrealOwnerHit? hit = CheckObjectContainersForAddress(objAddr, info, targetAddress, anchorByAddr);
+                if (hit is not null) return hit;
+            }
+
+            int scannedGameplay = 0;
+            const int maxGameplayToScan = 2500;
+
+            for (int c = 0; c < chunkCount && scannedGameplay < maxGameplayToScan && !ct.IsCancellationRequested; c++)
+            {
+                if (!_process.ReadPointer(Layout.FUObjectObjectsPtr + (ulong)(c * 8), out ulong chunkPtr) ||
+                    !_process.IsValidUserAddress(chunkPtr))
+                    continue;
+
+                int itemsInChunk = Math.Min(chunkSize, total - (c * chunkSize));
+                if (!_process.ReadBytes(chunkPtr, chunkBuf, itemsInChunk * itemSize, out int read) || read < itemSize)
+                    continue;
+
+                int readable = read / itemSize;
+                for (int i = 0; i < readable && scannedGameplay < maxGameplayToScan; i++)
+                {
+                    ulong objAddr = BinaryPrimitives.ReadUInt64LittleEndian(chunkBuf.AsSpan(i * itemSize, 8));
+                    if (!_process.IsValidUserAddress(objAddr) || !inspected.Add(objAddr)) continue;
+
+                    string objName = ReadObjectName(objAddr);
+                    if (string.IsNullOrEmpty(objName) || objName.StartsWith("Default__", StringComparison.Ordinal))
+                        continue;
+
+                    ulong clsAddr = ReadObjectClass(objAddr);
+                    if (!_process.IsValidUserAddress(clsAddr)) continue;
+                    string clsName = ReadObjectName(clsAddr);
+
+                    if (clsName is "Class" or "Function" or "ScriptStruct" or "Package" or "Enum" or "Texture2D" or "StaticMesh" or "Material")
+                        continue;
+
+                    if (!MatchesAnyKeyword(objName, ContainerOwnerPriorityKeywords) &&
+                        !MatchesAnyKeyword(clsName, ContainerOwnerPriorityKeywords))
+                        continue;
+
+                    scannedGameplay++;
+                    UnrealStructInfo info = GetOrReadStructInfo(clsAddr);
+                    UnrealOwnerHit? hit = CheckObjectContainersForAddress(objAddr, info, targetAddress, anchorByAddr);
+                    if (hit is not null) return hit;
+                }
+            }
+
+            return null;
+        }
+
+        private UnrealOwnerHit? CheckObjectContainersForAddress(
+            ulong objAddr,
+            UnrealStructInfo info,
+            ulong targetAddress,
+            Dictionary<ulong, string> anchorByAddr)
+        {
+            for (int i = 0; i < info.Properties.Count; i++)
+            {
+                UnrealPropertyMeta prop = info.Properties[i];
+                ulong propAddr = objAddr + (ulong)prop.EffectiveByteOffset;
+
+                if (prop.Kind == UnrealPropertyKind.Array)
+                {
+                    byte[]? hdr = _process.ReadBytesExact(propAddr, 16);
+                    if (hdr is null) continue;
+
+                    ulong dataPtr = BinaryPrimitives.ReadUInt64LittleEndian(hdr.AsSpan(0, 8));
+                    int num = BinaryPrimitives.ReadInt32LittleEndian(hdr.AsSpan(8, 4));
+                    int max = BinaryPrimitives.ReadInt32LittleEndian(hdr.AsSpan(12, 4));
+                    if (!_process.IsValidUserAddress(dataPtr) || num <= 0 || num > 100_000 || max < num) continue;
+
+                    UnrealPropertyMeta? inner = prop.InnerProperty;
+                    int elemSize = inner is not null && inner.ElementSize > 0 ? inner.ElementSize : 8;
+                    ulong byteSpan = (ulong)num * (ulong)elemSize;
+                    if (targetAddress < dataPtr || targetAddress >= dataPtr + byteSpan) continue;
+
+                    int elemIdx = (int)((targetAddress - dataPtr) / (ulong)elemSize);
+                    int rem = (int)((targetAddress - dataPtr) % (ulong)elemSize);
+                    string path = $"{prop.Name}[{elemIdx}]";
+                    UnrealPropertyMeta? leafMeta = inner;
+
+                    if (inner is not null && inner.Kind == UnrealPropertyKind.Struct &&
+                        _process.IsValidUserAddress(inner.TargetStructAddress))
+                    {
+                        UnrealStructInfo subInfo = GetOrReadStructInfo(inner.TargetStructAddress);
+                        if (TryMatchPropertyAtOffset(subInfo, rem, out _, out string subPath, out UnrealPropertyMeta? subMeta))
+                        {
+                            path = $"{path}.{subPath}";
+                            leafMeta = subMeta;
+                        }
+                    }
+
+                    anchorByAddr.TryGetValue(objAddr, out string? anchorKey);
+                    return new UnrealOwnerHit
+                    {
+                        ObjectAddress = objAddr,
+                        ClassAddress = info.StructAddress,
+                        ObjectName = ReadObjectName(objAddr),
+                        ClassName = info.Name,
+                        OffsetInObject = prop.EffectiveByteOffset,
+                        PropertyName = prop.Name,
+                        PropertyPath = path,
+                        PropertyMeta = leafMeta,
+                        AnchorKey = anchorKey ?? string.Empty,
+                        MatchedViaContainer = true
+                    };
+                }
+                else if (prop.Kind == UnrealPropertyKind.Map && prop.MapSetElementSize > 0)
+                {
+                    if (!TryReadScriptMapHeader(propAddr, out ulong dataPtr, out int arrayNum, out _, out _, out _, out _))
+                        continue;
+
+                    int stride = prop.MapSetElementSize;
+                    int valOff = prop.MapValueOffset;
+                    ulong byteSpan = (ulong)arrayNum * (ulong)stride;
+                    if (targetAddress < dataPtr || targetAddress >= dataPtr + byteSpan) continue;
+
+                    int slotIdx = (int)((targetAddress - dataPtr) / (ulong)stride);
+                    int inSlot = (int)((targetAddress - dataPtr) % (ulong)stride);
+                    string keyPreview = FormatPropertyPreview(dataPtr + (ulong)(slotIdx * stride), prop.KeyProperty);
+                    string keyTag = string.IsNullOrWhiteSpace(keyPreview) ? slotIdx.ToString(CultureInfo.InvariantCulture) : keyPreview;
+                    string path = $"{prop.Name}[{keyTag}]";
+                    UnrealPropertyMeta? leafMeta = prop.ValueProperty;
+
+                    if (inSlot >= valOff && prop.ValueProperty is not null &&
+                        prop.ValueProperty.Kind == UnrealPropertyKind.Struct &&
+                        _process.IsValidUserAddress(prop.ValueProperty.TargetStructAddress))
+                    {
+                        UnrealStructInfo subInfo = GetOrReadStructInfo(prop.ValueProperty.TargetStructAddress);
+                        if (TryMatchPropertyAtOffset(subInfo, inSlot - valOff, out _, out string subPath, out UnrealPropertyMeta? subMeta))
+                        {
+                            path = $"{path}.{subPath}";
+                            leafMeta = subMeta;
+                        }
+                    }
+
+                    anchorByAddr.TryGetValue(objAddr, out string? anchorKey);
+                    return new UnrealOwnerHit
+                    {
+                        ObjectAddress = objAddr,
+                        ClassAddress = info.StructAddress,
+                        ObjectName = ReadObjectName(objAddr),
+                        ClassName = info.Name,
+                        OffsetInObject = prop.EffectiveByteOffset,
+                        PropertyName = prop.Name,
+                        PropertyPath = path,
+                        PropertyMeta = leafMeta,
+                        AnchorKey = anchorKey ?? string.Empty,
+                        MatchedViaContainer = true
+                    };
+                }
+            }
+
+            return null;
+        }
+
+        private bool TryMatchPropertyAtOffset(
+            UnrealStructInfo structInfo,
+            int offset,
+            out string propName,
+            out string propPath,
+            out UnrealPropertyMeta? matchedMeta,
+            int depth = 0)
+        {
+            propName = string.Empty;
+            propPath = string.Empty;
+            matchedMeta = null;
+
+            if (depth > 3 || structInfo.Properties.Count == 0) return false;
+
+            for (int i = 0; i < structInfo.Properties.Count; i++)
+            {
+                UnrealPropertyMeta p = structInfo.Properties[i];
+                int pOff = p.EffectiveByteOffset;
+                int totalSize = Math.Max(1, p.ElementSize) * Math.Max(1, p.ArrayDim);
+
+                if (offset == pOff)
+                {
+                    if (p.Kind == UnrealPropertyKind.Struct && _process.IsValidUserAddress(p.TargetStructAddress))
+                    {
+                        UnrealStructInfo sub = GetOrReadStructInfo(p.TargetStructAddress);
+                        if (TryMatchPropertyAtOffset(sub, 0, out string subName, out string subPath, out UnrealPropertyMeta? subMeta, depth + 1))
+                        {
+                            propName = subName;
+                            propPath = $"{p.Name}.{subPath}";
+                            matchedMeta = subMeta;
+                            return true;
+                        }
+                    }
+
+                    propName = p.Name;
+                    propPath = p.Name;
+                    matchedMeta = p;
+                    return true;
+                }
+
+                if (offset > pOff && offset < pOff + totalSize)
+                {
+                    if (p.Kind == UnrealPropertyKind.Struct && _process.IsValidUserAddress(p.TargetStructAddress))
+                    {
+                        UnrealStructInfo sub = GetOrReadStructInfo(p.TargetStructAddress);
+                        if (TryMatchPropertyAtOffset(sub, offset - pOff, out string subName, out string subPath, out UnrealPropertyMeta? subMeta, depth + 1))
+                        {
+                            propName = subName;
+                            propPath = $"{p.Name}.{subPath}";
+                            matchedMeta = subMeta;
+                            return true;
+                        }
+                    }
+
+                    propName = p.Name;
+                    propPath = $"{p.Name}+0x{offset - pOff:X}";
+                    matchedMeta = p;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private Dictionary<ulong, string> BuildReverseAnchorMap()
+        {
+            var map = new Dictionary<ulong, string>();
+            lock (_sync)
+            {
+                string[] ordered = { "UE:Pawn", "UE:PlayerController", "UE:LocalPlayer", "UE:GameInstance", "UE:GWorld", "UE:GEngine" };
+                for (int i = 0; i < ordered.Length; i++)
+                {
+                    if (_knownAnchors.TryGetValue(ordered[i], out ulong addr) && addr >= 0x10000UL)
+                        map.TryAdd(addr, ordered[i]);
+                }
+            }
+            return map;
+        }
+
         public UnrealTreeNode? BuildRootNode(
             ulong objectAddress,
             string displayLabel,
@@ -338,6 +718,83 @@ namespace ByteTools_Modding_Engine.Engine
             };
         }
 
+        public bool TryResolveReflectionPath(
+            string reflectionPath,
+            out ulong resolvedAddress,
+            out UnrealTreeNode? resolvedNode,
+            out PointerChain? rebuiltChain)
+        {
+            resolvedAddress = 0;
+            resolvedNode = null;
+            rebuiltChain = null;
+
+            if (!IsReady || !_process.IsAttached)
+                return false;
+
+            if (!WatchEntry.TryParseAnchoredReflectionPath(reflectionPath, out string rawAnchor, out List<string> segments))
+                return false;
+
+            string anchorKey = NormalizeAnchorKey(rawAnchor);
+            if (!anchorKey.StartsWith("UE:", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            if (!TryResolveAnchor(anchorKey, out ulong rootAddr) || !_process.IsValidUserAddress(rootAddr))
+                return false;
+
+            UnrealTreeNode? current = BuildRootNode(rootAddr, $"[{anchorKey}]", anchorKey);
+            if (current is null)
+                return false;
+
+            for (int s = 0; s < segments.Count; s++)
+            {
+                string seg = segments[s];
+                List<UnrealTreeNode> children = ExpandNode(current, maxArrayElements: 512);
+                if (children.Count == 0)
+                    return false;
+
+                UnrealTreeNode? next = MatchUnrealPathSegment(children, seg);
+                if (next is null)
+                    return false;
+
+                current = next;
+            }
+
+            RefreshNodeValue(current);
+            if (!_process.IsValidUserAddress(current.Address))
+                return false;
+
+            resolvedAddress = current.Address;
+            resolvedNode = current;
+            rebuiltChain = current.BuildPointerChain();
+            return true;
+        }
+
+        private static UnrealTreeNode? MatchUnrealPathSegment(List<UnrealTreeNode> children, string segment)
+        {
+            for (int i = 0; i < children.Count; i++)
+            {
+                if (children[i].Label.Equals(segment, StringComparison.OrdinalIgnoreCase))
+                    return children[i];
+            }
+
+            if (segment.StartsWith('[') && segment.EndsWith(']') && segment.Length > 2)
+            {
+                string cleanTarget = segment[1..^1].Trim().Trim('"');
+                for (int i = 0; i < children.Count; i++)
+                {
+                    string lbl = children[i].Label;
+                    if (lbl.StartsWith('[') && lbl.EndsWith(']') && lbl.Length > 2)
+                    {
+                        string cleanCand = lbl[1..^1].Trim().Trim('"');
+                        if (cleanCand.Equals(cleanTarget, StringComparison.OrdinalIgnoreCase))
+                            return children[i];
+                    }
+                }
+            }
+
+            return null;
+        }
+
         public List<UnrealTreeNode> ExpandNode(UnrealTreeNode node, int maxArrayElements = 128)
         {
             var children = new List<UnrealTreeNode>();
@@ -346,6 +803,13 @@ namespace ByteTools_Modding_Engine.Engine
             if (node.Kind == UnrealPropertyKind.Array && node.PropertyMeta is not null)
             {
                 ExpandArrayNode(node, children, maxArrayElements);
+                node.ChildrenLoaded = true;
+                return children;
+            }
+
+            if (node.Kind == UnrealPropertyKind.Map && node.PropertyMeta is not null)
+            {
+                ExpandMapNode(node, children, maxArrayElements);
                 node.ChildrenLoaded = true;
                 return children;
             }
@@ -458,6 +922,269 @@ namespace ByteTools_Modding_Engine.Engine
 
                 RefreshNodeValue(elemNode);
                 output.Add(elemNode);
+            }
+        }
+
+        private void ExpandMapNode(UnrealTreeNode mapNode, List<UnrealTreeNode> output, int maxElements)
+        {
+            UnrealPropertyMeta? mapMeta = mapNode.PropertyMeta;
+            if (mapMeta is null || mapMeta.MapSetElementSize <= 0) return;
+
+            if (!TryReadScriptMapHeader(
+                mapNode.Address,
+                out ulong dataPtr,
+                out int arrayNum,
+                out int activeCount,
+                out uint[]? allocBitWords,
+                out int allocBitCount,
+                out _))
+                return;
+
+            mapNode.ArrayCount = activeCount;
+            int stride = mapMeta.MapSetElementSize;
+            int valOffset = mapMeta.MapValueOffset;
+            if (stride <= 0 || stride > 0x10000 || valOffset < 0 || valOffset >= stride)
+                return;
+
+            UnrealPropertyMeta? keyProp = mapMeta.KeyProperty;
+            UnrealPropertyMeta? valProp = mapMeta.ValueProperty;
+            UnrealPropertyKind valKind = valProp?.Kind ?? UnrealPropertyKind.Int32;
+            string valType = valProp?.DisplayType ?? "Value";
+
+            var baseMapHops = CloneHopsWithTrailingDeref(mapNode.PathHops);
+            int scanSlots = Math.Min(arrayNum, 4096);
+            int shown = 0;
+
+            for (int i = 0; i < scanSlots && shown < maxElements; i++)
+            {
+                if (allocBitWords is not null && i < allocBitCount)
+                {
+                    if (((allocBitWords[i >> 5] >> (i & 31)) & 1u) == 0)
+                        continue;
+                }
+
+                ulong slotAddr = dataPtr + (ulong)(i * stride);
+                int valRelOff = (i * stride) + valOffset;
+                ulong valAddr = dataPtr + (ulong)valRelOff;
+
+                string keyText = FormatPropertyPreview(slotAddr, keyProp);
+                string label = string.IsNullOrWhiteSpace(keyText) ? $"[{i}]" : $"[{keyText}]";
+
+                var valHops = new List<UnrealChainHop>(baseMapHops.Count + 1);
+                valHops.AddRange(baseMapHops);
+                valHops.Add(new UnrealChainHop(valRelOff, dereference: false));
+
+                var valNode = new UnrealTreeNode
+                {
+                    Label = label,
+                    TypeLabel = valType,
+                    OwnerClassName = mapNode.Label,
+                    Address = valAddr,
+                    StructMetaAddress = valProp?.TargetStructAddress ?? valProp?.TargetClassAddress ?? 0,
+                    OffsetFromParent = valRelOff,
+                    Kind = valKind,
+                    PropertyMeta = valProp,
+                    IsArrayElement = true,
+                    CanExpand = valProp is not null && valProp.IsExpandable,
+                    IsEditable = IsKindEditable(valKind),
+                    RootAnchorKey = mapNode.RootAnchorKey,
+                    RootModuleName = mapNode.RootModuleName,
+                    RootModuleOffset = mapNode.RootModuleOffset,
+                    PathHops = valHops
+                };
+
+                RefreshNodeValue(valNode);
+                output.Add(valNode);
+                shown++;
+            }
+        }
+
+        private bool TryReadScriptMapHeader(
+            ulong mapAddr,
+            out ulong dataPtr,
+            out int arrayNum,
+            out int activeCount,
+            out uint[]? allocBitWords,
+            out int allocBitCount,
+            out int arrayMax)
+        {
+            dataPtr = 0;
+            arrayNum = 0;
+            activeCount = 0;
+            allocBitWords = null;
+            allocBitCount = 0;
+            arrayMax = 0;
+
+            byte[]? hdr = _process.ReadBytesExact(mapAddr, 0x38);
+            if (hdr is null) return false;
+
+            dataPtr = BinaryPrimitives.ReadUInt64LittleEndian(hdr.AsSpan(0x00, 8));
+            arrayNum = BinaryPrimitives.ReadInt32LittleEndian(hdr.AsSpan(0x08, 4));
+            arrayMax = BinaryPrimitives.ReadInt32LittleEndian(hdr.AsSpan(0x0C, 4));
+
+            if (!_process.IsValidUserAddress(dataPtr) || arrayNum <= 0 || arrayNum > 100_000 || arrayMax < arrayNum)
+                return false;
+
+            ulong secondaryFlags = BinaryPrimitives.ReadUInt64LittleEndian(hdr.AsSpan(0x20, 8));
+            int numBits = BinaryPrimitives.ReadInt32LittleEndian(hdr.AsSpan(0x28, 4));
+            int maxBits = BinaryPrimitives.ReadInt32LittleEndian(hdr.AsSpan(0x2C, 4));
+            int numFree = BinaryPrimitives.ReadInt32LittleEndian(hdr.AsSpan(0x34, 4));
+
+            bool flagsMatch = numBits == arrayNum && maxBits >= numBits && maxBits <= 1_000_000;
+            if (flagsMatch && numFree >= 0 && numFree <= arrayNum)
+                activeCount = arrayNum - numFree;
+            else
+                activeCount = arrayNum;
+
+            if (flagsMatch && numBits > 0)
+            {
+                int wordCount = Math.Min((numBits + 31) / 32, 4096);
+                if (maxBits <= 128 && secondaryFlags == 0)
+                {
+                    allocBitWords = new uint[Math.Min(4, wordCount)];
+                    for (int w = 0; w < allocBitWords.Length; w++)
+                        allocBitWords[w] = BinaryPrimitives.ReadUInt32LittleEndian(hdr.AsSpan(0x10 + (w * 4), 4));
+                    allocBitCount = numBits;
+                }
+                else if (_process.IsValidUserAddress(secondaryFlags))
+                {
+                    byte[]? rawBits = _process.ReadBytesExact(secondaryFlags, wordCount * 4);
+                    if (rawBits is not null)
+                    {
+                        allocBitWords = new uint[wordCount];
+                        for (int w = 0; w < wordCount; w++)
+                            allocBitWords[w] = BinaryPrimitives.ReadUInt32LittleEndian(rawBits.AsSpan(w * 4, 4));
+                        allocBitCount = numBits;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        private string FormatPropertyPreview(ulong addr, UnrealPropertyMeta? prop)
+        {
+            if (prop is null || !_process.IsValidUserAddress(addr))
+                return string.Empty;
+
+            switch (prop.Kind)
+            {
+                case UnrealPropertyKind.Name:
+                    return ReadFNameAt(addr);
+
+                case UnrealPropertyKind.String:
+                    return ReadFString(addr).Trim('"');
+
+                case UnrealPropertyKind.Bool:
+                    {
+                        byte[]? b = _process.ReadBytesExact(addr, 1);
+                        return b is not null ? (b[0] != 0 ? "True" : "False") : string.Empty;
+                    }
+
+                case UnrealPropertyKind.Byte:
+                    {
+                        byte[]? b = _process.ReadBytesExact(addr, 1);
+                        return b is not null ? b[0].ToString(CultureInfo.InvariantCulture) : string.Empty;
+                    }
+
+                case UnrealPropertyKind.Int8:
+                    {
+                        byte[]? b = _process.ReadBytesExact(addr, 1);
+                        return b is not null ? unchecked((sbyte)b[0]).ToString(CultureInfo.InvariantCulture) : string.Empty;
+                    }
+
+                case UnrealPropertyKind.Int16:
+                    {
+                        byte[]? b = _process.ReadBytesExact(addr, 2);
+                        return b is not null ? BinaryPrimitives.ReadInt16LittleEndian(b).ToString(CultureInfo.InvariantCulture) : string.Empty;
+                    }
+
+                case UnrealPropertyKind.UInt16:
+                    {
+                        byte[]? b = _process.ReadBytesExact(addr, 2);
+                        return b is not null ? BinaryPrimitives.ReadUInt16LittleEndian(b).ToString(CultureInfo.InvariantCulture) : string.Empty;
+                    }
+
+                case UnrealPropertyKind.Int32:
+                case UnrealPropertyKind.Enum:
+                    {
+                        int sz = prop.ElementSize > 0 ? prop.ElementSize : 4;
+                        byte[]? b = _process.ReadBytesExact(addr, sz);
+                        if (b is null) return string.Empty;
+                        long v = sz switch
+                        {
+                            1 => b[0],
+                            2 => BinaryPrimitives.ReadInt16LittleEndian(b),
+                            8 => BinaryPrimitives.ReadInt64LittleEndian(b),
+                            _ => BinaryPrimitives.ReadInt32LittleEndian(b)
+                        };
+                        return v.ToString(CultureInfo.InvariantCulture);
+                    }
+
+                case UnrealPropertyKind.UInt32:
+                    {
+                        byte[]? b = _process.ReadBytesExact(addr, 4);
+                        return b is not null ? BinaryPrimitives.ReadUInt32LittleEndian(b).ToString(CultureInfo.InvariantCulture) : string.Empty;
+                    }
+
+                case UnrealPropertyKind.Int64:
+                    {
+                        byte[]? b = _process.ReadBytesExact(addr, 8);
+                        return b is not null ? BinaryPrimitives.ReadInt64LittleEndian(b).ToString(CultureInfo.InvariantCulture) : string.Empty;
+                    }
+
+                case UnrealPropertyKind.UInt64:
+                    {
+                        byte[]? b = _process.ReadBytesExact(addr, 8);
+                        return b is not null ? $"0x{BinaryPrimitives.ReadUInt64LittleEndian(b):X}" : string.Empty;
+                    }
+
+                case UnrealPropertyKind.Float:
+                    {
+                        byte[]? b = _process.ReadBytesExact(addr, 4);
+                        if (b is null) return string.Empty;
+                        float f = BinaryPrimitives.ReadSingleLittleEndian(b);
+                        return float.IsFinite(f) ? f.ToString("0.##", CultureInfo.InvariantCulture) : "NaN";
+                    }
+
+                case UnrealPropertyKind.Object:
+                case UnrealPropertyKind.Class:
+                    {
+                        if (_process.ReadPointer(addr, out ulong ptr) && _process.IsValidUserAddress(ptr))
+                        {
+                            string oName = ReadObjectName(ptr);
+                            return !string.IsNullOrEmpty(oName) ? oName : $"0x{ptr:X}";
+                        }
+                        return "NULL";
+                    }
+
+                case UnrealPropertyKind.Struct:
+                    {
+                        string stName = prop.TargetTypeName;
+                        if (stName.Contains("GameplayTag", StringComparison.OrdinalIgnoreCase))
+                        {
+                            string tag = ReadFNameAt(addr);
+                            if (!string.IsNullOrEmpty(tag)) return tag;
+                        }
+                        else if (stName.Equals("Guid", StringComparison.OrdinalIgnoreCase))
+                        {
+                            byte[]? g = _process.ReadBytesExact(addr, 16);
+                            if (g is not null)
+                                return $"{BinaryPrimitives.ReadUInt32LittleEndian(g.AsSpan(0, 4)):X8}-{BinaryPrimitives.ReadUInt32LittleEndian(g.AsSpan(4, 4)):X8}";
+                        }
+                        else if (_process.IsValidUserAddress(prop.TargetStructAddress))
+                        {
+                            UnrealStructInfo sub = GetOrReadStructInfo(prop.TargetStructAddress);
+                            UnrealPropertyMeta? first = sub.Properties.FirstOrDefault(p => p.Offset == 0 &&
+                                p.Kind is UnrealPropertyKind.Name or UnrealPropertyKind.String or UnrealPropertyKind.Int32 or UnrealPropertyKind.Enum);
+                            if (first is not null)
+                                return FormatPropertyPreview(addr, first);
+                        }
+                        return stName;
+                    }
+
+                default:
+                    return string.Empty;
             }
         }
 
@@ -672,6 +1399,24 @@ namespace ByteTools_Modding_Engine.Engine
                         bool valid = _process.IsValidUserAddress(dataPtr) && num > 0 && num <= 100_000 && max >= num;
                         node.CanExpand = valid;
                         node.ValueText = valid ? $"[{num} / {max}] @ 0x{dataPtr:X}" : $"[{num} / {max}] (Empty)";
+                        break;
+                    }
+
+                case UnrealPropertyKind.Map:
+                    {
+                        if (TryReadScriptMapHeader(node.Address, out ulong dataPtr, out _, out int activeCount, out _, out _, out _))
+                        {
+                            node.ArrayCount = activeCount;
+                            bool valid = activeCount > 0 && (node.PropertyMeta?.MapSetElementSize ?? 0) > 0;
+                            node.CanExpand = valid;
+                            node.ValueText = valid ? $"[{activeCount} entries] @ 0x{dataPtr:X}" : $"[{activeCount} entries] (Empty)";
+                        }
+                        else
+                        {
+                            node.ArrayCount = 0;
+                            node.CanExpand = false;
+                            node.ValueText = "[0 entries] (Empty)";
+                        }
                         break;
                     }
 
@@ -964,8 +1709,132 @@ namespace ByteTools_Modding_Engine.Engine
                 if (_process.IsValidUserAddress(innerPtr))
                     meta.InnerProperty = ReadSingleFProperty(innerPtr, ownerName, recursionDepth + 1);
             }
+            else if (kind == UnrealPropertyKind.Map)
+            {
+                PopulateFMapPropertyMeta(fieldPtr, meta, ownerName, recursionDepth);
+            }
 
             return meta;
+        }
+
+        private void PopulateFMapPropertyMeta(ulong fieldPtr, UnrealPropertyMeta meta, string ownerName, int recursionDepth)
+        {
+            byte[]? mapBuf = _process.ReadBytesExact(fieldPtr, 0xB0);
+            if (mapBuf is null) return;
+
+            int[] keyCandidates = { Layout.FMapPropertyKeyPropOffset, 0x78, 0x70, 0x80 };
+            int matchedKeyOff = -1;
+            ulong keyPtr = 0;
+            ulong valPtr = 0;
+
+            foreach (int off in keyCandidates.Distinct())
+            {
+                if (off < 0x60 || off + 0x10 > mapBuf.Length) continue;
+                ulong candKey = BinaryPrimitives.ReadUInt64LittleEndian(mapBuf.AsSpan(off, 8));
+                ulong candVal = BinaryPrimitives.ReadUInt64LittleEndian(mapBuf.AsSpan(off + 8, 8));
+
+                if (candKey != candVal && IsValidFPropertyPointer(candKey) && IsValidFPropertyPointer(candVal))
+                {
+                    matchedKeyOff = off;
+                    keyPtr = candKey;
+                    valPtr = candVal;
+                    Layout.FMapPropertyKeyPropOffset = off;
+                    Layout.FMapPropertyValuePropOffset = off + 8;
+                    Layout.FMapPropertyMapLayoutOffset = off + 16;
+                    break;
+                }
+            }
+
+            if (matchedKeyOff < 0) return;
+
+            meta.KeyProperty = ReadSingleFProperty(keyPtr, ownerName, recursionDepth + 1);
+            meta.ValueProperty = ReadSingleFProperty(valPtr, ownerName, recursionDepth + 1);
+
+            int keySz = Math.Max(1, meta.KeyProperty?.ElementSize ?? 8);
+            int valSz = Math.Max(1, meta.ValueProperty?.ElementSize ?? 8);
+            int keyAlign = InferPropertyAlignment(meta.KeyProperty);
+            int valAlign = InferPropertyAlignment(meta.ValueProperty);
+
+            int calcValOff = AlignUp(keySz, valAlign);
+            int pairAlign = Math.Max(keyAlign, valAlign);
+            int pairSize = AlignUp(calcValOff + valSz, pairAlign);
+            int calcHashNextOff = AlignUp(pairSize, 4);
+            int calcHashIdxOff = calcHashNextOff + 4;
+            int setAlign = Math.Max(4, pairAlign);
+            int calcStride = Math.Max(16, AlignUp(calcHashIdxOff + 4, setAlign));
+
+            int layoutOff = matchedKeyOff + 16;
+            if (layoutOff + 20 <= mapBuf.Length)
+            {
+                int vOff = BinaryPrimitives.ReadInt32LittleEndian(mapBuf.AsSpan(layoutOff + 0x00, 4));
+                int w1 = BinaryPrimitives.ReadInt32LittleEndian(mapBuf.AsSpan(layoutOff + 0x04, 4));
+                int w2 = BinaryPrimitives.ReadInt32LittleEndian(mapBuf.AsSpan(layoutOff + 0x08, 4));
+                int w3 = BinaryPrimitives.ReadInt32LittleEndian(mapBuf.AsSpan(layoutOff + 0x0C, 4));
+                int w4 = BinaryPrimitives.ReadInt32LittleEndian(mapBuf.AsSpan(layoutOff + 0x10, 4));
+
+                bool modernLayout =
+                    vOff >= keySz && vOff <= keySz + 16 &&
+                    w1 >= vOff + valSz &&
+                    w2 == w1 + 4 &&
+                    w3 > 0 && w3 <= 64 && BitOperations.IsPow2((uint)w3) &&
+                    w4 >= w2 + 4 && w4 <= 0x10000;
+
+                bool legacyLayout =
+                    !modernLayout &&
+                    vOff >= keySz && vOff <= keySz + 16 &&
+                    w2 >= vOff + valSz &&
+                    w3 == w2 + 4 &&
+                    w1 >= w3 + 4 && w1 <= 0x10000;
+
+                if (modernLayout)
+                {
+                    meta.MapValueOffset = vOff;
+                    meta.MapSetElementSize = w4;
+                    return;
+                }
+
+                if (legacyLayout)
+                {
+                    meta.MapValueOffset = vOff;
+                    meta.MapSetElementSize = w1;
+                    return;
+                }
+            }
+
+            meta.MapValueOffset = calcValOff;
+            meta.MapSetElementSize = calcStride;
+        }
+
+        private bool IsValidFPropertyPointer(ulong ptr)
+        {
+            if (!_process.IsValidUserAddress(ptr)) return false;
+            if (!_process.ReadPointer(ptr + (ulong)Layout.FFieldClassOffset, out ulong fCls) ||
+                !_process.IsValidUserAddress(fCls))
+                return false;
+
+            string clsName = ReadFNameAt(fCls + (ulong)Layout.FFieldClassNameOffset);
+            return clsName.EndsWith("Property", StringComparison.Ordinal);
+        }
+
+        private static int InferPropertyAlignment(UnrealPropertyMeta? prop)
+        {
+            if (prop is null) return 8;
+            return prop.Kind switch
+            {
+                UnrealPropertyKind.Bool or UnrealPropertyKind.Byte or UnrealPropertyKind.Int8 => 1,
+                UnrealPropertyKind.Int16 or UnrealPropertyKind.UInt16 => 2,
+                UnrealPropertyKind.Int32 or UnrealPropertyKind.UInt32 or UnrealPropertyKind.Float or UnrealPropertyKind.Name => 4,
+                UnrealPropertyKind.Enum => Math.Clamp(prop.ElementSize > 0 ? prop.ElementSize : 4, 1, 8),
+                UnrealPropertyKind.Struct => prop.ElementSize >= 8 ? 8 : (prop.ElementSize >= 4 ? 4 : Math.Max(1, prop.ElementSize)),
+                _ => 8
+            };
+        }
+
+        private static int AlignUp(int value, int align)
+        {
+            if (align <= 1) return value;
+            int rem = value % align;
+            return rem == 0 ? value : value + (align - rem);
         }
 
         private void ReadLegacyUPropertiesOnStruct(ulong structAddr, string ownerName, List<UnrealPropertyMeta> output)
@@ -1158,80 +2027,153 @@ namespace ByteTools_Modding_Engine.Engine
             return false;
         }
 
-        private bool DiscoverGObjects(ModuleEntry mainExe, ulong hintGObjects, UnrealLayoutOffsets layout, CancellationToken ct)
+        private bool DiscoverGObjects(
+            ModuleEntry mainExe,
+            ulong hintGObjects,
+            UnrealLayoutOffsets layout,
+            out string diagnostics,
+            CancellationToken ct)
         {
             Layout = layout;
+            diagnostics = string.Empty;
 
-            if (hintGObjects >= 0x10000UL)
+            int[] probeOffsets = { 0, 0x10, -0x10, -0x14, -0x18, -0x1C };
+
+            bool TryAround(ulong addr)
             {
-                if (ValidateGObjectsCandidate(hintGObjects, layout)) return true;
-                if (ValidateGObjectsCandidate(hintGObjects + 0x10UL, layout)) return true;
+                for (int i = 0; i < probeOffsets.Length; i++)
+                {
+                    long shifted = unchecked((long)addr + probeOffsets[i]);
+                    if (shifted < 0x10000L) continue;
+                    if (ValidateGObjectsCandidate((ulong)shifted, mainExe, layout))
+                        return true;
+                }
+                return false;
             }
+
+            if (hintGObjects >= 0x10000UL && TryAround(hintGObjects))
+                return true;
 
             for (int p = 0; p < GObjectsAobPatterns.Length && !ct.IsCancellationRequested; p++)
             {
-                List<ulong> matches = _aobScanner.FindModulePatternMatches(mainExe.Name, GObjectsAobPatterns[p], 8, ct);
+                List<ulong> matches = _aobScanner.FindModulePatternMatches(mainExe.Name, GObjectsAobPatterns[p], 48, ct);
                 for (int m = 0; m < matches.Count; m++)
                 {
-                    if (TryResolveRipOperandInPattern(matches[m], GObjectsAobPatterns[p], out ulong target))
+                    if (TryResolveRipOperandInPattern(matches[m], GObjectsAobPatterns[p], out ulong target) &&
+                        TryAround(target))
                     {
-                        if (ValidateGObjectsCandidate(target, layout)) return true;
-                        if (ValidateGObjectsCandidate(target + 0x10UL, layout)) return true;
-                        if (target >= 0x10UL && ValidateGObjectsCandidate(target - 0x10UL, layout)) return true;
+                        return true;
                     }
                 }
             }
 
-            return ScanModuleDataForGObjects(mainExe, layout, ct);
+            return ScanModuleDataForGObjects(mainExe, layout, out diagnostics, ct);
         }
 
-        private bool ValidateGObjectsCandidate(ulong objObjectsAddr, UnrealLayoutOffsets layout)
+        private bool ValidateGObjectsCandidate(ulong objObjectsAddr, ModuleEntry mainExe, UnrealLayoutOffsets layout)
         {
+            if (!_process.IsValidUserAddress(objObjectsAddr) || (objObjectsAddr & 7UL) != 0)
+                return false;
+
             byte[]? hdr = _process.ReadBytesExact(objObjectsAddr, 0x28);
             if (hdr is null) return false;
 
             ulong objectsPtr = BinaryPrimitives.ReadUInt64LittleEndian(hdr.AsSpan(0x00, 8));
-            int maxElements = BinaryPrimitives.ReadInt32LittleEndian(hdr.AsSpan(0x10, 4));
-            int numElements = BinaryPrimitives.ReadInt32LittleEndian(hdr.AsSpan(0x14, 4));
-            int maxChunks = BinaryPrimitives.ReadInt32LittleEndian(hdr.AsSpan(0x18, 4));
-            int numChunks = BinaryPrimitives.ReadInt32LittleEndian(hdr.AsSpan(0x1C, 4));
-
-            if (!_process.IsValidUserAddress(objectsPtr)) return false;
-            if (numElements < 1000 || numElements > 4_000_000 || maxElements < numElements || maxElements > 16_000_000)
-                return false;
-            if (numChunks < 1 || numChunks > 512 || maxChunks < numChunks || maxChunks > 1024)
+            if (!_process.IsValidUserAddress(objectsPtr) || (objectsPtr & 7UL) != 0)
                 return false;
 
-            int expectedChunks = (numElements + 65535) / 65536;
-            if (Math.Abs(numChunks - expectedChunks) > 2) return false;
-
-            if (!_process.ReadPointer(objectsPtr, out ulong chunk0) || !_process.IsValidUserAddress(chunk0))
+            if (objectsPtr >= mainExe.BaseAddress && objectsPtr < mainExe.EndAddress)
                 return false;
 
-            byte[]? sample = _process.ReadBytesExact(chunk0, 24 * 24);
-            if (sample is null) return false;
+            int matchedNumElements = -1;
+            int matchedChunkSize = 65536;
+            int[] countBases = { 0x10, 0x08, 0x18 };
+            int[] chunkSizes = { 65536, 32768, 131072, 16384 };
 
-            int[] strides = { 24, 16 };
+            for (int cb = 0; cb < countBases.Length && matchedNumElements < 0; cb++)
+            {
+                int off = countBases[cb];
+                int maxElements = BinaryPrimitives.ReadInt32LittleEndian(hdr.AsSpan(off + 0x00, 4));
+                int numElements = BinaryPrimitives.ReadInt32LittleEndian(hdr.AsSpan(off + 0x04, 4));
+                int maxChunks = BinaryPrimitives.ReadInt32LittleEndian(hdr.AsSpan(off + 0x08, 4));
+                int numChunks = BinaryPrimitives.ReadInt32LittleEndian(hdr.AsSpan(off + 0x0C, 4));
+
+                if (numElements < 1000 || numElements > 33_554_432) continue;
+                if (maxElements < numElements || maxElements > 67_108_864) continue;
+                if (maxChunks < 1 || maxChunks > 2048) continue;
+                if (numChunks < 1 || numChunks > maxChunks) continue;
+
+                for (int csIdx = 0; csIdx < chunkSizes.Length; csIdx++)
+                {
+                    int cs = chunkSizes[csIdx];
+                    int minChunks = (numElements + cs - 1) / cs;
+                    int expMaxChunks = (maxElements + cs - 1) / cs;
+                    if (numChunks >= minChunks && Math.Abs(maxChunks - expMaxChunks) <= 2)
+                    {
+                        matchedNumElements = numElements;
+                        matchedChunkSize = cs;
+                        break;
+                    }
+                }
+            }
+
+            if (matchedNumElements < 0) return false;
+
+            if (!_process.ReadPointer(objectsPtr, out ulong chunk0) ||
+                !_process.IsValidUserAddress(chunk0) ||
+                (chunk0 & 7UL) != 0)
+                return false;
+
+            byte[] sample = new byte[256 * 32];
+            if (!_process.ReadBytes(chunk0, sample, sample.Length, out int sampleRead) || sampleRead < 24 * 8)
+                return false;
+
+            byte[] objHdr = new byte[0x20];
+            int[] strides = { 24, 16, 32 };
+
             foreach (int stride in strides)
             {
+                int validStructural = 0;
                 int validNamed = 0;
-                for (int i = 0; i < 16 && (i * stride) + 8 <= sample.Length; i++)
+                int maxItems = Math.Min(256, sampleRead / stride);
+
+                for (int i = 0; i < maxItems; i++)
                 {
                     ulong uobj = BinaryPrimitives.ReadUInt64LittleEndian(sample.AsSpan(i * stride, 8));
-                    if (!_process.IsValidUserAddress(uobj)) continue;
+                    if (!_process.IsValidUserAddress(uobj) || (uobj & 7UL) != 0) continue;
 
-                    string name = ReadFNameAt(uobj + 0x18UL);
-                    if (name.Length >= 3 && IsPlausibleUnrealName(name))
+                    if (!_process.ReadBytes(uobj, objHdr, 0x20, out int objRead) || objRead < 0x20)
+                        continue;
+
+                    ulong vtable = BinaryPrimitives.ReadUInt64LittleEndian(objHdr.AsSpan(0x00, 8));
+                    int internalIndex = BinaryPrimitives.ReadInt32LittleEndian(objHdr.AsSpan(0x0C, 4));
+                    ulong clsPtr = BinaryPrimitives.ReadUInt64LittleEndian(objHdr.AsSpan(0x10, 8));
+                    uint nameIdx = BinaryPrimitives.ReadUInt32LittleEndian(objHdr.AsSpan(0x18, 4));
+
+                    if (!_process.IsValidUserAddress(clsPtr) || (clsPtr & 7UL) != 0)
+                        continue;
+
+                    bool vtableInExe = (vtable >= mainExe.BaseAddress && vtable < mainExe.EndAddress) ||
+                                       _process.FindModuleContaining(vtable) is not null;
+
+                    if (vtableInExe && internalIndex == i)
+                        validStructural++;
+
+                    string name = ReadFName(nameIdx);
+                    if (name.Length >= 2 && IsPlausibleUnrealName(name))
                         validNamed++;
+
+                    if (validStructural >= 6 || validNamed >= 6)
+                        break;
                 }
 
-                if (validNamed >= 6)
+                if (validStructural >= 6 || validNamed >= 6)
                 {
                     layout.GObjectsAddress = objObjectsAddr;
                     layout.FUObjectObjectsPtr = objectsPtr;
-                    layout.FUObjectNumElements = numElements;
+                    layout.FUObjectNumElements = matchedNumElements;
                     layout.FUObjectItemSize = stride;
-                    layout.FUObjectChunkSize = 65536;
+                    layout.FUObjectChunkSize = matchedChunkSize;
                     return true;
                 }
             }
@@ -1239,38 +2181,129 @@ namespace ByteTools_Modding_Engine.Engine
             return false;
         }
 
-        private bool ScanModuleDataForGObjects(ModuleEntry mainExe, UnrealLayoutOffsets layout, CancellationToken ct)
+        private bool ScanModuleDataForGObjects(
+            ModuleEntry mainExe,
+            UnrealLayoutOffsets layout,
+            out string diagnostics,
+            CancellationToken ct)
         {
-            List<MemoryRegion> regions = _process.QueryRegions(writableOnly: true, includeImages: true, includeMapped: false)
-                .Where(r => r.BaseAddress >= mainExe.BaseAddress && r.BaseAddress < mainExe.EndAddress)
-                .ToList();
+            List<(ulong Start, ulong Size)> ranges = ReadWritablePeSections(mainExe.BaseAddress);
 
-            foreach (MemoryRegion reg in regions)
+            if (ranges.Count == 0)
             {
-                if (ct.IsCancellationRequested) return false;
-                if (reg.RegionSize > 64UL * 1024UL * 1024UL) continue;
+                ranges = _process.QueryRegions(writableOnly: true, includeImages: true, includeMapped: false)
+                    .Where(r => r.BaseAddress >= mainExe.BaseAddress && r.BaseAddress < mainExe.EndAddress)
+                    .Select(r => (r.BaseAddress, r.RegionSize))
+                    .ToList();
+            }
 
-                byte[]? buf = _process.ReadBytesExact(reg.BaseAddress, (int)reg.RegionSize);
-                if (buf is null) continue;
+            const int chunkSize = 2 * 1024 * 1024;
+            const int overlap = 0x30;
+            byte[] buf = new byte[chunkSize + overlap];
+            int[] countBases = { 0x10, 0x08, 0x18 };
 
-                for (int i = 0; i + 0x24 <= buf.Length; i += 8)
+            long bytesScanned = 0;
+            int candidatesTested = 0;
+
+            for (int r = 0; r < ranges.Count && !ct.IsCancellationRequested; r++)
+            {
+                var (secStart, secSize) = ranges[r];
+                if (secSize < 0x28UL || secSize > 512UL * 1024UL * 1024UL) continue;
+
+                ulong offset = 0;
+                while (offset < secSize && !ct.IsCancellationRequested)
                 {
-                    int maxElems = BinaryPrimitives.ReadInt32LittleEndian(buf.AsSpan(i + 0x10, 4));
-                    int numElems = BinaryPrimitives.ReadInt32LittleEndian(buf.AsSpan(i + 0x14, 4));
-                    int maxChunks = BinaryPrimitives.ReadInt32LittleEndian(buf.AsSpan(i + 0x18, 4));
-                    int numChunks = BinaryPrimitives.ReadInt32LittleEndian(buf.AsSpan(i + 0x1C, 4));
+                    ulong remaining = secSize - offset;
+                    int toRead = (int)Math.Min((ulong)(chunkSize + overlap), remaining);
+                    int advance = (int)Math.Min((ulong)chunkSize, remaining);
+                    ulong chunkBase = secStart + offset;
 
-                    if (numElems < 2000 || numElems > 4_000_000 || maxElems < numElems || maxElems > 16_000_000) continue;
-                    if (numChunks < 1 || numChunks > 512 || maxChunks < numChunks || maxChunks > 1024) continue;
-                    if (numChunks != (numElems + 65535) / 65536) continue;
+                    if (_process.ReadBytes(chunkBase, buf, toRead, out int read) && read >= 0x28)
+                    {
+                        bytesScanned += Math.Min(read, advance);
+                        ReadOnlySpan<byte> span = buf.AsSpan(0, read);
+                        int maxStart = Math.Min(advance - 1, read - 0x28);
 
-                    ulong candidate = reg.BaseAddress + (ulong)i;
-                    if (ValidateGObjectsCandidate(candidate, layout))
-                        return true;
+                        for (int i = 0; i <= maxStart; i += 8)
+                        {
+                            ulong objectsPtr = BinaryPrimitives.ReadUInt64LittleEndian(span.Slice(i, 8));
+                            if (!_process.IsValidUserAddress(objectsPtr) || (objectsPtr & 7UL) != 0)
+                                continue;
+                            if (objectsPtr >= mainExe.BaseAddress && objectsPtr < mainExe.EndAddress)
+                                continue;
+
+                            bool plausible = false;
+                            for (int cb = 0; cb < countBases.Length; cb++)
+                            {
+                                int off = i + countBases[cb];
+                                int maxElems = BinaryPrimitives.ReadInt32LittleEndian(span.Slice(off + 0x00, 4));
+                                int numElems = BinaryPrimitives.ReadInt32LittleEndian(span.Slice(off + 0x04, 4));
+                                int maxChunks = BinaryPrimitives.ReadInt32LittleEndian(span.Slice(off + 0x08, 4));
+                                int numChunks = BinaryPrimitives.ReadInt32LittleEndian(span.Slice(off + 0x0C, 4));
+
+                                if (numElems < 2000 || numElems > 33_554_432) continue;
+                                if (maxElems < numElems || maxElems > 67_108_864) continue;
+                                if (maxChunks < 1 || maxChunks > 2048) continue;
+                                if (numChunks < 1 || numChunks > maxChunks) continue;
+
+                                plausible = true;
+                                break;
+                            }
+
+                            if (!plausible) continue;
+
+                            candidatesTested++;
+                            ulong candidate = chunkBase + (ulong)i;
+                            if (ValidateGObjectsCandidate(candidate, mainExe, layout))
+                            {
+                                diagnostics = "OK";
+                                return true;
+                            }
+                        }
+                    }
+
+                    if (advance <= 0) break;
+                    offset += (ulong)advance;
                 }
             }
 
+            string fn0 = ReadFName(0);
+            diagnostics = $"secs:{ranges.Count}, read:{bytesScanned / (1024 * 1024)}MB, cands:{candidatesTested}, fn0:'{fn0}'";
             return false;
+        }
+
+        private List<(ulong Start, ulong Size)> ReadWritablePeSections(ulong moduleBase)
+        {
+            var list = new List<(ulong, ulong)>();
+            byte[]? dos = _process.ReadBytesExact(moduleBase, 0x40);
+            if (dos is null || BinaryPrimitives.ReadUInt16LittleEndian(dos) != 0x5A4D) return list;
+
+            int eLfanew = BinaryPrimitives.ReadInt32LittleEndian(dos.AsSpan(0x3C, 4));
+            if (eLfanew < 0x40 || eLfanew > 0x1000) return list;
+
+            ulong peAddr = moduleBase + (ulong)eLfanew;
+            byte[]? peHdr = _process.ReadBytesExact(peAddr, 24);
+            if (peHdr is null || BinaryPrimitives.ReadUInt32LittleEndian(peHdr) != 0x00004550) return list;
+
+            ushort numSections = BinaryPrimitives.ReadUInt16LittleEndian(peHdr.AsSpan(6, 2));
+            ushort optSize = BinaryPrimitives.ReadUInt16LittleEndian(peHdr.AsSpan(20, 2));
+            if (numSections == 0 || numSections > 96 || optSize < 0x60 || optSize > 0x400) return list;
+
+            byte[]? tableBytes = _process.ReadBytesExact(peAddr + 24UL + optSize, numSections * 40);
+            if (tableBytes is null) return list;
+
+            for (int i = 0; i < numSections; i++)
+            {
+                int off = i * 40;
+                uint vSize = BinaryPrimitives.ReadUInt32LittleEndian(tableBytes.AsSpan(off + 8, 4));
+                uint rva = BinaryPrimitives.ReadUInt32LittleEndian(tableBytes.AsSpan(off + 12, 4));
+                uint flags = BinaryPrimitives.ReadUInt32LittleEndian(tableBytes.AsSpan(off + 36, 4));
+
+                if ((flags & 0x80000000U) != 0 && vSize > 0 && vSize <= 0x20000000U && rva < 0x40000000U)
+                    list.Add((moduleBase + rva, vSize));
+            }
+
+            return list;
         }
 
         private void ProbeStructAndPropertyOffsets(UnrealLayoutOffsets layout, CancellationToken ct)
@@ -1365,8 +2398,7 @@ namespace ByteTools_Modding_Engine.Engine
                     ulong secondField = BinaryPrimitives.ReadUInt64LittleEndian(fBuf.AsSpan(nextOff, 8));
                     if (!_process.IsValidUserAddress(secondField)) continue;
 
-                    ulong secondCls = 0;
-                    if (!_process.ReadPointer(secondField + 0x08UL, out secondCls) || !_process.IsValidUserAddress(secondCls))
+                    if (!_process.ReadPointer(secondField + 0x08UL, out ulong secondCls) || !_process.IsValidUserAddress(secondCls))
                         continue;
 
                     string secondType = ReadFNameAt(secondCls);
@@ -1506,6 +2538,9 @@ namespace ByteTools_Modding_Engine.Engine
                             ReadFNameAt(innerCls).EndsWith("Property", StringComparison.Ordinal))
                         {
                             layout.FArrayPropertyInnerOffset = off;
+                            layout.FMapPropertyKeyPropOffset = off;
+                            layout.FMapPropertyValuePropOffset = off + 8;
+                            layout.FMapPropertyMapLayoutOffset = off + 16;
                             gotArr = true;
                             break;
                         }
@@ -1832,6 +2867,11 @@ namespace ByteTools_Modding_Engine.Engine
                     return $"Base={baseVal:0.##}, Current={curVal:0.##}";
                 }
             }
+            else if (tName.Contains("GameplayTag", StringComparison.OrdinalIgnoreCase))
+            {
+                string tag = ReadFNameAt(node.Address);
+                if (!string.IsNullOrEmpty(tag)) return $"\"{tag}\"";
+            }
 
             return $"{{Struct @ 0x{node.Address:X}}}";
         }
@@ -1933,6 +2973,7 @@ namespace ByteTools_Modding_Engine.Engine
             "ClassProperty" or "SoftClassProperty" => UnrealPropertyKind.Class,
             "StructProperty" => UnrealPropertyKind.Struct,
             "ArrayProperty" => UnrealPropertyKind.Array,
+            "MapProperty" => UnrealPropertyKind.Map,
             "NameProperty" => UnrealPropertyKind.Name,
             "StrProperty" => UnrealPropertyKind.String,
             "EnumProperty" => UnrealPropertyKind.Enum,
@@ -1944,6 +2985,17 @@ namespace ByteTools_Modding_Engine.Engine
             UnrealPropertyKind.Int16 or UnrealPropertyKind.UInt16 or UnrealPropertyKind.Int32 or
             UnrealPropertyKind.UInt32 or UnrealPropertyKind.Int64 or UnrealPropertyKind.UInt64 or
             UnrealPropertyKind.Float or UnrealPropertyKind.Double or UnrealPropertyKind.Enum;
+
+        private static bool MatchesAnyKeyword(string text, string[] keywords)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+            for (int i = 0; i < keywords.Length; i++)
+            {
+                if (text.Contains(keywords[i], StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
 
         private static bool IsPlausibleAsciiIdentifier(string s)
         {

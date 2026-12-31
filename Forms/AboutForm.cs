@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using ByteTools_Modding_Engine.Helpers;
 using ByteTools_Modding_Engine.UI;
@@ -38,9 +38,15 @@ namespace ByteTools_Modding_Engine
 
         public static void OpenExternalUrl(string url)
         {
+            if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) ||
+                (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            {
+                return;
+            }
+
             try
             {
-                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+                Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
             }
             catch (Exception ex)
             {

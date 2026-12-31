@@ -53,15 +53,18 @@ namespace ByteTools_Modding_Engine
         private bool _showingSymbolsInHitGrid;
         private bool _syncingGroupFilter;
         private CancellationTokenSource? _opCts;
+        private CancellationTokenSource _sessionCts = new();
         private bool _opRunning;
         private bool _overlayMode;
         private OverlayOpacityBar? _overlayBar;
+        private Form? _memoryViewerForm;
+        private BTMemoryViewerPanel? _memoryViewerPanel;
 
         public MainForm()
         {
             InitializeComponent();
             Instance = this;
-            frameRoot.AppTitle = $"ByteTools | Modding Engine v{Updates.CurrentVersion.Major}.{Updates.CurrentVersion.Minor}";
+            frameRoot.AppTitle = Updates.CurrentVersion is not null ? $"ByteTools | Modding Engine v{Updates.CurrentVersion.Major}.{Updates.CurrentVersion.Minor}" : "ByteTools | Modding Engine";
             AppSettings.Load();
             BTPalette.ApplyDarkScrollbars(this, recursive: true);
             ConfigureGrids();
@@ -130,6 +133,7 @@ namespace ByteTools_Modding_Engine
             if (cmbDissectSize.Items.Count > 1) cmbDissectSize.SelectedIndex = 1;
             if (cmbCodeWatchMode.Items.Count > 0) cmbCodeWatchMode.SelectedIndex = 0;
             if (cmbAnchorReg.Items.Count > 0) cmbAnchorReg.SelectedIndex = 0;
+            if (cmbUnitySearchScope.Items.Count > 0) cmbUnitySearchScope.SelectedIndex = 0;
         }
 
         private async void MainForm_Load(object? sender, EventArgs e)
@@ -145,6 +149,7 @@ namespace ByteTools_Modding_Engine
             tmrLiveHitRefresh.Stop();
             tmrDissectRefresh.Stop();
             CancelActiveOperation();
+            try { _sessionCts.Cancel(); } catch { }
             _session.Hotkeys.GlobalActionHotkeyPressed -= OnGlobalActionHotkeyPressed;
             if (_overlayBar is not null && !_overlayBar.IsDisposed)
             {
@@ -152,7 +157,15 @@ namespace ByteTools_Modding_Engine
                 _overlayBar.Dispose();
                 _overlayBar = null;
             }
+            if (_memoryViewerForm is not null && !_memoryViewerForm.IsDisposed)
+            {
+                _memoryViewerForm.Close();
+                _memoryViewerForm.Dispose();
+                _memoryViewerForm = null;
+                _memoryViewerPanel = null;
+            }
             _session.Dispose();
+            try { _sessionCts.Dispose(); } catch { }
         }
 
         private void MainForm_LocationChanged(object? sender, EventArgs e)
@@ -241,8 +254,13 @@ namespace ByteTools_Modding_Engine
             mHitNudge.Enabled = hasSel;
             mHitTrace.Enabled = hasSel;
             mHitDissect.Enabled = hasSel;
+            mHitBrowseMem.Enabled = hasSel;
             mHitCopy.Enabled = hasSel;
             mHitSelectAll.Enabled = gridHits.Rows.Count > 0;
+            bool isUnityAttached = _session.UnityReflection.IsReady || _session.CurrentEngine.EngineType is GameEngineType.UnityMono or GameEngineType.UnityIL2CPP;
+            bool isUeAttached = _session.Reflection.IsReady || _session.CurrentEngine.EngineType is GameEngineType.UnrealEngine4 or GameEngineType.UnrealEngine5;
+            mHitFindUnityObj.Enabled = hasSel && (isUnityAttached || isUeAttached);
+            mHitFindUnityObj.Text = isUeAttached ? "Find Owning UObject (UE Tree)" : (isUnityAttached ? "Find Owning Unity Object" : "Find Owning Object (UE / Unity)");
             mHitAdd.Text = count > 1 ? $"Add {count} Selected to Cheat Table" : "Add to Cheat Table (+ Auto Ptr)";
             mHitAddEdit.Text = count > 1 ? $"Add {count} && Change Value..." : "Add && Change Value...";
         }
@@ -272,6 +290,35 @@ namespace ByteTools_Modding_Engine
             OpenSelectedHitInDissector();
         }
 
+        private void mHitBrowseMem_Click(object? sender, EventArgs e)
+        {
+            if (!EnsureAttached() || gridHits.SelectedRows.Count == 0) return;
+
+            ulong addr = 0;
+            if (gridHits.SelectedRows[0].Tag is ScanHit hit) addr = hit.Address;
+            else if (gridHits.SelectedRows[0].Tag is ReflectedFieldHit sym) addr = sym.Address;
+
+            if (addr >= 0x10000UL)
+                OpenInLiveMemoryViewer(addr);
+        }
+
+        private async void mHitFindUnityObj_Click(object? sender, EventArgs e)
+        {
+            if (!EnsureAttached() || gridHits.SelectedRows.Count == 0) return;
+
+            ulong addr = 0;
+            if (gridHits.SelectedRows[0].Tag is ScanHit hit) addr = hit.Address;
+            else if (gridHits.SelectedRows[0].Tag is ReflectedFieldHit sym) addr = sym.Address;
+
+            if (addr < 0x10000UL) return;
+
+            bool isUe = _session.Reflection.IsReady ||
+                _session.CurrentEngine.EngineType is GameEngineType.UnrealEngine4 or GameEngineType.UnrealEngine5;
+
+            if (isUe) await OpenUeObjectFromAddressAsync(addr);
+            else await OpenUnityObjectFromAddressAsync(addr);
+        }
+
         private void mHitCopy_Click(object? sender, EventArgs e)
         {
             CopySelectedGridColumn(gridHits, 0);
@@ -297,11 +344,46 @@ namespace ByteTools_Modding_Engine
             mWatchPersist.Enabled = hasSel;
             mWatchTrace.Enabled = hasSel;
             mWatchDissect.Enabled = hasSel;
+            mWatchBrowseMem.Enabled = hasSel;
             mWatchCopy.Enabled = hasSel;
             mWatchSelectAll.Enabled = gridWatch.Rows.Count > 0;
             mWatchDelete.Enabled = hasSel;
+            bool isUnityAttached = _session.UnityReflection.IsReady || _session.CurrentEngine.EngineType is GameEngineType.UnityMono or GameEngineType.UnityIL2CPP;
+            bool isUeAttached = _session.Reflection.IsReady || _session.CurrentEngine.EngineType is GameEngineType.UnrealEngine4 or GameEngineType.UnrealEngine5;
+            mWatchFindUnityObj.Enabled = hasSel && (isUnityAttached || isUeAttached);
+            mWatchFindUnityObj.Text = isUeAttached ? "Find Owning UObject (UE Tree)" : (isUnityAttached ? "Find Owning Unity Object" : "Find Owning Object (UE / Unity)");
             mWatchChange.Text = count > 1 ? $"Change / Set Value ({count} selected)..." : "Change / Set Value...";
             mWatchDelete.Text = count > 1 ? $"Delete {count} Selected Stats" : "Delete Selected";
+        }
+
+        private void mWatchBrowseMem_Click(object? sender, EventArgs e)
+        {
+            if (!EnsureAttached()) return;
+            WatchEntry? entry = GetSelectedWatchEntry();
+            if (entry is null || entry.CurrentAddress < 0x10000UL)
+            {
+                SetStatus("SELECT A LIVE STAT WITH A VALID ADDRESS FIRST", 0);
+                return;
+            }
+
+            OpenInLiveMemoryViewer(entry.CurrentAddress);
+        }
+
+        private async void mWatchFindUnityObj_Click(object? sender, EventArgs e)
+        {
+            if (!EnsureAttached()) return;
+            WatchEntry? entry = GetSelectedWatchEntry();
+            if (entry is null || entry.CurrentAddress < 0x10000UL)
+            {
+                SetStatus("SELECT A LIVE STAT WITH A VALID ADDRESS FIRST", 0);
+                return;
+            }
+
+            bool isUe = _session.Reflection.IsReady ||
+                _session.CurrentEngine.EngineType is GameEngineType.UnrealEngine4 or GameEngineType.UnrealEngine5;
+
+            if (isUe) await OpenUeObjectFromAddressAsync(entry.CurrentAddress);
+            else await OpenUnityObjectFromAddressAsync(entry.CurrentAddress);
         }
 
         private void mWatchChange_Click(object? sender, EventArgs e)
@@ -824,6 +906,57 @@ namespace ByteTools_Modding_Engine
             RenderSelectedCodeHitDetails();
         }
 
+        private void ctxGridCodeHits_Opening(object? sender, System.ComponentModel.CancelEventArgs e)
+        {
+            CodeInspectorHit? hit = GetSelectedCodeHit();
+            bool hasSel = hit is not null;
+            mCodeBrowseMem.Enabled = hasSel && hit!.Address >= 0x10000UL;
+            mCodeInspectBase.Enabled = hasSel && hit!.LastBaseAddress >= 0x10000UL;
+            mCodeNop.Enabled = hasSel;
+            mCodeCopyAddr.Enabled = hasSel;
+        }
+
+        private void mCodeBrowseMem_Click(object? sender, EventArgs e)
+        {
+            OpenSelectedCodeHitInMemoryViewer();
+        }
+
+        private void mCodeInspectBase_Click(object? sender, EventArgs e)
+        {
+            InspectSelectedCodeHitBaseStruct();
+        }
+
+        private void mCodeNop_Click(object? sender, EventArgs e)
+        {
+            ApplyNopToSelectedCodeHit();
+        }
+
+        private void mCodeCopyAddr_Click(object? sender, EventArgs e)
+        {
+            CodeInspectorHit? hit = GetSelectedCodeHit();
+            if (hit is null) return;
+            Clipboard.SetText($"0x{hit.Address:X}");
+            SetStatus($"COPIED 0x{hit.Address:X} TO CLIPBOARD", 100);
+        }
+
+        private void gridCodeHits_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0) OpenSelectedCodeHitInMemoryViewer();
+        }
+
+        private void OpenSelectedCodeHitInMemoryViewer()
+        {
+            if (!EnsureAttached()) return;
+            CodeInspectorHit? hit = GetSelectedCodeHit();
+            if (hit is null || hit.Address < 0x10000UL)
+            {
+                SetStatus("SELECT A CAPTURED INSTRUCTION FIRST", 0);
+                return;
+            }
+
+            OpenInLiveMemoryViewer(hit.Address);
+        }
+
         private void btnCodeNop_Click(object? sender, EventArgs e)
         {
             ApplyNopToSelectedCodeHit();
@@ -1032,6 +1165,7 @@ namespace ByteTools_Modding_Engine
             hkScanChanged.Hotkey = s.ScanHotkeyChanged;
             hkScanUnchanged.Hotkey = s.ScanHotkeyUnchanged;
             hkScanReset.Hotkey = s.ScanHotkeyReset;
+            tglAutoUnityAnchor.Checked = s.AutoAnchorUnityEngine;
         }
 
 
@@ -1203,79 +1337,149 @@ namespace ByteTools_Modding_Engine
                 return;
             }
 
-            var (ok, error, healed, rootCaves, leafCaves) = await _session.AttachAsync(
-                proc.Pid,
-                (msg, pct) =>
-                {
-                    if (!IsDisposed && IsHandleCreated)
-                        BeginInvoke((Action)(() => SetStatus(msg, pct)));
-                });
-
-            if (!ok)
+            bool allowShippingRedirect = false;
+            int? shippingPid = MemoryProcess.FindShippingSiblingPid(proc.Pid);
+            if (shippingPid.HasValue)
             {
-                MessageBox.Show(error, "ByteTools", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                SetStatus("ATTACH FAILED", 0);
-                return;
+                string siblingName = $"PID {shippingPid.Value}";
+                try { using var sp = Process.GetProcessById(shippingPid.Value); siblingName = $"{sp.ProcessName} [{sp.Id}]"; } catch { }
+                DialogResult redirectAsk = MessageBox.Show(
+                    $"'{proc.ProcessName}' looks like an Unreal launcher stub. A sibling Shipping process was found: {siblingName}.\n\n" +
+                    "Attach to the Shipping process instead?",
+                    "ByteTools",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Question);
+                if (redirectAsk == DialogResult.Cancel) return;
+                allowShippingRedirect = redirectAsk == DialogResult.Yes;
             }
 
-            _showingSymbolsInHitGrid = false;
-            _lastCodeHits.Clear();
-            gridHits.Rows.Clear();
-            gridDissect.Rows.Clear();
-            gridCodeHits.Rows.Clear();
-            treeUeObjects.Nodes.Clear();
-            cmbUeObjResults.Items.Clear();
-            HideBisectBar();
+            CancellationTokenSource prevSessionCts = _sessionCts;
+            _sessionCts = new CancellationTokenSource();
+            try { prevSessionCts.Cancel(); prevSessionCts.Dispose(); } catch { }
 
-            PopulateModuleCombosAndDumpGrid();
+            btnAttach.Enabled = false;
+            frameRoot.StatusBadge = $"ATTACHING: {proc.ProcessName}...";
+            frameRoot.StatusColor = BTPalette.Amber;
+            frameRoot.Refresh();
 
-            string arch = _session.Process.Is64Bit ? "x64" : "x86";
-            frameRoot.StatusBadge = $"ATTACHED: {_session.Process.ProcessName} [{_session.Process.Pid}]";
-            frameRoot.StatusColor = BTPalette.Emerald;
-            bdgAttachState.Text = $"LIVE  |  {arch.ToUpperInvariant()}";
-            bdgAttachState.Tone = BTBadgeTone.Emerald;
-            btnAttach.Text = "DETACH";
-            btnAttach.Tone = BTButtonTone.Danger;
+            try
+            {
+                var (ok, error, healed, rootCaves, leafCaves) = await _session.AttachAsync(
+                    proc.Pid,
+                    (msg, pct) =>
+                    {
+                        if (!IsDisposed && IsHandleCreated)
+                            BeginInvoke((Action)(() => SetStatus(msg, pct)));
+                    },
+                    onProcessAttached: () =>
+                    {
+                        if (IsDisposed || !IsHandleCreated) return;
+                        BeginInvoke((Action)(() =>
+                        {
+                            string archNow = _session.Process.Is64Bit ? "x64" : "x86";
+                            frameRoot.StatusBadge = $"ATTACHED: {_session.Process.ProcessName} [{_session.Process.Pid}]";
+                            frameRoot.StatusColor = BTPalette.Emerald;
+                            frameRoot.Invalidate();
 
-            bdgEngine.Text = _session.CurrentEngine.EngineLabel.ToUpperInvariant();
-            bdgEngine.Tone = _session.CurrentEngine.SupportsReflection ? BTBadgeTone.ScarletRed : BTBadgeTone.Amber;
+                            bdgAttachState.Text = $"LIVE  |  {archNow.ToUpperInvariant()}";
+                            bdgAttachState.Tone = BTBadgeTone.Emerald;
+                            btnAttach.Text = "DETACH";
+                            btnAttach.Tone = BTButtonTone.Danger;
 
-            UpdateAnchorStatusMeta();
-            UpdateUeReflectionStatusBadge();
-            RefreshWatchGroupFilterOptions();
-            RefreshWatchGrid();
-            UpdateRailInfo();
-            RefreshProfilesGrid();
-            UpdateUndoButtons();
-            UpdatePatchCounterButton();
-            UpdateCodeEngineStatusLabels();
-            wizBanner.CurrentStep = 2;
+                            bdgEngine.Text = _session.CurrentEngine.EngineLabel.ToUpperInvariant();
+                            bdgEngine.Tone = _session.CurrentEngine.SupportsReflection ? BTBadgeTone.ScarletRed : BTBadgeTone.Amber;
 
-            lblEasyHint.Text = _session.Reflection.IsReady
-                ? $"Attached ({_session.CurrentEngine.EngineLabel}  |  UE Reflection Ready). Open 03 DISSECTOR -> UE OBJECT TREE to browse [GEngine] / [UE:Pawn] or scan values below."
-                : (_session.UnrealAnchor.IsReady
-                    ? $"Attached ({_session.CurrentEngine.EngineLabel}  |  UE Anchor Active). Find a stat, click 3. SMART VERIFY (or 4. SMART BISECT), then add & AUTO PERSIST."
-                    : $"Attached ({_session.CurrentEngine.EngineLabel}). Pick a preset or enter your current value and click 1. FIND VALUE.");
+                            PopulateModuleCombosAndDumpGrid();
+                            UpdateRailInfo();
+                        }));
+                    },
+                    allowShippingRedirect,
+                    _sessionCts.Token);
 
-            string anchorNote = _session.Reflection.IsReady
-                ? "  |  UE REFLECTION READY"
-                : (_session.UnrealAnchor.IsReady
-                    ? "  |  UE ANCHOR READY"
-                    : (rootCaves > 0 ? $"  |  {rootCaves} ROOT CAVE(S)" : string.Empty));
+                if (!ok)
+                {
+                    frameRoot.StatusBadge = "DETACHED";
+                    frameRoot.StatusColor = BTPalette.TextDim;
+                    MessageBox.Show(error, "ByteTools", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    SetStatus("ATTACH FAILED", 0);
+                    return;
+                }
 
-            int entryCount = _session.ActiveProfile?.Entries.Count ?? 0;
-            string profileNote = entryCount > 0
-                ? $"  |  TABLE ({healed}/{entryCount} HEALED{(leafCaves > 0 ? $", {leafCaves} CAVE" : string.Empty)})"
-                : string.Empty;
+                _showingSymbolsInHitGrid = false;
+                _lastCodeHits.Clear();
+                gridHits.Rows.Clear();
+                gridDissect.Rows.Clear();
+                gridCodeHits.Rows.Clear();
+                treeUeObjects.Nodes.Clear();
+                cmbUeObjResults.Items.Clear();
+                treeUnityObjects.Nodes.Clear();
+                cmbUnityObjResults.Items.Clear();
+                HideBisectBar();
 
-            SetStatus($"ATTACHED TO {_session.Process.ProcessName.ToUpperInvariant()} ({_session.CurrentEngine.EngineLabel.ToUpperInvariant()}){anchorNote}{profileNote}", 100);
+                if (_session.UnityReflection.IsReady)
+                {
+                    PopulateUnitySingletonResults(string.Empty);
+                }
+
+                UpdateAnchorStatusMeta();
+                UpdateUeReflectionStatusBadge();
+                RefreshWatchGroupFilterOptions();
+                RefreshWatchGrid();
+                UpdateRailInfo();
+                RefreshProfilesGrid();
+                UpdateUndoButtons();
+                UpdatePatchCounterButton();
+                UpdateCodeEngineStatusLabels();
+                wizBanner.CurrentStep = 2;
+
+                lblEasyHint.Text = _session.Reflection.IsReady
+                    ? $"Attached ({_session.CurrentEngine.EngineLabel}  |  UE Reflection Ready). Open 03 DISSECTOR -> UE OBJECT TREE to browse [GEngine] / [UE:Pawn] or scan values below."
+                    : (_session.UnrealAnchor.IsReady
+                        ? $"Attached ({_session.CurrentEngine.EngineLabel}  |  UE Anchor Active). Find a stat, click 3. SMART VERIFY (or 4. SMART BISECT), then add & AUTO PERSIST."
+                        : $"Attached ({_session.CurrentEngine.EngineLabel}). Pick a preset or enter your current value and click 1. FIND VALUE.");
+
+                string anchorNote = _session.Reflection.IsReady
+                    ? "  |  UE REFLECTION READY"
+                    : (_session.UnrealAnchor.IsReady
+                        ? "  |  UE ANCHOR READY"
+                        : (rootCaves > 0 ? $"  |  {rootCaves} ROOT CAVE(S)" : string.Empty));
+
+                if (_session.UnityReflection.IsReady)
+                {
+                    lblEasyHint.Text = $"Attached ({_session.CurrentEngine.EngineLabel}  |  Unity Reflection Ready). Open 03 DISSECTOR -> UNITY OBJECT TREE to browse Singletons / Scene GOM or scan values below.";
+                    anchorNote = $"  |  UNITY {_session.UnityReflection.Layout.Backend.ToString().ToUpperInvariant()} READY";
+                }
+
+                int entryCount = _session.ActiveProfile?.Entries.Count ?? 0;
+                string profileNote = entryCount > 0
+                    ? $"  |  TABLE ({healed}/{entryCount} HEALED{(leafCaves > 0 ? $", {leafCaves} CAVE" : string.Empty)})"
+                    : string.Empty;
+
+                SetStatus($"ATTACHED TO {_session.Process.ProcessName.ToUpperInvariant()} ({_session.CurrentEngine.EngineLabel.ToUpperInvariant()}){anchorNote}{profileNote}", 100);
+            }
+            catch (Exception ex)
+            {
+                ExceptionHandler.LogError(ex);
+                if (!_session.Process.IsAttached)
+                {
+                    frameRoot.StatusBadge = "DETACHED";
+                    frameRoot.StatusColor = BTPalette.TextDim;
+                }
+                SetStatus($"ATTACH ERROR: {ex.Message}", 0);
+            }
+            finally
+            {
+                btnAttach.Enabled = true;
+            }
         }
 
         private void DetachFromGame()
         {
             CancelActiveOperation();
+            try { _sessionCts.Cancel(); } catch { }
             ExitOverlayMode(sendToBack: false);
             HideBisectBar();
+            _memoryViewerPanel?.ResetView();
             _session.Detach();
 
             _lastCodeHits.Clear();
@@ -1288,6 +1492,11 @@ namespace ByteTools_Modding_Engine
             gridDumpModules.Rows.Clear();
             treeUeObjects.Nodes.Clear();
             cmbUeObjResults.Items.Clear();
+            treeUnityObjects.Nodes.Clear();
+            cmbUnityObjResults.Items.Clear();
+            txtUnityEditVal.Enabled = false;
+            btnUnityWriteVal.Enabled = false;
+            lblUnityNodeInfo.Text = "SELECT A NODE";
             cmbAobModule.Items.Clear();
             cmbDumpModule.Items.Clear();
 
@@ -2119,13 +2328,16 @@ namespace ByteTools_Modding_Engine
 
             try
             {
+                CancellationToken ct = _sessionCts.Token;
                 List<PointerChain> chains = await _session.PointerClimber.ClimbToStaticAsync(
                     entry.CurrentAddress,
                     AppSettings.Current.MaxPointerDepth,
                     AppSettings.Current.MaxPointerOffset,
                     512,
                     null,
-                    CancellationToken.None);
+                    ct);
+
+                if (ct.IsCancellationRequested) return;
 
                 if (chains.Count > 0 && !IsDisposed && IsHandleCreated)
                 {
@@ -2462,10 +2674,27 @@ namespace ByteTools_Modding_Engine
             {
                 if (gridWatch.Rows[i].Tag is not WatchEntry e) continue;
 
-                bool isScript = !string.IsNullOrWhiteSpace(e.CeScript) && e.CurrentAddress < 0x10000UL;
+                string id, ceScript, curVal, addrHex, persist;
+                ulong curAddr;
+                bool frozen, paused, verified;
+
+                lock (e.SyncRoot)
+                {
+                    id = e.Id;
+                    ceScript = e.CeScript;
+                    curAddr = e.CurrentAddress;
+                    frozen = e.Frozen;
+                    paused = e.FreezePausedByWatchdog;
+                    verified = e.Verified;
+                    curVal = e.CurrentValue;
+                    addrHex = e.AddressHex;
+                    persist = e.PersistenceSummary;
+                }
+
+                bool isScript = !string.IsNullOrWhiteSpace(ceScript) && curAddr < 0x10000UL;
                 if (isScript)
                 {
-                    bool scriptOn = _session.ScriptRunner.IsScriptActive(e.Id);
+                    bool scriptOn = _session.ScriptRunner.IsScriptActive(id);
                     gridWatch.Rows[i].Cells[0].Value = scriptOn ? "ACTIVE" : "OFF";
                     gridWatch.Rows[i].Cells[0].Style.ForeColor = scriptOn ? BTPalette.Emerald : BTPalette.TextDim;
                     gridWatch.Rows[i].Cells[4].Value = scriptOn ? "SCRIPT ON" : "SCRIPT";
@@ -2473,16 +2702,14 @@ namespace ByteTools_Modding_Engine
                     continue;
                 }
 
-                string lockTxt = e.Frozen ? "FROZEN" : "OPEN";
-                string statusTxt = e.FreezePausedByWatchdog
-                    ? "PAUSED"
-                    : (e.CurrentAddress < 0x10000UL ? "LOST" : (e.Verified ? "OK" : "LIVE"));
+                string lockTxt = frozen ? "FROZEN" : "OPEN";
+                string statusTxt = paused ? "PAUSED" : (curAddr < 0x10000UL ? "LOST" : (verified ? "OK" : "LIVE"));
 
                 gridWatch.Rows[i].Cells[0].Value = lockTxt;
-                gridWatch.Rows[i].Cells[0].Style.ForeColor = e.Frozen ? BTPalette.Emerald : BTPalette.TextDim;
-                gridWatch.Rows[i].Cells[4].Value = e.CurrentValue;
-                gridWatch.Rows[i].Cells[6].Value = e.AddressHex;
-                gridWatch.Rows[i].Cells[7].Value = e.PersistenceSummary;
+                gridWatch.Rows[i].Cells[0].Style.ForeColor = frozen ? BTPalette.Emerald : BTPalette.TextDim;
+                gridWatch.Rows[i].Cells[4].Value = curVal;
+                gridWatch.Rows[i].Cells[6].Value = addrHex;
+                gridWatch.Rows[i].Cells[7].Value = persist;
                 gridWatch.Rows[i].Cells[8].Value = statusTxt;
             }
         }
@@ -2633,6 +2860,8 @@ namespace ByteTools_Modding_Engine
                 RefreshWatchGrid();
                 if (pnlPageDissect.Visible && pnlDissectUeContainer.Visible)
                     RefreshUeTreeVisibleNodes(forceAllLoaded: true);
+                if (pnlPageDissect.Visible && pnlDissectUnityContainer.Visible)
+                    RefreshUnityTreeVisibleNodes(forceAllLoaded: true);
                 SetStatus($"UNDID '{snap.Label}' (0x{snap.Address:X}): {snap.AfterText} -> {snap.BeforeText}", 100);
             }
             else
@@ -2650,6 +2879,8 @@ namespace ByteTools_Modding_Engine
             RefreshWatchGrid();
             if (pnlPageDissect.Visible && pnlDissectUeContainer.Visible)
                 RefreshUeTreeVisibleNodes(forceAllLoaded: true);
+            if (pnlPageDissect.Visible && pnlDissectUnityContainer.Visible)
+                RefreshUnityTreeVisibleNodes(forceAllLoaded: true);
             SetStatus(
                 restored > 0
                     ? $"RESTORED {restored} MEMORY EDIT(S) BACK TO ORIGINAL VALUES"
@@ -2732,6 +2963,23 @@ namespace ByteTools_Modding_Engine
             {
                 SetStatus("SELECT AN AUTO ASSEMBLER (.CT) SCRIPT ROW FIRST", 0);
                 return;
+            }
+
+            if (entry.RequiresApproval)
+            {
+                string preview = entry.CeScript.Length > 1200
+                    ? entry.CeScript[..1200] + "\r\n... (truncated)"
+                    : entry.CeScript;
+                DialogResult approve = MessageBox.Show(
+                    $"This imported script ('{entry.Label}') will patch executable memory in the target process.\n\n" +
+                    $"Preview:\n{preview}\n\nApprove and run it?",
+                    "Approve Imported Script",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+                if (approve != DialogResult.Yes) return;
+                lock (entry.SyncRoot) entry.RequiresApproval = false;
+                _session.ProfileDirty = true;
+                _session.SaveProfile(force: true);
             }
 
             bool ok = _session.ToggleScriptEntry(entry, out _, out string msg);
@@ -2895,6 +3143,8 @@ namespace ByteTools_Modding_Engine
 
             if (_session.Reflection.IsReady)
                 _session.Reflection.RefreshPlayerAnchorsLive();
+            if (_session.UnityReflection.IsReady)
+                _session.UnityReflection.DiscoverSingletons(2000, CancellationToken.None);
 
             WatchEntry? selected = GetSelectedWatchEntry();
             if (selected is null && gridWatch.Rows.Count > 0)
@@ -2992,10 +3242,10 @@ namespace ByteTools_Modding_Engine
                 return;
             }
 
-            int healed = ProfileManager.ResolveProfileOnAttach(
-                _session.ActiveProfile, _session.Process, _session.AobScanner, _session.PointerClimber);
+            var (healed, reflHealed, offsetsUpdated) = _session.HealActiveProfile();
             RefreshWatchGrid();
-            SetStatus($"HEALED {healed}/{_session.ActiveProfile.Entries.Count} SAVED STATS", 100);
+            string reflNote = reflHealed > 0 ? $" ({reflHealed} VIA REFLECTION{(offsetsUpdated ? ", OFFSETS UPDATED" : string.Empty)})" : string.Empty;
+            SetStatus($"HEALED {healed}/{_session.ActiveProfile.Entries.Count} SAVED STATS{reflNote}", healed > 0 ? 100 : 0);
         }
 
         private void ImportTableDialog()
@@ -3008,8 +3258,9 @@ namespace ByteTools_Modding_Engine
             };
             if (ofd.ShowDialog(this) != DialogResult.OK) return;
 
-            string? attachedName = _session.Process.IsAttached ? _session.Process.ProcessName : null;
-            TableImportReport report = ProfileManager.ImportTable(ofd.FileName, attachedName, saveToVault: true);
+            bool isAttached = _session.Process.IsAttached;
+            string? attachedName = isAttached ? _session.Process.ProcessName : null;
+            TableImportReport report = ProfileManager.ImportTable(ofd.FileName, attachedName, saveToVault: !isAttached);
 
             if (report.Profile is null)
             {
@@ -3018,7 +3269,30 @@ namespace ByteTools_Modding_Engine
                 return;
             }
 
-            if (_session.Process.IsAttached)
+            int hookCount = report.Profile.Entries.Count(x => x.CodeHook is not null && !string.IsNullOrWhiteSpace(x.CodeHook.Pattern));
+            int anchorCount = report.Profile.RootAnchors.Count;
+            bool allowCaves = false;
+            if (isAttached && (hookCount > 0 || anchorCount > 0))
+            {
+                DialogResult caveAsk = MessageBox.Show(
+                    $"This imported table contains {anchorCount} root anchor(s) and {hookCount} code hook(s) that patch executable memory.\n\n" +
+                    "Install those hooks automatically now?\n(No = load the table without installing hooks; Yes = approve & install)",
+                    "Approve Imported Code Hooks",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Warning);
+                if (caveAsk == DialogResult.Cancel) return;
+                allowCaves = caveAsk == DialogResult.Yes;
+                if (allowCaves)
+                {
+                    foreach (WatchEntry e in report.Profile.Entries)
+                    {
+                        if (string.IsNullOrWhiteSpace(e.CeScript))
+                            e.RequiresApproval = false;
+                    }
+                }
+            }
+
+            if (isAttached)
             {
                 bool merge = false;
                 if (_session.ActiveProfile is not null && _session.ActiveProfile.Entries.Count > 0)
@@ -3034,7 +3308,10 @@ namespace ByteTools_Modding_Engine
                     merge = ask == DialogResult.Yes;
                 }
 
-                ApplyLoadedProfile(report.Profile, merge);
+                ApplyLoadedProfile(report.Profile, merge, allowAutoInstallCaves: allowCaves);
+                _session.ProfileDirty = true;
+                _session.SaveProfile(force: true);
+                RefreshProfilesGrid();
             }
             else
             {
@@ -3124,9 +3401,9 @@ namespace ByteTools_Modding_Engine
             }
         }
 
-        private void ApplyLoadedProfile(GameCheatProfile profile, bool mergeIntoActive)
+        private void ApplyLoadedProfile(GameCheatProfile profile, bool mergeIntoActive, bool allowAutoInstallCaves = true)
         {
-            var (rootCaves, healed, leafCaves, hashMismatch) = _session.LoadProfile(profile, mergeIntoActive);
+            var (rootCaves, healed, leafCaves, hashMismatch) = _session.LoadProfile(profile, mergeIntoActive, allowAutoInstallCaves);
             UpdateAnchorStatusMeta();
             RefreshWatchGroupFilterOptions();
             RefreshWatchGrid();
@@ -3155,14 +3432,37 @@ namespace ByteTools_Modding_Engine
                 RefreshDissectorLive();
             else if (pnlDissectUeContainer.Visible && tglUeLiveRefresh.Checked)
                 RefreshUeTreeVisibleNodes(forceAllLoaded: false);
+            else if (pnlDissectUnityContainer.Visible && tglUnityLiveRefresh.Checked)
+                RefreshUnityTreeVisibleNodes(forceAllLoaded: false);
         }
 
         private void UpdateUeReflectionStatusBadge()
         {
             if (!_session.Process.IsAttached)
             {
-                lblUeReflectStatus.Text = "UE REFLECTION: STANDBY";
+                lblUeReflectStatus.Text = "REFLECTION: STANDBY";
                 lblUeReflectStatus.ForeColor = BTPalette.TextDim;
+                return;
+            }
+
+            bool isUnity = _session.CurrentEngine.EngineType == GameEngineType.UnityMono ||
+                           _session.CurrentEngine.EngineType == GameEngineType.UnityIL2CPP;
+
+            if (isUnity)
+            {
+                if (_session.UnityReflection.IsReady)
+                {
+                    lblUeReflectStatus.Text = _session.UnityReflection.Layout.StatusMessage;
+                    lblUeReflectStatus.ForeColor = BTPalette.Emerald;
+                }
+                else
+                {
+                    string uMsg = _session.UnityReflection.Layout.StatusMessage;
+                    lblUeReflectStatus.Text = string.IsNullOrWhiteSpace(uMsg) || uMsg == "Not initialized"
+                        ? "UNITY REFLECTION: NOT INITIALIZED (CLICK INIT / PROBE UNITY)"
+                        : $"UNITY REFLECTION: {uMsg}";
+                    lblUeReflectStatus.ForeColor = BTPalette.Amber;
+                }
                 return;
             }
 
@@ -3228,6 +3528,12 @@ namespace ByteTools_Modding_Engine
                         txtUeRootExpr.Text = startExpr;
                         OpenUeTreeResolved(startExpr);
                     }
+
+                    if (_session.ActiveProfile is not null && _session.ActiveProfile.Entries.Count > 0)
+                    {
+                        _session.HealActiveProfile();
+                        RefreshWatchGrid();
+                    }
                 }
                 else
                 {
@@ -3255,7 +3561,135 @@ namespace ByteTools_Modding_Engine
                 if (!_session.Reflection.IsReady) return;
             }
 
+            if (_session.ResolveAddressExpression(expr, out ulong rawAddr, out _, out _, out _, out _) &&
+                _session.Reflection.BuildRootNode(rawAddr, expr.Trim()) is null)
+            {
+                await OpenUeObjectFromAddressAsync(rawAddr);
+                return;
+            }
+
             OpenUeTreeResolved(expr);
+        }
+
+        private async Task OpenUeObjectFromAddressAsync(ulong targetAddress)
+        {
+            if (!EnsureAttached() || targetAddress < 0x10000UL) return;
+
+            if (!_session.Reflection.IsReady)
+            {
+                await InitializeUeReflectionManualAsync();
+                if (!_session.Reflection.IsReady) return;
+            }
+
+            SetStatus($"IDENTIFYING OWNING UOBJECT FOR 0x{targetAddress:X}...", 35);
+
+            UnrealOwnerHit? owner = await Task.Run(() => _session.Reflection.FindOwningUObject(targetAddress));
+            if (owner is null)
+            {
+                SetStatus($"0x{targetAddress:X} DOES NOT LIE INSIDE A REFLECTED UOBJECT OR CONTAINER (TRY RAW STRUCT SPY / HEX VIEWER)", 0);
+                return;
+            }
+
+            if (!tglProMode.Checked) tglProMode.Checked = true;
+            navDissect.Selected = true;
+            SwitchDissectorMode(showUeTree: true);
+
+            string modName = string.Empty;
+            ulong modOff = 0;
+            bool reqDeref = false;
+
+            if (string.IsNullOrWhiteSpace(owner.AnchorKey) &&
+                _session.Reflection.TryFindStaticPointerTo(owner.ObjectAddress, out string foundMod, out ulong foundOff))
+            {
+                modName = foundMod;
+                modOff = foundOff;
+                reqDeref = true;
+            }
+
+            string label = !string.IsNullOrWhiteSpace(owner.AnchorKey)
+                ? $"[{owner.AnchorKey}] {owner.ClassName}"
+                : $"{owner.ClassName} ({owner.ObjectName})";
+
+            txtUeRootExpr.Text = !string.IsNullOrWhiteSpace(owner.AnchorKey)
+                ? $"[{owner.AnchorKey}]"
+                : $"0x{owner.ObjectAddress:X}";
+
+            UnrealTreeNode? rootModel = _session.Reflection.BuildRootNode(
+                owner.ObjectAddress,
+                label,
+                owner.AnchorKey,
+                modName,
+                modOff,
+                reqDeref);
+
+            if (rootModel is null)
+            {
+                SetStatus($"COULD NOT BUILD UE TREE FOR OWNER 0x{owner.ObjectAddress:X}", 0);
+                return;
+            }
+
+            treeUeObjects.BeginUpdate();
+            try
+            {
+                treeUeObjects.Nodes.Clear();
+                TreeNode rootTv = CreateWinFormsTreeNode(rootModel);
+                treeUeObjects.Nodes.Add(rootTv);
+                rootTv.Expand();
+                treeUeObjects.SelectedNode = rootTv;
+            }
+            finally
+            {
+                treeUeObjects.EndUpdate();
+            }
+
+            _lastUePropQuery = string.Empty;
+            _lastUePropMatchIdx = -1;
+            SelectUePropertyByAddress(targetAddress, owner.PropertyName);
+            SyncUeNodeEditor();
+            SetStatus($"FOUND OWNER: {owner.Summary}", 100);
+        }
+
+        private void SelectUePropertyByAddress(ulong targetAddress, string containerHintProp = "")
+        {
+            if (treeUeObjects.Nodes.Count == 0) return;
+
+            TreeNode? FindNode(TreeNodeCollection nodes, int depth)
+            {
+                for (int i = 0; i < nodes.Count; i++)
+                {
+                    TreeNode tn = nodes[i];
+                    if (tn.Tag is not UnrealTreeNode m) continue;
+
+                    if (m.Address == targetAddress)
+                        return tn;
+
+                    if (depth < 3 && m.CanExpand)
+                    {
+                        bool drillStruct = m.Kind == UnrealPropertyKind.Struct &&
+                                           targetAddress >= m.Address && targetAddress < m.Address + 0x800UL;
+                        bool drillContainer = (m.Kind == UnrealPropertyKind.Array || m.Kind == UnrealPropertyKind.Map) &&
+                                              !string.IsNullOrWhiteSpace(containerHintProp) &&
+                                              m.Label.Equals(containerHintProp, StringComparison.OrdinalIgnoreCase);
+
+                        if (drillStruct || drillContainer)
+                        {
+                            tn.Expand();
+                            TreeNode? sub = FindNode(tn.Nodes, depth + 1);
+                            if (sub is not null) return sub;
+                        }
+                    }
+                }
+                return null;
+            }
+
+            TreeNode rootTv = treeUeObjects.Nodes[0];
+            TreeNode? match = FindNode(rootTv.Nodes, 0);
+            if (match is not null)
+            {
+                treeUeObjects.SelectedNode = match;
+                match.EnsureVisible();
+                treeUeObjects.Focus();
+            }
         }
 
         private void OpenUeTreeResolved(string expr)
@@ -3334,7 +3768,7 @@ namespace ByteTools_Modding_Engine
                     ? BTPalette.Emerald
                     : BTPalette.Amber;
             }
-            else if (model.Kind is UnrealPropertyKind.Object or UnrealPropertyKind.WeakObject or UnrealPropertyKind.Array or UnrealPropertyKind.Class)
+            else if (model.Kind is UnrealPropertyKind.Object or UnrealPropertyKind.WeakObject or UnrealPropertyKind.Array or UnrealPropertyKind.Map or UnrealPropertyKind.Class)
             {
                 tn.ForeColor = model.CanExpand ? BTPalette.ScarletRed : BTPalette.TextDim;
             }
@@ -3386,6 +3820,14 @@ namespace ByteTools_Modding_Engine
         private void OnUeTreeNodeDoubleClick(object? sender, TreeNodeMouseClickEventArgs e)
         {
             if (e.Node?.Tag is not UnrealTreeNode ueNode) return;
+
+            if (ueNode.Kind == UnrealPropertyKind.Bool && ueNode.IsEditable)
+            {
+                treeUeObjects.SelectedNode = e.Node;
+                string nextBool = ueNode.ValueText.StartsWith("1", StringComparison.Ordinal) ? "0" : "1";
+                WriteSelectedUeNodeValue(nextBool);
+                return;
+            }
 
             if (ueNode.IsEditable)
             {
@@ -3598,7 +4040,7 @@ namespace ByteTools_Modding_Engine
             UpdateRailInfo();
 
             string bitNote = entry.IsBitField ? $" (BIT {entry.BitIndex}, MASK 0x{entry.BitMask:X2})" : string.Empty;
-            string chainNote = chain is not null ? $"  |  CHAIN: {chain.FormatChain()}" : "  |  RAW ADDRESS";
+            string chainNote = entry.HasAnchoredReflectionPath ? $"  |  SELF-HEALING REFLECTION: {entry.ReflectionPath}" : (chain is not null ? $"  |  CHAIN: {chain.FormatChain()}" : "  |  RAW ADDRESS (RUN AUTO PERSIST)");
             SetStatus($"ADDED '{entry.Label}'{bitNote} TO CHEAT TABLE{chainNote}", 100);
         }
 
@@ -3606,13 +4048,35 @@ namespace ByteTools_Modding_Engine
         {
             var parts = new List<string>();
             TreeNode? cur = node;
+            string rootAnchor = string.Empty;
+
             while (cur is not null)
             {
                 if (cur.Tag is UnrealTreeNode m)
+                {
+                    bool isRootObj = cur.Parent is null || (m.PropertyMeta is null && !m.IsArrayElement);
+                    if (isRootObj)
+                    {
+                        if (!string.IsNullOrWhiteSpace(m.RootAnchorKey))
+                            rootAnchor = m.RootAnchorKey;
+                        else
+                            parts.Add(m.Label);
+                        break;
+                    }
+
                     parts.Add(m.Label);
+                }
                 cur = cur.Parent;
             }
+
             parts.Reverse();
+            if (!string.IsNullOrWhiteSpace(rootAnchor))
+            {
+                return parts.Count > 0
+                    ? $"[{rootAnchor}].{string.Join(".", parts)}"
+                    : $"[{rootAnchor}]";
+            }
+
             return string.Join(".", parts);
         }
 
@@ -4383,7 +4847,7 @@ return:
 registersymbol(INJECT)
 
 [DISABLE]
-// ByteTools automatically restores the exact original bytes & frees newmem on disable.";
+// ByteTools automatically restores the original bytes & frees newmem on disable.";
 
             SetStatus("GENERATED AOB AUTO ASSEMBLER TEMPLATE", 100);
         }
@@ -5058,6 +5522,7 @@ registersymbol(INJECT)
             s.ScanHotkeyChanged = hkScanChanged.Hotkey;
             s.ScanHotkeyUnchanged = hkScanUnchanged.Hotkey;
             s.ScanHotkeyReset = hkScanReset.Hotkey;
+            s.AutoAnchorUnityEngine = tglAutoUnityAnchor.Checked;
             AppSettings.Save();
 
             _session.SyncSettings();
@@ -5203,6 +5668,31 @@ registersymbol(INJECT)
             string clean = input.Trim();
             if (clean.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) clean = clean[2..];
             return ulong.TryParse(clean, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out address) && address >= 0x10000UL;
+        }
+
+        private void OpenInLiveMemoryViewer(ulong address)
+        {
+            if (!EnsureAttached() || address < 0x10000UL) return;
+
+            if (_memoryViewerForm is null || _memoryViewerForm.IsDisposed)
+            {
+                _memoryViewerPanel = new BTMemoryViewerPanel(_session);
+                _memoryViewerPanel.StatusReported += (msg, pct) => SetStatus(msg, pct);
+
+                _memoryViewerForm = new Form
+                {
+                    Text = $"ByteTools | Live Memory & Disassembly Viewer",
+                    Size = new Size(1060, 680),
+                    StartPosition = FormStartPosition.CenterParent,
+                    BackColor = Color.FromArgb(9, 9, 12),
+                    ForeColor = Color.FromArgb(238, 238, 242)
+                };
+                _memoryViewerForm.Controls.Add(_memoryViewerPanel);
+            }
+
+            _memoryViewerPanel!.InspectAddress(address);
+            if (!_memoryViewerForm.Visible) _memoryViewerForm.Show(this);
+            _memoryViewerForm.BringToFront();
         }
 
         private void aboutButton_Click(object sender, EventArgs e)

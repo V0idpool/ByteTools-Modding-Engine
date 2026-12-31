@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Collections.Generic;
@@ -22,6 +22,10 @@ namespace ByteTools_Modding_Engine.Core
             @"^\s*\[?\s*(?<sym>(?:UE:|CAVE:)?[A-Za-z_][A-Za-z0-9_]*)\s*\]?\s*(?:(?<sign>[+-])\s*(?:0x)?(?<off>[0-9A-Fa-f]+))?\s*$",
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+        private static readonly Regex UnityAnchorExprRegex = new(
+            @"^\s*\[?\s*(?<sym>UNITY:[^\]\+\-]+?)\s*\]?\s*(?:(?<sign>[+-])\s*(?:0x)?(?<off>[0-9A-Fa-f]+))?\s*$",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
         public MemoryProcess Process { get; } = new();
         public MemoryScanner Scanner { get; }
         public ValueVerifier Verifier { get; }
@@ -38,6 +42,9 @@ namespace ByteTools_Modding_Engine.Core
         public UnrealAnchorResolver UnrealAnchor { get; }
         public UnrealReflectionEngine Reflection { get; }
         public UnrealSdkDumper SdkDumper { get; }
+        public UnityReflectionEngine UnityReflection { get; }
+        public UnityAnchorResolver UnityAnchor { get; }
+        public UnitySdkDumper UnitySdkDumper { get; }
         public FreezeWatchdog Watchdog { get; }
         public HotkeyManager Hotkeys { get; }
 
@@ -64,10 +71,14 @@ namespace ByteTools_Modding_Engine.Core
             UnrealAnchor = new UnrealAnchorResolver(Process, AobScanner);
             Reflection = new UnrealReflectionEngine(Process, AobScanner);
             SdkDumper = new UnrealSdkDumper(Process, Reflection);
+            UnityReflection = new UnityReflectionEngine(Process, AobScanner);
+            UnityAnchor = new UnityAnchorResolver(UnityReflection);
+            UnitySdkDumper = new UnitySdkDumper(Process, UnityReflection);
             Watchdog = new FreezeWatchdog(Process, CaveManager);
             Hotkeys = new HotkeyManager();
 
             Process.AnchorResolver = ResolveUnifiedAnchor;
+            Process.SafeCodePatcher = (addr, bytes) => CaveManager.PatchCodeSafe(addr, bytes, out _);
             PointerClimber.AnchorProvider = GetAllLiveAnchors;
             Hotkeys.EntryHotkeyPressed += OnEntryHotkeyPressed;
         }
@@ -102,6 +113,26 @@ namespace ByteTools_Modding_Engine.Core
                 return UnrealAnchor.TryResolveAnchor(anchorKey, out ulong ueAddr) ? ueAddr : 0UL;
             }
 
+            if (anchorKey.StartsWith("UNITY:", StringComparison.OrdinalIgnoreCase))
+            {
+                if (UnityAnchor.IsReady && UnityAnchor.TryResolveAnchor(anchorKey, out ulong unityAddr))
+                    return unityAddr;
+
+                if (UnityAnchor.IsReady &&
+                    !anchorKey.StartsWith("UNITY:Singleton:", StringComparison.OrdinalIgnoreCase) &&
+                    !anchorKey.StartsWith("UNITY:Static:", StringComparison.OrdinalIgnoreCase) &&
+                    !anchorKey.StartsWith("UNITY:GO:", StringComparison.OrdinalIgnoreCase))
+                {
+                    string shortSpec = anchorKey["UNITY:".Length..];
+                    if (UnityAnchor.TryResolveAnchor($"UNITY:Singleton:{shortSpec}", out ulong sAddr))
+                        return sAddr;
+                    if (UnityAnchor.TryResolveAnchor($"UNITY:Static:{shortSpec}", out ulong stAddr))
+                        return stAddr;
+                }
+
+                return 0UL;
+            }
+
             if (anchorKey.StartsWith("CAVE:", StringComparison.OrdinalIgnoreCase))
                 return CaveManager.TryReadRootAnchor(anchorKey, out ulong caveAddr) ? caveAddr : 0UL;
 
@@ -134,6 +165,31 @@ namespace ByteTools_Modding_Engine.Core
             {
                 resolvedAddress = rawHex;
                 return true;
+            }
+
+            Match unityMatch = UnityAnchorExprRegex.Match(trimmed);
+            if (unityMatch.Success)
+            {
+                string rawKey = unityMatch.Groups["sym"].Value.Trim();
+                ulong baseAddr = ResolveUnifiedAnchor(rawKey);
+                if (Process.IsValidUserAddress(baseAddr))
+                {
+                    ulong off = 0;
+                    if (unityMatch.Groups["off"].Success)
+                        ulong.TryParse(unityMatch.Groups["off"].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out off);
+
+                    long shifted = unityMatch.Groups["sign"].Value == "-"
+                        ? unchecked((long)baseAddr - (long)off)
+                        : unchecked((long)baseAddr + (long)off);
+
+                    if (shifted >= 0x10000L)
+                    {
+                        resolvedAddress = (ulong)shifted;
+                        anchorKey = rawKey;
+                        moduleOffset = off;
+                        return true;
+                    }
+                }
             }
 
             bool bracketWrapped = trimmed.StartsWith('[') && trimmed.EndsWith(']');
@@ -234,6 +290,9 @@ namespace ByteTools_Modding_Engine.Core
             foreach (LiveAnchor a in Reflection.GetLiveAnchors())
                 merged[a.Key] = a;
 
+            foreach (LiveAnchor a in UnityAnchor.GetLiveAnchors())
+                merged[a.Key] = a;
+
             foreach (LiveAnchor a in CaveManager.GetLiveRootAnchors())
                 merged[a.Key] = a;
 
@@ -242,9 +301,12 @@ namespace ByteTools_Modding_Engine.Core
 
         public async Task<(bool Ok, string Error, int Healed, int RootCaves, int LeafCaves)> AttachAsync(
             int pid,
-            Action<string, int>? reportStatus = null)
+            Action<string, int>? reportStatus = null,
+            Action? onProcessAttached = null,
+            bool allowShippingRedirect = false,
+            CancellationToken ct = default)
         {
-            if (!Process.Attach(pid, out string error))
+            if (!Process.Attach(pid, out string error, allowShippingRedirect))
                 return (false, error, 0, 0, 0);
 
             AppSettings.Current.LastAttachedProcess = Process.ProcessName;
@@ -257,11 +319,17 @@ namespace ByteTools_Modding_Engine.Core
             ScriptRunner.DisableAll();
             UnrealAnchor.Reset();
             Reflection.Reset();
+            UnityAnchor.Reset();
             CurrentEngine = EngineDetector.Detect();
             Scanner.Reset();
 
+            onProcessAttached?.Invoke();
+
             bool isUnreal = CurrentEngine.EngineType == GameEngineType.UnrealEngine5 ||
                             CurrentEngine.EngineType == GameEngineType.UnrealEngine4;
+
+            bool isUnity = CurrentEngine.EngineType == GameEngineType.UnityMono ||
+                           CurrentEngine.EngineType == GameEngineType.UnityIL2CPP;
 
             if (isUnreal && AppSettings.Current.AutoAnchorUnrealEngine)
             {
@@ -283,6 +351,11 @@ namespace ByteTools_Modding_Engine.Core
 
                 await Reflection.InitializeAsync(hintGNames, hintGObjects, hintGWorld, reportStatus, CancellationToken.None);
             }
+            else if (isUnity && AppSettings.Current.AutoAnchorUnityEngine)
+            {
+                reportStatus?.Invoke($"PROBING {CurrentEngine.EngineLabel.ToUpperInvariant()} METADATA & SINGLETONS...", 40);
+                await UnityAnchor.DiscoverAsync(reportStatus, CancellationToken.None);
+            }
 
             ActiveProfile = ProfileManager.LoadOrCreate(Process, CurrentEngine);
             int rootCaves = 0;
@@ -296,9 +369,13 @@ namespace ByteTools_Modding_Engine.Core
 
                 if (ActiveProfile.Entries.Count > 0)
                 {
-                    healed = ProfileManager.ResolveProfileOnAttach(ActiveProfile, Process, AobScanner, PointerClimber);
+                    healed = ProfileManager.ResolveProfileOnAttach(
+                        ActiveProfile, Process, AobScanner, PointerClimber,
+                        Reflection, UnityReflection, out _, out bool offsetsUpdated, ct);
                     leafCaves = InstallSavedLeafCaves(ActiveProfile);
                     Watchdog.SetEntries(ActiveProfile.Entries);
+                    if (offsetsUpdated)
+                        ProfileManager.Save(ActiveProfile);
                 }
                 else
                 {
@@ -317,15 +394,18 @@ namespace ByteTools_Modding_Engine.Core
 
         public void Detach()
         {
-            ProfileDirty = false;
+            bool wasDirty = ProfileDirty;
             Bisect.CancelAndRestore();
             EditHistory.Clear();
             Dissector.Reset();
             UnrealAnchor.Reset();
             Reflection.Reset();
+            UnityAnchor.Reset();
             ScriptRunner.DisableAll();
             CaveManager.RemoveAll();
-            SaveProfile();
+            if (wasDirty || (ActiveProfile is not null && Watchdog.GetSnapshot().Count > 0))
+                SaveProfile(force: wasDirty);
+            ProfileDirty = false;
             Watchdog.Clear();
             Hotkeys.UpdateBindings(Array.Empty<WatchEntry>());
             Scanner.Reset();
@@ -334,7 +414,7 @@ namespace ByteTools_Modding_Engine.Core
             CurrentEngine = new EngineDetectionResult();
         }
 
-        public (int RootCaves, int Healed, int LeafCaves, bool HashMismatch) LoadProfile(GameCheatProfile profile, bool mergeIntoActive = false)
+        public (int RootCaves, int Healed, int LeafCaves, bool HashMismatch) LoadProfile(GameCheatProfile profile, bool mergeIntoActive = false, bool allowAutoInstallCaves = true)
         {
             bool hashMismatch = !string.IsNullOrWhiteSpace(profile.ExecutableHash) &&
                                 !string.IsNullOrWhiteSpace(Process.ExecutableHash) &&
@@ -365,11 +445,11 @@ namespace ByteTools_Modding_Engine.Core
                 ActiveProfile = profile;
             }
 
-            int rootCaves = InstallSavedRootAnchors(ActiveProfile);
+            int rootCaves = allowAutoInstallCaves ? InstallSavedRootAnchors(ActiveProfile) : 0;
             if (rootCaves > 0) Thread.Sleep(120);
 
-            int healed = ProfileManager.ResolveProfileOnAttach(ActiveProfile, Process, AobScanner, PointerClimber);
-            int leafCaves = InstallSavedLeafCaves(ActiveProfile);
+            int healed = ProfileManager.ResolveProfileOnAttach(ActiveProfile, Process, AobScanner, PointerClimber, Reflection, UnityReflection, out _, out _);
+            int leafCaves = allowAutoInstallCaves ? InstallSavedLeafCaves(ActiveProfile) : 0;
             Watchdog.SetEntries(ActiveProfile.Entries);
             SyncHotkeys();
 
@@ -393,12 +473,41 @@ namespace ByteTools_Modding_Engine.Core
             ProfileDirty = false;
         }
 
+        public (int Healed, int ReflectionHealed, bool OffsetsUpdated) HealActiveProfile()
+        {
+            if (!Process.IsAttached || ActiveProfile is null || ActiveProfile.Entries.Count == 0)
+                return (0, 0, false);
+
+            if (Reflection.IsReady)
+                Reflection.RefreshPlayerAnchorsLive();
+            if (UnityReflection.IsReady)
+                UnityReflection.DiscoverSingletons(2000, CancellationToken.None);
+
+            int healed = ProfileManager.ResolveProfileOnAttach(
+                ActiveProfile, Process, AobScanner, PointerClimber,
+                Reflection, UnityReflection, out int reflHealed, out bool offsetsUpdated);
+
+            if (offsetsUpdated)
+            {
+                ProfileDirty = true;
+                SaveProfile();
+            }
+
+            return (healed, reflHealed, offsetsUpdated);
+        }
+
         public bool ToggleScriptEntry(WatchEntry entry, out bool nowActive, out string message)
         {
             nowActive = false;
             if (string.IsNullOrWhiteSpace(entry.CeScript))
             {
-                message = "SELECTED ENTRY DOES NOT CONTAIN AN AUTO ASSEMBLER SCRIPT";
+                message = "Selected entry does not contain an Auto Assembler script.";
+                return false;
+            }
+
+            if (entry.RequiresApproval)
+            {
+                message = $"Script '{entry.Label}' requires review/approval before running.";
                 return false;
             }
 
@@ -495,7 +604,7 @@ namespace ByteTools_Modding_Engine.Core
             {
                 WatchEntry e = profile.Entries[i];
                 bool hasHook;
-                lock (e.SyncRoot) hasHook = e.CodeHook is not null && !string.IsNullOrWhiteSpace(e.CodeHook.Pattern);
+                lock (e.SyncRoot) hasHook = !e.RequiresApproval && e.CodeHook is not null && !string.IsNullOrWhiteSpace(e.CodeHook.Pattern);
                 if (hasHook && CaveManager.InstallForEntry(e, out _)) installed++;
             }
             return installed;
@@ -571,6 +680,16 @@ namespace ByteTools_Modding_Engine.Core
 
             try
             {
+                if (entry.HasAnchoredReflectionPath && ProfileManager.TryHealEntryViaReflection(entry, Reflection, UnityReflection, out bool chainChanged))
+                {
+                    if (chainChanged)
+                    {
+                        ProfileDirty = true;
+                        SaveProfile();
+                    }
+                    return (true, $"SELF-HEALING REFLECTION VERIFIED FOR '{entry.Label}' ({entry.ReflectionPath})", null);
+                }
+
                 if (GetAllLiveAnchors().Count > 0)
                 {
                     List<PointerChain> found = await PointerClimber.ClimbToStaticAsync(

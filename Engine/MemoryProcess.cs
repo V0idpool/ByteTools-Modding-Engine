@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Buffers.Binary;
@@ -29,6 +29,7 @@ namespace ByteTools_Modding_Engine.Engine
         private const uint PAGE_READONLY = 0x02;
         private const uint PAGE_READWRITE = 0x04;
         private const uint PAGE_WRITECOPY = 0x08;
+        private const uint PAGE_EXECUTE = 0x10;
         private const uint PAGE_EXECUTE_READ = 0x20;
         private const uint PAGE_EXECUTE_READWRITE = 0x40;
         private const uint PAGE_EXECUTE_WRITECOPY = 0x80;
@@ -38,6 +39,14 @@ namespace ByteTools_Modding_Engine.Engine
         private const uint TH32CS_SNAPMODULE32 = 0x00000010;
         private const uint STILL_ACTIVE = 259;
         private const int ERROR_BAD_LENGTH = 24;
+
+        private static readonly string[] KnownAntiCheatProcesses =
+        {
+            "EasyAntiCheat", "EasyAntiCheat_EOS", "BEService", "BEDaisy",
+            "vgc", "vgtray", "FACEITService", "faceitclient",
+            "GameMon", "GameMon64", "PnkBstrA", "PnkBstrB",
+            "equ8_anticheat", "xhunter1", "HoYoKProtect"
+        };
 
         [StructLayout(LayoutKind.Sequential)]
         private struct MEMORY_BASIC_INFORMATION64
@@ -88,6 +97,17 @@ namespace ByteTools_Modding_Engine.Engine
 
         [DllImport("kernel32.dll", SetLastError = true)]
         private static extern bool WriteProcessMemory(nint hProcess, nuint lpBaseAddress, byte[] lpBuffer, nuint nSize, out nuint lpNumberOfBytesWritten);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool ReadProcessMemory(nint hProcess, nuint lpBaseAddress, out ulong lpBuffer, nuint nSize, out nuint lpNumberOfBytesRead);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool ReadProcessMemory(nint hProcess, nuint lpBaseAddress, out uint lpBuffer, nuint nSize, out nuint lpNumberOfBytesRead);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool VirtualProtectEx(nint hProcess, nuint lpAddress, nuint dwSize, uint flNewProtect, out uint lpflOldProtect);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool FlushInstructionCache(nint hProcess, nuint lpBaseAddress, nuint dwSize);
 
         [DllImport("kernel32.dll", SetLastError = true)]
         private static extern nuint VirtualQueryEx(nint hProcess, nuint lpAddress, out MEMORY_BASIC_INFORMATION64 lpBuffer, nuint dwLength);
@@ -116,6 +136,10 @@ namespace ByteTools_Modding_Engine.Engine
         private readonly ReaderWriterLockSlim _handleLock = new(LockRecursionPolicy.NoRecursion);
         private nint _handle;
         private volatile ModuleEntry[] _modules = Array.Empty<ModuleEntry>();
+        private volatile (ulong Start, ulong End)[] _guardRanges = Array.Empty<(ulong, ulong)>();
+        private readonly object _guardLock = new();
+        private readonly List<(ulong Start, ulong End)> _explicitGuards = new();
+        private volatile (ulong Start, ulong End)[] _explicitGuardSnap = Array.Empty<(ulong, ulong)>();
         private ulong _minModuleAddr = ulong.MaxValue;
         private ulong _maxModuleAddr;
         private bool _disposed;
@@ -129,6 +153,7 @@ namespace ByteTools_Modding_Engine.Engine
         public int PointerSize => Is64Bit ? 8 : 4;
         public IReadOnlyList<ModuleEntry> Modules => _modules;
         public Func<string, ulong>? AnchorResolver { get; set; }
+        public Func<ulong, byte[], bool>? SafeCodePatcher { get; set; }
 
         public bool HasHandle => !_disposed && Volatile.Read(ref _handle) != nint.Zero;
 
@@ -206,14 +231,88 @@ namespace ByteTools_Modding_Engine.Engine
                 .ToList();
         }
 
-        public bool Attach(int pid, out string error)
+        public static bool TryDetectAntiCheat(out string detectedName)
+        {
+            detectedName = string.Empty;
+            foreach (Process p in Process.GetProcesses())
+            {
+                try
+                {
+                    string name = p.ProcessName;
+                    for (int i = 0; i < KnownAntiCheatProcesses.Length; i++)
+                    {
+                        if (name.Equals(KnownAntiCheatProcesses[i], StringComparison.OrdinalIgnoreCase))
+                        {
+                            detectedName = name;
+                            return true;
+                        }
+                    }
+                }
+                catch { }
+                finally { p.Dispose(); }
+            }
+            return false;
+        }
+
+        public static int? FindShippingSiblingPid(int pid)
+        {
+            int resolved = ResolveShippingSiblingPid(pid);
+            return resolved != pid ? resolved : null;
+        }
+
+        public void RegisterGuardPage(ulong pageBase, ulong size = 0x1000UL)
+        {
+            if (pageBase < 0x10000UL || size == 0) return;
+            lock (_guardLock)
+            {
+                _explicitGuards.RemoveAll(g => g.Start == pageBase);
+                _explicitGuards.Add((pageBase, pageBase + size));
+                _explicitGuardSnap = _explicitGuards.ToArray();
+            }
+        }
+
+        public void UnregisterGuardPage(ulong pageBase)
+        {
+            lock (_guardLock)
+            {
+                if (_explicitGuards.RemoveAll(g => g.Start == pageBase) > 0)
+                    _explicitGuardSnap = _explicitGuards.ToArray();
+            }
+        }
+
+        public bool IsExecutableAddress(ulong address)
+        {
+            if (_disposed || address < 0x10000UL) return false;
+            _handleLock.EnterReadLock();
+            try
+            {
+                if (_handle == nint.Zero) return false;
+                nuint mbiSize = (nuint)Marshal.SizeOf<MEMORY_BASIC_INFORMATION64>();
+                if (VirtualQueryEx(_handle, (nuint)address, out MEMORY_BASIC_INFORMATION64 mbi, mbiSize) == 0)
+                    return false;
+                uint baseProt = mbi.Protect & 0xFF;
+                return baseProt is PAGE_EXECUTE or PAGE_EXECUTE_READ or PAGE_EXECUTE_READWRITE or PAGE_EXECUTE_WRITECOPY;
+            }
+            finally
+            {
+                _handleLock.ExitReadLock();
+            }
+        }
+
+        public bool Attach(int pid, out string error, bool allowShippingRedirect = false)
         {
             Detach();
             error = string.Empty;
 
+            if (TryDetectAntiCheat(out string acName))
+            {
+                error = $"Anti-cheat detected ({acName}). ByteTools is for offline single-player games only - close the anti-cheat service/game before attaching.";
+                return false;
+            }
+
             try
             {
-                int targetPid = ResolveShippingSiblingPid(pid);
+                int targetPid = allowShippingRedirect ? ResolveShippingSiblingPid(pid) : pid;
                 using Process proc = Process.GetProcessById(targetPid);
                 nint h = OpenProcess(PROCESS_ALL_MEM, false, targetPid);
                 if (h == nint.Zero)
@@ -244,7 +343,7 @@ namespace ByteTools_Modding_Engine.Engine
                 }
 
                 RefreshModules();
-
+                RefreshGuardPages();
                 ModuleEntry[] mods = _modules;
                 ModuleEntry? mainMod = mods.FirstOrDefault(m =>
                     m.Name.Equals(ProcessName + ".exe", StringComparison.OrdinalIgnoreCase)) ?? mods.FirstOrDefault();
@@ -280,6 +379,12 @@ namespace ByteTools_Modding_Engine.Engine
                 MainModulePath = string.Empty;
                 ExecutableHash = string.Empty;
                 _modules = Array.Empty<ModuleEntry>();
+                _guardRanges = Array.Empty<(ulong, ulong)>();
+                lock (_guardLock)
+                {
+                    _explicitGuards.Clear();
+                    _explicitGuardSnap = Array.Empty<(ulong, ulong)>();
+                }
                 Volatile.Write(ref _minModuleAddr, ulong.MaxValue);
                 Volatile.Write(ref _maxModuleAddr, 0UL);
             }
@@ -393,13 +498,17 @@ namespace ByteTools_Modding_Engine.Engine
                 ulong maxAddr = Is64Bit ? 0x00007FFFFFFFFFFFUL : 0x7FFFFFFFUL;
                 ulong addr = 0x10000UL;
                 nuint mbiSize = (nuint)Marshal.SizeOf<MEMORY_BASIC_INFORMATION64>();
+                var guards = new List<(ulong Start, ulong End)>(32);
+                bool walkedToEnd = false;
 
                 while (addr < maxAddr)
                 {
                     nuint res = VirtualQueryEx(_handle, (nuint)addr, out MEMORY_BASIC_INFORMATION64 mbi, mbiSize);
-                    if (res == 0 || mbi.RegionSize == 0) break;
+                    if (res == 0 || mbi.RegionSize == 0) { walkedToEnd = true; break; }
 
                     bool committed = mbi.State == MEM_COMMIT;
+                    if (committed && (mbi.Protect & PAGE_GUARD) != 0)
+                        guards.Add((mbi.BaseAddress, mbi.BaseAddress + mbi.RegionSize));
                     bool guarded = (mbi.Protect & (PAGE_GUARD | PAGE_NOACCESS)) != 0;
                     uint baseProt = mbi.Protect & 0xFF;
 
@@ -435,6 +544,9 @@ namespace ByteTools_Modding_Engine.Engine
                     if (next <= addr) break;
                     addr = next;
                 }
+
+                if (addr >= maxAddr || walkedToEnd)
+                    _guardRanges = guards.ToArray();
             }
             finally
             {
@@ -442,6 +554,79 @@ namespace ByteTools_Modding_Engine.Engine
             }
 
             return regions;
+        }
+
+        public void RefreshGuardPages()
+        {
+            if (_disposed) return;
+            var guards = new List<(ulong Start, ulong End)>(32);
+
+            _handleLock.EnterReadLock();
+            try
+            {
+                if (_handle == nint.Zero) return;
+                ulong maxAddr = Is64Bit ? 0x00007FFFFFFFFFFFUL : 0x7FFFFFFFUL;
+                ulong addr = 0x10000UL;
+                nuint mbiSize = (nuint)Marshal.SizeOf<MEMORY_BASIC_INFORMATION64>();
+
+                while (addr < maxAddr)
+                {
+                    nuint res = VirtualQueryEx(_handle, (nuint)addr, out MEMORY_BASIC_INFORMATION64 mbi, mbiSize);
+                    if (res == 0 || mbi.RegionSize == 0) break;
+
+                    if (mbi.State == MEM_COMMIT && (mbi.Protect & PAGE_GUARD) != 0)
+                        guards.Add((mbi.BaseAddress, mbi.BaseAddress + mbi.RegionSize));
+
+                    ulong next = mbi.BaseAddress + mbi.RegionSize;
+                    if (next <= addr) break;
+                    addr = next;
+                }
+            }
+            finally
+            {
+                _handleLock.ExitReadLock();
+            }
+
+            _guardRanges = guards.ToArray();
+        }
+
+        private ulong ClampLengthBeforeGuard(ulong address, ulong length)
+        {
+            if (length == 0) return 0;
+            ulong safeLen = length;
+            ulong end = unchecked(address + length);
+            if (end < address) end = ulong.MaxValue;
+
+            var guards = _guardRanges;
+            if (guards.Length > 0)
+            {
+                int lo = 0, hi = guards.Length - 1, first = guards.Length;
+                while (lo <= hi)
+                {
+                    int mid = lo + ((hi - lo) >> 1);
+                    if (guards[mid].End > address) { first = mid; hi = mid - 1; }
+                    else lo = mid + 1;
+                }
+
+                if (first < guards.Length && guards[first].Start < end)
+                {
+                    if (guards[first].Start <= address) return 0;
+                    safeLen = Math.Min(safeLen, guards[first].Start - address);
+                    end = address + safeLen;
+                }
+            }
+
+            var explicitGuards = _explicitGuardSnap;
+            for (int i = 0; i < explicitGuards.Length; i++)
+            {
+                var (gStart, gEnd) = explicitGuards[i];
+                if (gEnd <= address || gStart >= end) continue;
+                if (gStart <= address) return 0;
+                safeLen = Math.Min(safeLen, gStart - address);
+                end = address + safeLen;
+            }
+
+            return safeLen;
         }
 
         private static void AppendResidentSubRegions(nint hProcess, MemoryRegion region, List<MemoryRegion> output)
@@ -553,17 +738,34 @@ namespace ByteTools_Modding_Engine.Engine
             bytesRead = 0;
             if (_disposed || address < 0x10000UL || length <= 0 || length > buffer.Length) return false;
 
+            ulong safeLen = ClampLengthBeforeGuard(address, (ulong)length);
+            if (safeLen == 0) return false;
+            int toRead = (int)safeLen;
+
             _handleLock.EnterReadLock();
             try
             {
                 if (_handle == nint.Zero) return false;
-                if (!IsSafeReadableRange(address, length)) return false;
+                ReadProcessMemory(_handle, (nuint)address, buffer, (nuint)toRead, out nuint read);
+                bytesRead = (int)read;
+                return bytesRead > 0;
+            }
+            finally
+            {
+                _handleLock.ExitReadLock();
+            }
+        }
 
-                if (!ReadProcessMemory(_handle, (nuint)address, buffer, (nuint)length, out nuint read))
-                {
-                    bytesRead = (int)read;
-                    return read > 0;
-                }
+        public bool ReadBytesUnchecked(ulong address, byte[] buffer, int length, out int bytesRead)
+        {
+            bytesRead = 0;
+            if (_disposed || address < 0x10000UL || length <= 0 || length > buffer.Length) return false;
+
+            _handleLock.EnterReadLock();
+            try
+            {
+                if (_handle == nint.Zero) return false;
+                ReadProcessMemory(_handle, (nuint)address, buffer, (nuint)length, out nuint read);
                 bytesRead = (int)read;
                 return bytesRead > 0;
             }
@@ -597,17 +799,107 @@ namespace ByteTools_Modding_Engine.Engine
             }
         }
 
+        public bool WriteProtectedBytes(ulong address, byte[] data)
+        {
+            if (_disposed || address < 0x10000UL || data.Length == 0) return false;
+            if (unchecked(address + (ulong)data.Length) < address) return false;
+
+            var segments = new List<(ulong Base, ulong Size, uint OldProt)>(2);
+            bool anyExecutable = false;
+
+            _handleLock.EnterReadLock();
+            try
+            {
+                if (_handle == nint.Zero) return false;
+
+                ulong cur = address;
+                ulong end = address + (ulong)data.Length;
+                nuint mbiSize = (nuint)Marshal.SizeOf<MEMORY_BASIC_INFORMATION64>();
+
+                while (cur < end)
+                {
+                    if (VirtualQueryEx(_handle, (nuint)cur, out MEMORY_BASIC_INFORMATION64 mbi, mbiSize) == 0 || mbi.RegionSize == 0)
+                        return false;
+                    uint baseProt = mbi.Protect & 0xFF;
+                    if (baseProt is PAGE_EXECUTE or PAGE_EXECUTE_READ or PAGE_EXECUTE_READWRITE or PAGE_EXECUTE_WRITECOPY)
+                        anyExecutable = true;
+                    ulong segEnd = Math.Min(end, mbi.BaseAddress + mbi.RegionSize);
+                    segments.Add((cur, segEnd - cur, mbi.Protect));
+                    cur = segEnd;
+                }
+            }
+            finally
+            {
+                _handleLock.ExitReadLock();
+            }
+
+            if (anyExecutable && SafeCodePatcher is not null)
+                return SafeCodePatcher(address, data);
+
+            _handleLock.EnterReadLock();
+            try
+            {
+                if (_handle == nint.Zero) return false;
+
+                uint tempProt = anyExecutable ? PAGE_EXECUTE_READWRITE : PAGE_READWRITE;
+                var changed = new List<(ulong Base, ulong Size, uint OldProt)>(segments.Count);
+
+                try
+                {
+                    for (int i = 0; i < segments.Count; i++)
+                    {
+                        var seg = segments[i];
+                        if (!VirtualProtectEx(_handle, (nuint)seg.Base, (nuint)seg.Size, tempProt, out uint oldProt))
+                            return false;
+                        changed.Add((seg.Base, seg.Size, oldProt));
+                    }
+
+                    bool ok = WriteProcessMemory(_handle, (nuint)address, data, (nuint)data.Length, out nuint written) &&
+                              (int)written == data.Length;
+                    if (ok && anyExecutable)
+                        FlushInstructionCache(_handle, (nuint)address, (nuint)data.Length);
+                    return ok;
+                }
+                finally
+                {
+                    for (int i = changed.Count - 1; i >= 0; i--)
+                        VirtualProtectEx(_handle, (nuint)changed[i].Base, (nuint)changed[i].Size, changed[i].OldProt, out _);
+                }
+            }
+            finally
+            {
+                _handleLock.ExitReadLock();
+            }
+        }
+
         public bool ReadPointer(ulong address, out ulong pointer)
         {
             pointer = 0;
             int sz = PointerSize;
-            byte[] buf = new byte[sz];
-            if (!ReadBytes(address, buf, sz, out int read) || read < sz) return false;
+            if (_disposed || address < 0x10000UL || ClampLengthBeforeGuard(address, (ulong)sz) < (ulong)sz)
+                return false;
 
-            pointer = Is64Bit
-                ? BinaryPrimitives.ReadUInt64LittleEndian(buf)
-                : BinaryPrimitives.ReadUInt32LittleEndian(buf);
-            return true;
+            _handleLock.EnterReadLock();
+            try
+            {
+                if (_handle == nint.Zero) return false;
+
+                if (Is64Bit)
+                {
+                    return ReadProcessMemory(_handle, (nuint)address, out pointer, 8, out nuint read) && read == 8;
+                }
+
+                if (ReadProcessMemory(_handle, (nuint)address, out uint ptr32, 4, out nuint read32) && read32 == 4)
+                {
+                    pointer = ptr32;
+                    return true;
+                }
+                return false;
+            }
+            finally
+            {
+                _handleLock.ExitReadLock();
+            }
         }
 
         public bool ReadValue(ulong address, ScanValueType type, out double value, out byte[] raw)

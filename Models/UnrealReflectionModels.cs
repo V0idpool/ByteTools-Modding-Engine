@@ -27,6 +27,7 @@ namespace ByteTools_Modding_Engine.Models
         Class,
         Struct,
         Array,
+        Map,
         Name,
         String,
         Enum
@@ -75,6 +76,9 @@ namespace ByteTools_Modding_Engine.Models
         public int FObjectPropertyClassOffset { get; set; } = 0x78;
         public int FStructPropertyStructOffset { get; set; } = 0x78;
         public int FArrayPropertyInnerOffset { get; set; } = 0x78;
+        public int FMapPropertyKeyPropOffset { get; set; } = 0x78;
+        public int FMapPropertyValuePropOffset { get; set; } = 0x80;
+        public int FMapPropertyMapLayoutOffset { get; set; } = 0x88;
         public int FEnumPropertyUnderlyingOffset { get; set; } = 0x78;
         public int FEnumPropertyEnumOffset { get; set; } = 0x80;
     }
@@ -96,6 +100,10 @@ namespace ByteTools_Modding_Engine.Models
         public ulong TargetStructAddress { get; set; }
         public string TargetTypeName { get; set; } = string.Empty;
         public UnrealPropertyMeta? InnerProperty { get; set; }
+        public UnrealPropertyMeta? KeyProperty { get; set; }
+        public UnrealPropertyMeta? ValueProperty { get; set; }
+        public int MapValueOffset { get; set; }
+        public int MapSetElementSize { get; set; }
 
         [JsonIgnore]
         public int EffectiveByteOffset => Offset + BoolByteOffset;
@@ -108,7 +116,7 @@ namespace ByteTools_Modding_Engine.Models
 
         [JsonIgnore]
         public bool IsExpandable => Kind is UnrealPropertyKind.Object or UnrealPropertyKind.WeakObject
-            or UnrealPropertyKind.Struct or UnrealPropertyKind.Array;
+            or UnrealPropertyKind.Struct or UnrealPropertyKind.Array or UnrealPropertyKind.Map;
 
         [JsonIgnore]
         public string DisplayType
@@ -118,6 +126,8 @@ namespace ByteTools_Modding_Engine.Models
                 if (IsPackedBit) return $"bool (bit {BitIndex}, 0x{BoolByteMask:X2})";
                 if (Kind == UnrealPropertyKind.Array && InnerProperty is not null)
                     return $"TArray<{InnerProperty.DisplayType}>";
+                if (Kind == UnrealPropertyKind.Map && KeyProperty is not null && ValueProperty is not null)
+                    return $"TMap<{KeyProperty.DisplayType}, {ValueProperty.DisplayType}>";
                 if (!string.IsNullOrWhiteSpace(TargetTypeName))
                     return Kind == UnrealPropertyKind.Struct ? TargetTypeName : $"{TargetTypeName}*";
                 return !string.IsNullOrWhiteSpace(TypeName) ? TypeName : Kind.ToString();
@@ -158,6 +168,32 @@ namespace ByteTools_Modding_Engine.Models
 
         [JsonIgnore]
         public string DisplayText => $"0x{Address:X}  |  {ClassName}  |  {Name}";
+    }
+
+    public sealed class UnrealOwnerHit
+    {
+        public ulong ObjectAddress { get; set; }
+        public ulong ClassAddress { get; set; }
+        public string ObjectName { get; set; } = string.Empty;
+        public string ClassName { get; set; } = string.Empty;
+        public int OffsetInObject { get; set; }
+        public string PropertyName { get; set; } = string.Empty;
+        public string PropertyPath { get; set; } = string.Empty;
+        public UnrealPropertyMeta? PropertyMeta { get; set; }
+        public string AnchorKey { get; set; } = string.Empty;
+        public bool MatchedViaContainer { get; set; }
+
+        [JsonIgnore]
+        public string Summary
+        {
+            get
+            {
+                string propPart = !string.IsNullOrWhiteSpace(PropertyPath)
+                    ? $".{PropertyPath}"
+                    : $" +0x{OffsetInObject:X}";
+                return $"{ClassName} ({ObjectName}){propPart} @ 0x{ObjectAddress:X}";
+            }
+        }
     }
 
     public readonly struct UnrealChainHop

@@ -1,8 +1,9 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows.Forms;
 using ByteTools_Modding_Engine.Models;
 
@@ -41,7 +42,8 @@ namespace ByteTools_Modding_Engine.Core
         private List<ParsedBinding> _bindings = new();
         private List<ParsedBinding> _globalBindings = new();
         private System.Threading.Timer? _timer;
-        private bool _disposed;
+        private int _inPoll;
+        private volatile bool _disposed;
 
         public bool Enabled { get; set; } = true;
         public bool SuspendForCapture { get; set; }
@@ -51,14 +53,20 @@ namespace ByteTools_Modding_Engine.Core
 
         public void Start()
         {
+            if (_disposed) return;
             Stop();
             _timer = new System.Threading.Timer(_ => PollKeys(), null, 100, 35);
         }
 
         public void Stop()
         {
-            _timer?.Dispose();
-            _timer = null;
+            System.Threading.Timer? tmr = Interlocked.Exchange(ref _timer, null);
+            if (tmr is not null)
+            {
+                using var done = new ManualResetEvent(false);
+                if (tmr.Dispose(done))
+                    done.WaitOne(500);
+            }
         }
 
         public void UpdateBindings(IEnumerable<WatchEntry> entries)
@@ -102,6 +110,13 @@ namespace ByteTools_Modding_Engine.Core
         private void PollKeys()
         {
             if (_disposed || !Enabled || SuspendForCapture) return;
+            if (Interlocked.CompareExchange(ref _inPoll, 1, 0) != 0) return;
+            try { PollKeysCore(); }
+            finally { Interlocked.Exchange(ref _inPoll, 0); }
+        }
+
+        private void PollKeysCore()
+        {
 
             List<ParsedBinding> entrySnap;
             List<ParsedBinding> globalSnap;
@@ -160,17 +175,27 @@ namespace ByteTools_Modding_Engine.Core
 
             if (firedEntries is not null)
             {
-                for (int i = 0; i < firedEntries.Count; i++)
+                Action<string>? handler = EntryHotkeyPressed;
+                if (handler is not null)
                 {
-                    EntryHotkeyPressed?.Invoke(firedEntries[i]);
+                    for (int i = 0; i < firedEntries.Count; i++)
+                    {
+                        string id = firedEntries[i];
+                        ThreadPool.QueueUserWorkItem(_ => { if (!_disposed) handler(id); });
+                    }
                 }
             }
 
             if (firedGlobals is not null)
             {
-                for (int i = 0; i < firedGlobals.Count; i++)
+                Action<string>? handler = GlobalActionHotkeyPressed;
+                if (handler is not null)
                 {
-                    GlobalActionHotkeyPressed?.Invoke(firedGlobals[i]);
+                    for (int i = 0; i < firedGlobals.Count; i++)
+                    {
+                        string id = firedGlobals[i];
+                        ThreadPool.QueueUserWorkItem(_ => { if (!_disposed) handler(id); });
+                    }
                 }
             }
         }
