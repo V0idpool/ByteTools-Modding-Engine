@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ByteTools | Modding Engine - Docs & Tutorials</title>
-  <meta name="description" content="Official usage guide, module reference, and step-by-step tutorials for ByteTools | Modding Engine (GPLv3). External Windows modding and reverse-engineering environment for single-player games and local apps." />
+  <title>ByteTools | Modding Engine - Docs &amp; Tutorials</title>
+  <meta name="description" content="Official usage guide, module reference, and step-by-step tutorials for ByteTools | Modding Engine v2.0 (GPLv3). External Windows modding and reverse-engineering tool for single-player games and local apps." />
   <link rel="icon" type="image/png" href="https://v0idpool.github.io/ByteTools-Modding-Engine/img/btlogo1.png" />
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -14,26 +14,28 @@
       theme: {
         extend: {
           colors: {
-            btCanvas: '#08090C',
-            btRail: '#0D0E13',
-            btRailBot: '#090A0E',
-            btSurface: '#14161D',
-            btSurfaceTop: '#1D1F29',
-            btSurfaceElev: '#252834',
-            btInput: '#0B0C10',
-            btLine: '#2C2F3C',
-            btLineStrong: '#484C5E',
-            btRed: '#E43848',
-            btRedDim: '#A41C2C',
-            btRedTint: '#34131A',
-            btOrange: '#EC7634',
-            btEmerald: '#34CC7E',
-            btEmeraldTint: '#102C1F',
-            btAmber: '#F0AE30',
-            btAmberTint: '#30240F',
-            btText: '#F0F1F6',
-            btTextSub: '#A8ACBA',
-            btTextDim: '#6C7080'
+            btCanvas: '#0B0C10',
+            btRail: '#0F1015',
+            btSurface: '#13151B',
+            btSurfaceTop: '#181A21',
+            btSurfaceElev: '#1E212A',
+            btSurfaceHover: '#282C38',
+            btInput: '#0D0E13',
+            btRowAlt: '#101218',
+            btRowHover: '#1A1C24',
+            btLine: '#22252E',
+            btLineStrong: '#343844',
+            btRed: '#E03646',
+            btRedHover: '#EE4857',
+            btRedDim: '#AC2230',
+            btRedTint: '#2E1419',
+            btEmerald: '#30BA76',
+            btEmeraldTint: '#122A1F',
+            btAmber: '#EAAE3A',
+            btAmberTint: '#2E2412',
+            btText: '#EEF0F4',
+            btTextSub: '#A4A9B6',
+            btTextDim: '#6C7180'
           },
           fontFamily: {
             sans: ['"Segoe UI"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Roboto', 'sans-serif'],
@@ -50,8 +52,8 @@
     }
 
     body {
-      background-color: #08090C;
-      color: #F0F1F6;
+      background-color: #0B0C10;
+      color: #EEF0F4;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
     }
 
@@ -60,83 +62,74 @@
       height: 8px;
     }
     ::-webkit-scrollbar-track {
-      background: #0B0C10;
+      background: #0D0E13;
     }
     ::-webkit-scrollbar-thumb {
-      background: #2C2F3C;
+      background: #22252E;
       border-radius: 4px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #E43848;
+      background: #343844;
     }
 
     .bt-card {
-      background: linear-gradient(180deg, #1D1F29 0%, #14161D 100%);
-      border: 1px solid #484C5E;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      background-color: #13151B;
+      border: 1px solid #22252E;
+      border-radius: 6px;
     }
 
     .bt-card-header {
-      background: linear-gradient(180deg, #252834 0%, #1D1F29 100%);
-      border-bottom: 1px solid #2C2F3C;
-      position: relative;
-    }
-
-    .bt-card-header::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 6px;
-      bottom: 6px;
-      width: 3px;
-      background: linear-gradient(180deg, #E43848 0%, #EC7634 100%);
-      border-radius: 2px;
-    }
-
-    .bt-rail-bg {
-      background: linear-gradient(180deg, #0D0E13 0%, #090A0E 100%);
+      background-color: #13151B;
+      border-bottom: 1px solid #22252E;
     }
 
     .bt-nav-item {
-      border: 1px solid transparent;
-      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      position: relative;
+      border-radius: 6px;
+      color: #A4A9B6;
+      transition: background-color 0.12s ease, color 0.12s ease;
     }
 
     .bt-nav-item:hover {
-      background: linear-gradient(180deg, #1D1F29 0%, #14161D 100%);
-      border-color: #484C5E;
-      color: #F0F1F6;
+      background-color: #13151B;
+      color: #EEF0F4;
     }
 
     .bt-nav-item.active {
-      background: linear-gradient(90deg, rgba(228, 56, 72, 0.28) 0%, rgba(37, 40, 52, 0.25) 100%);
-      border-color: rgba(228, 56, 72, 0.65);
-      color: #F0F1F6;
-      position: relative;
+      background-color: #1E212A;
+      color: #EEF0F4;
+      font-weight: 600;
     }
 
     .bt-nav-item.active::before {
       content: "";
       position: absolute;
       left: 0;
-      top: 6px;
-      bottom: 6px;
+      top: 7px;
+      bottom: 7px;
       width: 3px;
-      background: linear-gradient(180deg, #E43848 0%, #EC7634 100%);
+      background-color: #E03646;
       border-radius: 2px;
     }
 
-    .bt-nav-item.active .bt-pill {
-      background-color: rgba(228, 56, 72, 0.25);
-      border-color: rgba(228, 56, 72, 0.7);
-      color: #FF919A;
+    .bt-nav-item svg {
+      color: #6C7180;
+      transition: color 0.12s ease;
+    }
+
+    .bt-nav-item:hover svg {
+      color: #EEF0F4;
+    }
+
+    .bt-nav-item.active svg {
+      color: #E03646;
     }
 
     .bt-kbd {
-      background: #0B0C10;
-      border: 1px solid #484C5E;
+      background: #0D0E13;
+      border: 1px solid #343844;
       border-bottom-width: 2px;
-      color: #F0AE30;
+      color: #EEF0F4;
       font-family: Consolas, ui-monospace, monospace;
       font-size: 0.75rem;
       padding: 0.1rem 0.4rem;
@@ -145,9 +138,9 @@
     }
 
     .bt-inline-code {
-      background: #0B0C10;
-      border: 1px solid #2C2F3C;
-      color: #F0F1F6;
+      background: #0D0E13;
+      border: 1px solid #22252E;
+      color: #EEF0F4;
       font-family: Consolas, ui-monospace, monospace;
       font-size: 0.82em;
       padding: 0.1rem 0.35rem;
@@ -161,272 +154,257 @@
 </head>
 <body class="bg-btCanvas text-btText antialiased selection:bg-btRedTint selection:text-white overflow-x-hidden">
 
-  <header class="fixed top-0 left-0 right-0 z-40 h-14 bg-gradient-to-b from-btSurfaceTop to-btRail border-b border-btLine flex items-center justify-between px-3 sm:px-5">
+  <!-- Top Bar -->
+  <header class="fixed top-0 left-0 right-0 z-40 h-14 bg-btRail border-b border-btLine flex items-center justify-between px-3 sm:px-5">
     <div class="flex items-center gap-3 min-w-0">
       <button id="mobileMenuBtn" type="button" aria-label="Toggle Navigation"
-        class="lg:hidden p-2 rounded-md bg-btSurfaceElev border border-btLineStrong text-btText hover:border-btRed transition">
+        class="lg:hidden p-2 rounded-md bg-btSurfaceElev border border-btLineStrong text-btText hover:bg-btSurfaceHover transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
 
-     <a href="#overview" class="flex items-center gap-2.5 min-w-0 group">
-  <img src="https://v0idpool.github.io/ByteTools-Modding-Engine/img/btlogo1.png" alt="ByteTools Logo" class="w-8 h-8 object-contain shrink-0"></a>
-      
-        <div class="flex items-center gap-2 truncate">
-          <span class="font-bold text-sm sm:text-base tracking-tight text-btText truncate">ByteTools | Modding Engine</span>
-          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-btEmeraldTint border border-btEmerald/50 text-btEmerald">
-            <span class="w-1.5 h-1.5 rounded-full bg-btEmerald"></span>
-           DOCUMENTATION & GUIDES
-          </span>
-          <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-btSurfaceElev border border-btLineStrong text-btTextSub">
-            GPLv3
-          </span>
-        </div>
+      <a href="#overview" class="flex items-center gap-2.5 min-w-0 group">
+        <img src="https://v0idpool.github.io/ByteTools-Modding-Engine/img/btlogo1.png" alt="ByteTools Logo" class="w-7 h-7 object-contain shrink-0" />
+        <span class="font-bold text-sm sm:text-base tracking-tight text-btText truncate">ByteTools</span>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-btEmeraldTint border border-btEmerald/30 text-btEmerald shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-btEmerald"></span>
+          Docs
+        </span>
+        <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-btSurfaceTop border border-btLine text-btTextDim shrink-0">
+          v2.0
+        </span>
       </a>
     </div>
 
+    <!-- Search -->
     <div class="relative flex-1 max-w-md mx-3 hidden sm:block">
       <div class="relative">
         <svg class="w-4 h-4 text-btTextDim absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
         </svg>
         <input id="docSearchInput" type="text" autocomplete="off"
-          placeholder="Search docs, modules, tutorials... (Press / or Ctrl+K)"
-          class="w-full bg-btInput border border-btLineStrong rounded-md pl-9 pr-14 py-1.5 text-xs sm:text-sm text-btText placeholder-btTextDim focus:outline-none focus:border-btRed focus:ring-1 focus:ring-btRed/50 transition" />
+          placeholder="Search docs, modules, tutorials... (/ or Ctrl+K)"
+          class="w-full bg-btInput border border-btLineStrong rounded-md pl-9 pr-10 py-1.5 text-xs sm:text-sm text-btText placeholder-btTextDim focus:outline-none focus:border-btRed transition" />
         <span class="absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-[10px] px-1.5 py-0.5 rounded bg-btSurfaceElev border border-btLine text-btTextDim pointer-events-none">/</span>
       </div>
-      <div id="searchDropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-btSurface border border-btLineStrong rounded-lg shadow-2xl max-h-80 overflow-y-auto z-50 divide-y divide-btLine"></div>
+      <div id="searchDropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-btSurfaceElev border border-btLineStrong rounded-md shadow-xl max-h-80 overflow-y-auto z-50 divide-y divide-btLine"></div>
     </div>
 
+    <!-- Actions -->
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
       <a href="https://github.com/V0idpool/ByteTools-Modding-Engine" target="_blank" rel="noopener noreferrer"
-        class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-btSurfaceElev border border-btLineStrong text-btText hover:border-btRed transition">
+        class="px-2.5 py-1.5 rounded-md text-xs font-medium text-btTextSub hover:text-btText hover:bg-btSurfaceElev transition">
         GitHub
       </a>
       <a href="https://github.com/V0idpool/ByteTools-Modding-Engine/releases" target="_blank" rel="noopener noreferrer"
-        class="hidden md:inline-block px-2.5 py-1.5 rounded-md text-xs font-bold bg-btSurfaceElev border border-btLineStrong text-btText hover:border-btRed transition">
+        class="hidden md:inline-block px-2.5 py-1.5 rounded-md text-xs font-medium text-btTextSub hover:text-btText hover:bg-btSurfaceElev transition">
         Releases
       </a>
       <a href="https://buymeacoffee.com/bytetoolsmodengine" target="_blank" rel="noopener noreferrer"
-        class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-gradient-to-b from-btRed to-btRedDim border border-btRed text-white hover:brightness-110 transition">
+        class="px-3 py-1.5 rounded-md text-xs font-semibold bg-btRed text-white hover:bg-btRedHover transition">
         Donate
       </a>
     </div>
   </header>
 
-  
+  <!-- Mobile Backdrop -->
   <div id="drawerBackdrop" class="fixed inset-0 bg-black/70 z-40 hidden lg:hidden"></div>
 
-  
+  <!-- Left Sidebar Rail -->
   <aside id="leftRail"
-    class="fixed top-14 left-0 bottom-0 w-64 bt-rail-bg border-r border-btLine z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col">
+    class="fixed top-14 left-0 bottom-0 w-60 bg-btRail border-r border-btLine z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col">
 
-    
     <div class="p-3 border-b border-btLine sm:hidden">
       <input id="mobileSearchInput" type="text" autocomplete="off"
         placeholder="Search docs..."
         class="w-full bg-btInput border border-btLineStrong rounded-md px-3 py-1.5 text-xs text-btText placeholder-btTextDim focus:outline-none focus:border-btRed" />
-      <div id="mobileSearchResults" class="hidden mt-2 bg-btSurface border border-btLineStrong rounded-md max-h-56 overflow-y-auto divide-y divide-btLine"></div>
+      <div id="mobileSearchResults" class="hidden mt-2 bg-btSurfaceElev border border-btLineStrong rounded-md max-h-56 overflow-y-auto divide-y divide-btLine"></div>
     </div>
 
-    <nav class="flex-1 overflow-y-auto p-3 space-y-5" aria-label="Documentation Navigation">
-      
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Documentation Navigation">
+      <!-- Getting Started -->
       <div>
-        <div class="px-2 mb-1.5 font-mono text-[10px] font-bold tracking-wider uppercase text-btTextDim">Getting Started</div>
-        <div class="space-y-1">
-          <a href="#overview" class="bt-nav-item active flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs font-bold text-btTextSub">
-            <span class="bt-pill w-6 h-5 rounded bg-btInput border border-btLine flex items-center justify-center font-mono text-[10px] text-btTextDim shrink-0">00</span>
-            <div class="min-w-0">
-              <div class="truncate">OVERVIEW & QUICK START</div>
-              <div class="text-[10px] font-normal text-btTextDim truncate">Install, Easy vs Pro Mode</div>
-            </div>
+        <div class="px-2.5 mb-1.5 text-[11px] font-semibold text-btTextDim">Getting Started</div>
+        <div class="space-y-0.5">
+          <a href="#overview" class="bt-nav-item active flex items-center gap-2.5 px-3 py-2 text-[13px]">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3m10-11v10a1 1 0 01-1 1h-3m-6 0v-6a1 1 0 011-1h2a1 1 0 011 1v6m-6 0h6" />
+            </svg>
+            <span class="truncate">Overview</span>
           </a>
-          <a href="#building-from-source" class="bt-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs font-bold text-btTextSub">
-            <span class="bt-pill w-6 h-5 rounded bg-btInput border border-btLine flex items-center justify-center font-mono text-[10px] text-btTextDim shrink-0">BLD</span>
-            <div class="min-w-0">
-              <div class="truncate">BUILD FROM SOURCE</div>
-              <div class="text-[10px] font-normal text-btTextDim truncate">.NET 10 CLI, VS & VEH DLLs</div>
-            </div>
+          <a href="#building-from-source" class="bt-nav-item flex items-center gap-2.5 px-3 py-2 text-[13px]">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
+            </svg>
+            <span class="truncate">Build from Source</span>
           </a>
         </div>
       </div>
 
-      
+      <!-- Core Tools (Easy Mode) -->
       <div>
-        <div class="px-2 mb-1.5 font-mono text-[10px] font-bold tracking-wider uppercase text-btTextDim">Modding & Reversing</div>
-        <div class="space-y-1">
-          <a href="#dissector" class="bt-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs font-bold text-btTextSub">
-            <span class="bt-pill w-6 h-5 rounded bg-btInput border border-btLine flex items-center justify-center font-mono text-[10px] text-btTextDim shrink-0">03</span>
-            <div class="min-w-0">
-              <div class="truncate">DISSECTOR & UE TREE</div>
-              <div class="text-[10px] font-normal text-btTextDim truncate">Struct Spy, Compare, UE4/5</div>
-            </div>
+        <div class="px-2.5 mb-1.5 text-[11px] font-semibold text-btTextDim">Core Tools</div>
+        <div class="space-y-0.5">
+          <a href="#easy-finder" class="bt-nav-item flex items-center gap-2.5 px-3 py-2 text-[13px]">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <span class="truncate">Easy Finder</span>
           </a>
-          <a href="#code-lab" class="bt-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs font-bold text-btTextSub">
-            <span class="bt-pill w-6 h-5 rounded bg-btInput border border-btLine flex items-center justify-center font-mono text-[10px] text-btTextDim shrink-0">04</span>
-            <div class="min-w-0">
-              <div class="truncate">CODE LAB</div>
-              <div class="text-[10px] font-normal text-btTextDim truncate">Writes, NOP, Caves & ASM</div>
-            </div>
-          </a>
-          <a href="#ptr-aob" class="bt-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs font-bold text-btTextSub">
-            <span class="bt-pill w-6 h-5 rounded bg-btInput border border-btLine flex items-center justify-center font-mono text-[10px] text-btTextDim shrink-0">05</span>
-            <div class="min-w-0">
-              <div class="truncate">PTR & AOB</div>
-              <div class="text-[10px] font-normal text-btTextDim truncate">.btptr Maps, Caves & AOB</div>
-            </div>
-          </a>
-          <a href="#dumper" class="bt-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs font-bold text-btTextSub">
-            <span class="bt-pill w-6 h-5 rounded bg-btInput border border-btLine flex items-center justify-center font-mono text-[10px] text-btTextDim shrink-0">06</span>
-            <div class="min-w-0">
-              <div class="truncate">DUMPER</div>
-              <div class="text-[10px] font-normal text-btTextDim truncate">PE, Strings, SDK .h & .usmap</div>
-            </div>
+          <a href="#cheat-table" class="bt-nav-item flex items-center gap-2.5 px-3 py-2 text-[13px]">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <span class="truncate">Cheat Table</span>
           </a>
         </div>
       </div>
 
-      
+      <!-- Pro Mode Tools -->
       <div>
-        <div class="px-2 mb-1.5 font-mono text-[10px] font-bold tracking-wider uppercase text-btTextDim">Scanning & Tables</div>
-        <div class="space-y-1">
-          <a href="#easy-finder" class="bt-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs font-bold text-btTextSub">
-            <span class="bt-pill w-6 h-5 rounded bg-btInput border border-btLine flex items-center justify-center font-mono text-[10px] text-btTextDim shrink-0">01</span>
-            <div class="min-w-0">
-              <div class="truncate">EASY FINDER</div>
-              <div class="text-[10px] font-normal text-btTextDim truncate">Formulas, Verify & Bisect</div>
-            </div>
+        <div class="px-2.5 mb-1.5 text-[11px] font-semibold text-btTextDim">Pro Mode</div>
+        <div class="space-y-0.5">
+          <a href="#dissector" class="bt-nav-item flex items-center gap-2.5 px-3 py-2 text-[13px]">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span class="truncate">Dissector</span>
           </a>
-          <a href="#cheat-table" class="bt-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs font-bold text-btTextSub">
-            <span class="bt-pill w-6 h-5 rounded bg-btInput border border-btLine flex items-center justify-center font-mono text-[10px] text-btTextDim shrink-0">02</span>
-            <div class="min-w-0">
-              <div class="truncate">CHEAT TABLE & OVERLAY</div>
-              <div class="text-[10px] font-normal text-btTextDim truncate">.btt, .CT, Freeze & Hotkeys</div>
-            </div>
+          <a href="#code-lab" class="bt-nav-item flex items-center gap-2.5 px-3 py-2 text-[13px]">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l-4 3 4 3m8-6l4 3-4 3m-5 4l2-14" />
+            </svg>
+            <span class="truncate">Code Lab</span>
           </a>
-          <a href="#settings" class="bt-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs font-bold text-btTextSub">
-            <span class="bt-pill w-6 h-5 rounded bg-btInput border border-btLine flex items-center justify-center font-mono text-[10px] text-btTextDim shrink-0">07</span>
-            <div class="min-w-0">
-              <div class="truncate">SETTINGS & VAULT</div>
-              <div class="text-[10px] font-normal text-btTextDim truncate">4 Tabs, VEH & Profiles</div>
-            </div>
+          <a href="#memory-viewer" class="bt-nav-item flex items-center gap-2.5 px-3 py-2 text-[13px]">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M9 10v10" />
+            </svg>
+            <span class="truncate">Memory Viewer</span>
+          </a>
+          <a href="#ptr-aob" class="bt-nav-item flex items-center gap-2.5 px-3 py-2 text-[13px]">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
+            </svg>
+            <span class="truncate">Pointers &amp; AOB</span>
+          </a>
+          <a href="#dumper" class="bt-nav-item flex items-center gap-2.5 px-3 py-2 text-[13px]">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            <span class="truncate">Dumper</span>
+          </a>
+          <a href="#settings" class="bt-nav-item flex items-center gap-2.5 px-3 py-2 text-[13px]">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+            </svg>
+            <span class="truncate">Settings</span>
           </a>
         </div>
       </div>
 
-      
+      <!-- Tutorials -->
       <div>
-        <div class="px-2 mb-1.5 font-mono text-[10px] font-bold tracking-wider uppercase text-btTextDim">Step-by-Step Tutorials</div>
-        <div class="space-y-1">
-          <a href="#tutorials" onclick="selectTutorial('t1')" class="bt-nav-item flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-semibold text-btTextSub">
-            <span class="font-mono text-[10px] text-btRed">T1</span>
-            <span class="truncate">UE4/5 Live Modding & SDK</span>
-          </a>
-          <a href="#tutorials" onclick="selectTutorial('t2')" class="bt-nav-item flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-semibold text-btTextSub">
-            <span class="font-mono text-[10px] text-btRed">T2</span>
-            <span class="truncate">Player vs Enemy ASM Mod</span>
-          </a>
-          <a href="#tutorials" onclick="selectTutorial('t3')" class="bt-nav-item flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-semibold text-btTextSub">
-            <span class="font-mono text-[10px] text-btRed">T3</span>
-            <span class="truncate">HUD Fakes & XOR Values</span>
-          </a>
-          <a href="#tutorials" onclick="selectTutorial('t4')" class="bt-nav-item flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-semibold text-btTextSub">
-            <span class="font-mono text-[10px] text-btRed">T4</span>
-            <span class="truncate">.BTPTR Maps & Root Caves</span>
-          </a>
-          <a href="#tutorials" onclick="selectTutorial('t5')" class="bt-nav-item flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-semibold text-btTextSub">
-            <span class="font-mono text-[10px] text-btRed">T5</span>
-            <span class="truncate">C++/C# Structs & Ghidra PE</span>
-          </a>
-          <a href="#tutorials" onclick="selectTutorial('t6')" class="bt-nav-item flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-semibold text-btTextSub">
-            <span class="font-mono text-[10px] text-btRed">T6</span>
-            <span class="truncate">Borderless Overlay & Keys</span>
-          </a>
+        <div class="px-2.5 mb-1.5 text-[11px] font-semibold text-btTextDim">Tutorials</div>
+        <div class="space-y-0.5">
+          <a href="#tutorials" onclick="selectTutorial('t1')" class="bt-nav-item block px-3 py-1.5 text-[12.5px] truncate">UE4/5 Modding &amp; SDK</a>
+          <a href="#tutorials" onclick="selectTutorial('t2')" class="bt-nav-item block px-3 py-1.5 text-[12.5px] truncate">Unity Modding &amp; SDK</a>
+          <a href="#tutorials" onclick="selectTutorial('t3')" class="bt-nav-item block px-3 py-1.5 text-[12.5px] truncate">Player vs. Enemy ASM</a>
+          <a href="#tutorials" onclick="selectTutorial('t4')" class="bt-nav-item block px-3 py-1.5 text-[12.5px] truncate">HUD Fakes &amp; XOR Values</a>
+          <a href="#tutorials" onclick="selectTutorial('t5')" class="bt-nav-item block px-3 py-1.5 text-[12.5px] truncate">Pointermaps &amp; Root Caves</a>
+          <a href="#tutorials" onclick="selectTutorial('t6')" class="bt-nav-item block px-3 py-1.5 text-[12.5px] truncate">Structs &amp; Ghidra PE Dump</a>
+          <a href="#tutorials" onclick="selectTutorial('t7')" class="bt-nav-item block px-3 py-1.5 text-[12.5px] truncate">Overlay &amp; Hotkeys</a>
         </div>
       </div>
 
-      
+      <!-- Reference -->
       <div>
-        <div class="px-2 mb-1.5 font-mono text-[10px] font-bold tracking-wider uppercase text-btTextDim">Reference</div>
-        <div class="space-y-1">
-          <a href="#address-expressions" class="bt-nav-item block px-2.5 py-1.5 rounded-md text-xs font-semibold text-btTextSub">Address Expressions</a>
-          <a href="#aa-reference" class="bt-nav-item block px-2.5 py-1.5 rounded-md text-xs font-semibold text-btTextSub">Auto Assembler Reference</a>
-          <a href="#data-folders" class="bt-nav-item block px-2.5 py-1.5 rounded-md text-xs font-semibold text-btTextSub">Data Folders & Files</a>
-          <a href="#troubleshooting" class="bt-nav-item block px-2.5 py-1.5 rounded-md text-xs font-semibold text-btTextSub">Troubleshooting FAQ</a>
-          <a href="#disclaimer" class="bt-nav-item block px-2.5 py-1.5 rounded-md text-xs font-semibold text-btTextSub">Disclaimer & License</a>
+        <div class="px-2.5 mb-1.5 text-[11px] font-semibold text-btTextDim">Reference</div>
+        <div class="space-y-0.5">
+          <a href="#address-expressions" class="bt-nav-item block px-3 py-1.5 text-[12.5px]">Address Expressions</a>
+          <a href="#aa-reference" class="bt-nav-item block px-3 py-1.5 text-[12.5px]">Auto Assembler</a>
+          <a href="#data-folders" class="bt-nav-item block px-3 py-1.5 text-[12.5px]">Data Folders &amp; Logs</a>
+          <a href="#troubleshooting" class="bt-nav-item block px-3 py-1.5 text-[12.5px]">Troubleshooting FAQ</a>
+          <a href="#disclaimer" class="bt-nav-item block px-3 py-1.5 text-[12.5px]">Disclaimer &amp; License</a>
         </div>
       </div>
     </nav>
+
+    <div class="p-3 border-t border-btLine text-[11px] text-btTextDim flex items-center justify-between">
+      <span>GNU GPLv3</span>
+      <a href="https://buymeacoffee.com/bytetoolsmodengine" target="_blank" rel="noopener noreferrer" class="hover:text-btText transition">Buy Me a Coffee &#8599;</a>
+    </div>
   </aside>
 
-  
-  <main class="pt-14 lg:pl-64 min-h-screen">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+  <!-- Main Content -->
+  <main class="pt-14 lg:pl-60 min-h-screen">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
 
-      
-      <div class="rounded-lg bg-btRedTint/70 border border-btRed/60 p-4 flex items-start gap-3">
-        <div class="w-6 h-6 rounded bg-btRed/20 border border-btRed/60 flex items-center justify-center shrink-0 mt-0.5 font-mono text-xs font-bold text-btRed">!</div>
+      <!-- Safety Notice -->
+      <div class="rounded-md bg-btRedTint/60 border border-btRed/35 p-4 flex items-start gap-3">
+        <div class="w-5 h-5 rounded-full bg-btRed/20 text-btRed flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">!</div>
         <div class="text-xs sm:text-sm text-btTextSub leading-relaxed">
-          <strong class="text-btText">Single-Player & Local Apps Only:</strong>
-          ByteTools is built strictly for offline single-player games, modding, and reverse-engineering research on local applications. Never attach it to online multiplayer games or leave it open while kernel anti-cheat (EAC, BattlEye, Vanguard, Ricochet, VAC, etc.) is running. Always close ByteTools completely before launching online games.
+          <strong class="text-btText">Single-player &amp; local apps only:</strong>
+          ByteTools is for offline single-player games, modding, and reverse-engineering research on local apps. It blocks attaching if common anti-cheat processes (EAC, BattlEye, Vanguard, FACEIT, nProtect/GameMon, PunkBuster, EQU8, XIGNCODE, or HoYoKProtect) are running. Still, always close ByteTools completely before launching online multiplayer games.
         </div>
       </div>
 
-      
-      
-      
+      <!-- Overview -->
       <section id="overview" class="scroll-anchor space-y-6" data-search-title="Overview & Quick Start">
         <div class="space-y-3">
-          <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
-            <span class="px-2 py-0.5 rounded bg-btRedTint border border-btRed text-btText font-bold">VERSION 1.0.0.0</span>
-            <span class="px-2 py-0.5 rounded bg-btSurfaceElev border border-btLineStrong text-btTextSub">WINDOWS x64 | x86 (WOW64)</span>
-            <span class="px-2 py-0.5 rounded bg-btEmeraldTint border border-btEmerald/50 text-btEmerald">ZERO INJECTION DEFAULT</span>
-            <span class="px-2 py-0.5 rounded bg-btSurfaceElev border border-btLineStrong text-btTextSub">GNU GPLv3</span>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2 py-0.5 rounded bg-btRedTint border border-btRed/35 text-btText font-semibold">v2.0.0.0</span>
+            <span class="px-2 py-0.5 rounded bg-btSurfaceTop border border-btLine text-btTextSub">Windows x64 / x86 (WOW64)</span>
+            <span class="px-2 py-0.5 rounded bg-btEmeraldTint border border-btEmerald/30 text-btEmerald">Zero injection by default</span>
+            <span class="px-2 py-0.5 rounded bg-btSurfaceTop border border-btLine text-btTextSub">GNU GPLv3</span>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-btText">ByteTools | Modding Engine Documentation</h1>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-btText">ByteTools Modding Engine</h1>
           <p class="text-sm sm:text-base text-btTextSub leading-relaxed">
-            ByteTools | Modding Engine is a free, open-source Windows modding and reverse-engineering environment built for inspecting, debugging, and modifying single-player games and local applications for personal use.
+            A free, open-source Windows modding and reverse-engineering tool for inspecting, debugging, and editing single-player games and local applications.
           </p>
           <p class="text-sm text-btTextSub leading-relaxed">
-            It runs externally with zero DLL injection by default. All heavy scans and memory reads run on low-priority background threads with guard-page-safe reads so the target process stays stable while you work. Handles both 64-bit (<code class="bt-inline-code">x64</code>) and 32-bit (<code class="bt-inline-code">x86</code> WOW64) processes, auto-detects Unreal Engine 4/5, Unity (Mono / IL2CPP), Godot, and Native C++ binaries, and skips past Unreal launcher stubs straight to the real <code class="bt-inline-code">-Win64-Shipping</code> or <code class="bt-inline-code">-WinGDK-Shipping</code> process.
+            ByteTools runs externally with zero DLL injection by default. Heavy scans and memory reads run on low-priority background threads with guard-page-safe reads so the target stays responsive while you work. A single <code class="bt-inline-code">x64</code> build attaches to both 64-bit and 32-bit (WOW64) processes, detects Unreal Engine 4/5, Unity (Mono / IL2CPP), Godot, and Native C++ targets, and prompts you before switching from an Unreal launcher stub to the real <code class="bt-inline-code">-Win64-Shipping</code> or <code class="bt-inline-code">-WinGDK-Shipping</code> process.
           </p>
         </div>
 
-        
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bt-card rounded-lg overflow-hidden">
+          <div class="bt-card overflow-hidden">
             <div class="bt-card-header px-4 py-2.5 flex items-center justify-between">
-              <h2 class="font-mono text-xs font-bold tracking-wide text-btText">QUICK START (RELEASE ZIP)</h2>
-              <span class="font-mono text-[10px] text-btTextSub">NO INSTALLER</span>
+              <h2 class="text-sm font-semibold text-btText">Quick Start (Release Zip)</h2>
+              <span class="text-xs text-btTextDim">Portable</span>
             </div>
             <div class="p-4 space-y-3 text-sm text-btTextSub">
               <ol class="list-decimal list-inside space-y-1.5">
-                <li>Download the latest build from the <a href="https://github.com/V0idpool/ByteTools-Modding-Engine/releases" target="_blank" rel="noopener noreferrer" class="text-btRed hover:underline font-semibold">Releases page</a>.</li>
+                <li>Download the latest build from the <a href="https://github.com/V0idpool/ByteTools-Modding-Engine/releases" target="_blank" rel="noopener noreferrer" class="text-btRed hover:underline font-medium">Releases page</a>.</li>
                 <li>Extract it to a normal folder like <code class="bt-inline-code">Desktop\ByteTools</code> or <code class="bt-inline-code">Documents\ByteTools</code>.</li>
                 <li>Run <code class="bt-inline-code">ByteTools.exe</code>.</li>
               </ol>
-              <div class="p-2.5 rounded bg-btAmberTint/70 border border-btAmber/50 text-xs text-btTextSub">
-                <strong class="text-btAmber">Admin Tip:</strong> Run ByteTools as Administrator if your target process runs elevated, or when using <strong>04 CODE LAB</strong> (<code class="bt-inline-code">Find Writes / Accesses</code>), <code class="bt-inline-code">AUTO PERSIST</code> code hooks, or global hotkeys over elevated windows.
+              <div class="p-2.5 rounded bg-btAmberTint/60 border border-btAmber/30 text-xs text-btTextSub">
+                <strong class="text-btAmber">Admin tip:</strong> Run ByteTools as Administrator if your target process runs elevated, or when using <strong>Code Lab</strong> (<code class="bt-inline-code">Find Writes / Accesses</code>), <strong>Auto Persist</strong> code hooks, or global hotkeys over elevated windows.
               </div>
             </div>
           </div>
 
-          <div class="bt-card rounded-lg overflow-hidden">
+          <div class="bt-card overflow-hidden">
             <div class="bt-card-header px-4 py-2.5 flex items-center justify-between">
-              <h2 class="font-mono text-xs font-bold tracking-wide text-btText">EASY MODE VS. PRO MODE</h2>
-              <span class="font-mono text-[10px] text-btTextSub">LEFT RAIL TOGGLE</span>
+              <h2 class="text-sm font-semibold text-btText">Easy Mode vs. Pro Mode</h2>
+              <span class="text-xs text-btTextDim">Left rail toggle</span>
             </div>
             <div class="p-4 space-y-3 text-sm text-btTextSub">
-              <p>At the bottom of the left navigation rail is the <strong class="text-btText">PRO MODE</strong> switch:</p>
+              <p>Use the <strong class="text-btText">Pro Mode</strong> switch near the bottom of the sidebar to keep the UI focused on what you need:</p>
               <ul class="space-y-2 text-xs sm:text-sm">
                 <li class="flex items-start gap-2">
-                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-btAmber shrink-0"></span>
-                  <span><strong class="text-btText">Easy Mode (PRO MODE Off):</strong> Keeps only <code class="bt-inline-code">01 EASY FINDER</code>, <code class="bt-inline-code">02 CHEAT TABLE</code>, and <code class="bt-inline-code">07 SETTINGS</code> visible. Clean layout if you just want to scan values, freeze stats, or load a <code class="bt-inline-code">.btt</code> / <code class="bt-inline-code">.CT</code> table.</span>
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-btTextDim shrink-0"></span>
+                  <span><strong class="text-btText">Easy Mode (Off):</strong> Shows only <strong>Easy Finder</strong>, <strong>Cheat Table</strong>, and <strong>Settings</strong>. Good for quick value scanning, freezing stats, or loading a <code class="bt-inline-code">.btt</code> / <code class="bt-inline-code">.ct</code> table.</span>
                 </li>
                 <li class="flex items-start gap-2">
                   <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-btRed shrink-0"></span>
-                  <span><strong class="text-btText">Pro Mode (PRO MODE On):</strong> Unlocks <code class="bt-inline-code">03 DISSECTOR</code>, <code class="bt-inline-code">04 CODE LAB</code>, <code class="bt-inline-code">05 PTR & AOB</code>, and <code class="bt-inline-code">06 DUMPER</code> for UE reflection, struct compare/export, Iced disassembly, Auto Assembler, pointermaps, and PE/SDK dumping.</span>
+                  <span><strong class="text-btText">Pro Mode (On):</strong> Unlocks <strong>Dissector</strong> (Raw Struct Spy, UE Object Tree, Unity Object Tree), <strong>Code Lab</strong>, <strong>Pointers &amp; AOB</strong>, and <strong>Dumper</strong>.</span>
                 </li>
               </ul>
             </div>
@@ -434,32 +412,30 @@
         </div>
       </section>
 
-      
-      
-      
+      <!-- Building from Source -->
       <section id="building-from-source" class="scroll-anchor" data-search-title="Building From Source & Optional VEH DLLs">
-        <div class="bt-card rounded-lg overflow-hidden">
+        <div class="bt-card overflow-hidden">
           <div class="bt-card-header px-4 py-2.5 flex items-center justify-between">
-            <h2 class="font-mono text-xs font-bold tracking-wide text-btText">BUILDING FROM SOURCE</h2>
-            <span class="font-mono text-[10px] text-btTextSub">.NET 10 SDK | ICED 1.22.0</span>
+            <h2 class="text-sm font-semibold text-btText">Build from Source</h2>
+            <span class="text-xs text-btTextDim">.NET 10 SDK</span>
           </div>
           <div class="p-5 space-y-5 text-sm text-btTextSub">
             <div>
-              <h3 class="text-btText font-bold text-sm mb-2">Requirements</h3>
+              <h3 class="text-btText font-semibold text-sm mb-2">Requirements</h3>
               <ul class="list-disc list-inside space-y-1">
                 <li>Windows 10 or Windows 11 (x64)</li>
                 <li><strong>.NET 10 Windows Desktop SDK</strong></li>
-                <li>Visual Studio 2022 (17.14+) or newer if building from an IDE (NuGet automatically restores <code class="bt-inline-code">Iced 1.22.0</code>)</li>
+                <li>Visual Studio 2022 (17.14+) or newer if building from an IDE (NuGet restores <code class="bt-inline-code">Iced 1.22.0</code> automatically)</li>
               </ul>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div class="space-y-2">
-                <h3 class="text-btText font-bold text-sm">Option 1: Command Line (.NET CLI)</h3>
+                <h3 class="text-btText font-semibold text-sm">Option 1: Command Line</h3>
                 <div class="relative rounded-md bg-btInput border border-btLineStrong overflow-hidden">
-                  <div class="flex items-center justify-between px-3 py-1.5 bg-btSurfaceTop border-b border-btLine font-mono text-[11px] text-btTextDim">
-                    <span>POWERSHELL</span>
-                    <button type="button" class="copy-btn px-2 py-0.5 rounded bg-btSurfaceElev border border-btLineStrong text-btText hover:border-btRed text-[10px] font-bold transition">COPY</button>
+                  <div class="flex items-center justify-between px-3 py-1.5 bg-btSurfaceTop border-b border-btLine text-[11px] text-btTextDim">
+                    <span class="font-mono">PowerShell</span>
+                    <button type="button" class="copy-btn px-2 py-0.5 rounded bg-btSurfaceElev border border-btLineStrong text-btText hover:bg-btSurfaceHover text-[11px] font-medium transition">Copy</button>
                   </div>
                   <pre class="p-3 font-mono text-xs text-btText overflow-x-auto"><code>git clone https://github.com/V0idpool/ByteTools-Modding-Engine.git
 cd ByteTools-Modding-Engine
@@ -469,7 +445,7 @@ dotnet build "ByteTools Modding Engine.csproj" -c Release -r win-x64</code></pre
               </div>
 
               <div class="space-y-2">
-                <h3 class="text-btText font-bold text-sm">Option 2: Visual Studio</h3>
+                <h3 class="text-btText font-semibold text-sm">Option 2: Visual Studio</h3>
                 <ol class="list-decimal list-inside space-y-1.5 text-sm">
                   <li>Clone or download the repo and open <code class="bt-inline-code">ByteTools Modding Engine.slnx</code>.</li>
                   <li>Restore NuGet packages (<code class="bt-inline-code">Iced 1.22.0</code>).</li>
@@ -481,244 +457,94 @@ dotnet build "ByteTools Modding Engine.csproj" -c Release -r win-x64</code></pre
 
             <div class="p-4 rounded-md bg-btInput border border-btLine space-y-2">
               <div class="flex items-center justify-between flex-wrap gap-2">
-                <h3 class="text-btText font-bold text-sm">Optional: Building the Opt-In VEH Debugger DLLs</h3>
-                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-btSurfaceElev border border-btLineStrong text-btAmber">OFF BY DEFAULT</span>
+                <h3 class="text-btText font-semibold text-sm">Optional: Building the VEH Debugger DLLs</h3>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-btAmberTint border border-btAmber/30 text-btAmber font-medium">Off by default</span>
               </div>
               <p class="text-xs sm:text-sm">
-                ByteTools never injects DLLs by default. If you run into a local single-player process that is incompatible with Win32 <code class="bt-inline-code">DebugActiveProcess</code> when using <strong>04 CODE LAB</strong>, you can build the optional VEH agents locally:
+                ByteTools never injects DLLs by default. If a local single-player game crashes or blocks Win32 <code class="bt-inline-code">DebugActiveProcess</code> in <strong>Code Lab</strong>, you can compile the optional VEH agents locally:
               </p>
               <ol class="list-decimal list-inside space-y-1 text-xs sm:text-sm">
                 <li>Make sure Visual Studio's <strong>Desktop development with C++</strong> workload is installed.</li>
-                <li>Run <code class="bt-inline-code">Native\ByteToolsVEH\build_veh.bat</code> to compile <code class="bt-inline-code">ByteToolsVeh64.dll</code> and <code class="bt-inline-code">ByteToolsVeh32.dll</code>.</li>
-                <li>Place both DLLs next to <code class="bt-inline-code">ByteTools.exe</code> (or inside a <code class="bt-inline-code">Native\</code> subfolder beside it), then turn on <strong>Opt-In VEH Debugger</strong> in <strong>07 SETTINGS -&gt; DEBUGGER (VEH)</strong>.</li>
+                <li>Run <code class="bt-inline-code">Native\ByteToolsVEH\build_veh.bat</code> to build <code class="bt-inline-code">ByteToolsVeh64.dll</code> and <code class="bt-inline-code">ByteToolsVeh32.dll</code>.</li>
+                <li>Place both DLLs next to <code class="bt-inline-code">ByteTools.exe</code> (or inside a <code class="bt-inline-code">Native\</code> subfolder beside it), then enable the VEH debugger under <strong>Settings &gt; Debugger (VEH)</strong>.</li>
               </ol>
+              <p class="text-xs text-btTextDim">Upgrading from v1.0? Rebuild both DLLs because <code class="bt-inline-code">veh_agent.cpp</code> was rewritten in v2.0 for thread-safe ring buffering, overlapped pipe I/O, and safe unloading.</p>
             </div>
           </div>
         </div>
       </section>
 
-      
-      
-      
-      <div class="pt-2">
-        <div class="flex items-center gap-3 mb-4">
-          <span class="font-mono text-xs font-bold uppercase tracking-wider text-btRed">Module Reference</span>
-          <div class="h-px flex-1 bg-btLine"></div>
-          <span class="font-mono text-[11px] text-btTextDim">MODDING & REVERSING TOOLS</span>
-        </div>
+      <!-- Core Tools Divider -->
+      <div class="pt-2 flex items-center gap-3">
+        <span class="text-xs font-semibold text-btTextSub">Core Tools</span>
+        <div class="h-px flex-1 bg-btLine"></div>
       </div>
 
-      
-      <section id="dissector" class="scroll-anchor" data-search-title="03 Dissector Raw Struct Spy & UE Object Tree">
-        <div class="bt-card rounded-lg overflow-hidden">
-          <div class="bt-card-header px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-mono text-xs font-bold tracking-wide text-btText">03 DISSECTOR (RAW STRUCT SPY & UE OBJECT TREE)</h2>
-            <span class="font-mono text-[10px] text-btTextSub">C++/C# EXPORT | ZERO-INJECTION UE4/UE5 REFLECTION</span>
-          </div>
-          <div class="p-5 space-y-6 text-sm text-btTextSub">
-            <p>
-              <strong>03 DISSECTOR</strong> has two mode buttons at the top bar: <strong class="text-btText">RAW STRUCT SPY</strong> and <strong class="text-btText">UE OBJECT TREE</strong>.
-            </p>
-
-            
-            <div class="space-y-3">
-              <h3 class="text-btText font-bold text-base flex items-center gap-2">
-                <span class="font-mono text-xs px-2 py-0.5 rounded bg-btRedTint border border-btRed text-btText">MODE 1</span>
-                Raw Struct Spy, 2nd Struct Compare & C++/C# Export
-              </h3>
-              <p>
-                Games usually pack related fields next to each other in the same struct (health, max health, stamina, level, team ID, movement flags). Inspect any hex address or anchor expression (<code class="bt-inline-code">[GEngine]</code>, <code class="bt-inline-code">[UE:Pawn]</code>, <code class="bt-inline-code">[CAVE:base]</code>) with sizes <code class="bt-inline-code">0x200</code> (512 B), <code class="bt-inline-code">0x400</code> (1 KB), <code class="bt-inline-code">0x800</code> (2 KB), or <code class="bt-inline-code">0x1000</code> (4 KB).
-              </p>
-              <ul class="list-disc list-inside space-y-1.5">
-                <li><strong>4-Byte Stride Grid Columns:</strong> <code class="bt-inline-code">OFFSET</code>, <code class="bt-inline-code">ADDRESS</code>, <code class="bt-inline-code">HEX BYTES</code>, <code class="bt-inline-code">INT32</code>, <code class="bt-inline-code">FLOAT</code>, <code class="bt-inline-code">DOUBLE</code>, <code class="bt-inline-code">POINTER / STRING</code>, <code class="bt-inline-code">2ND STRUCT (I32 / F32)</code>, <code class="bt-inline-code">CMP</code>, and <code class="bt-inline-code">HINT</code> (<code class="bt-inline-code">VTABLE</code>, <code class="bt-inline-code">OBJECT PTR</code>, <code class="bt-inline-code">MOD PTR</code>, <code class="bt-inline-code">UE5 ATTR PAIR</code>, <code class="bt-inline-code">ASCII</code>).</li>
-                <li><strong>Live Watch & Navigation:</strong> Changing offsets highlight in <span class="text-btAmber font-semibold">amber</span> live. Shift base addresses with <code class="bt-inline-code">-0x40</code> / <code class="bt-inline-code">+0x40</code>, double-click any pointer row (or click <strong>FOLLOW POINTER</strong>) to drill into child objects, and use <strong>BACK</strong> to return up the history stack.</li>
-                <li><strong>Quick Add to Table:</strong> Select any row and click <strong>ADD ROW AS FLOAT</strong>, <strong>ADD ROW AS INT32</strong>, or <strong>ADD ROW AS DOUBLE</strong>.</li>
-                <li><strong>Side-by-Side 2nd Struct Compare:</strong> Paste a second instance (like an enemy struct) into <strong>COMPARE 2ND</strong> and click <strong>COMPARE</strong>. Matching offsets highlight <span class="text-btEmerald font-semibold">green (SAME)</span> and differences highlight <span class="text-btAmber font-semibold">amber (DIFF)</span>. Flip <strong>DIFF ONLY</strong> to isolate identifying fields like <code class="bt-inline-code">TeamID</code> or <code class="bt-inline-code">IsPlayer</code>, then hit <strong>CLEAR CMP</strong> when done.</li>
-                <li><strong>1-Click C++ / C# Struct Export:</strong> Click <strong>COPY C++</strong> (<code class="bt-inline-code">uint8_t pad_...</code>) or <strong>COPY C#</strong> (<code class="bt-inline-code">[StructLayout(LayoutKind.Explicit)] unsafe struct</code>) to copy a padded, ready-to-compile struct. Any named Cheat Table entries inside the inspected range are merged in automatically with their exact names, types, and offsets.</li>
-              </ul>
-            </div>
-
-            
-            <div class="space-y-3 pt-4 border-t border-btLine">
-              <h3 class="text-btText font-bold text-base flex items-center gap-2">
-                <span class="font-mono text-xs px-2 py-0.5 rounded bg-btRedTint border border-btRed text-btText">MODE 2</span>
-                UE Object Tree (Zero-Injection Native C# UE4/UE5 Reflection)
-              </h3>
-              <p>
-                Reads <code class="bt-inline-code">FNamePool</code>, <code class="bt-inline-code">GObjects</code>, and <code class="bt-inline-code">UStruct</code> / <code class="bt-inline-code">FProperty</code> metadata directly from RAM without dropping a proxy DLL into the game folder.
-              </p>
-              <ul class="list-disc list-inside space-y-1.5">
-                <li><strong>Quick Roots:</strong> Click <strong>INIT / PROBE UE</strong> if reflection did not auto-initialize on attach, then click <code class="bt-inline-code">[GEngine]</code>, <code class="bt-inline-code">[GWorld]</code>, or <code class="bt-inline-code">[UE:Pawn]</code> (or type any hex address/expression and click <strong>OPEN TREE</strong>).</li>
-                <li><strong>Property Filter & GObjects Search:</strong> Use <strong>FIND / NEXT</strong> to jump to loaded property names (like <code class="bt-inline-code">bCanBeDamaged</code>, <code class="bt-inline-code">MaxWalkSpeed</code>, or <code class="bt-inline-code">AbilitySystemComponent</code>). Use the bottom search bar (<strong>FIND UOBJECT</strong> -&gt; dropdown -&gt; <strong>OPEN UOBJECT</strong>) to locate any live <code class="bt-inline-code">UObject</code> instance in <code class="bt-inline-code">GObjects</code>.</li>
-                <li><strong>Live Editing & Bitfields:</strong> Select any editable node, enter the new value (<code class="bt-inline-code">0</code> / <code class="bt-inline-code">1</code> for bools or a number), and click <strong>SET / FLIP</strong>. Writes are guard-page-safe and recorded in Undo History.</li>
-                <li><strong>Persistent Export:</strong> Click <strong>ADD POINTER CHAIN</strong> to save the exact <code class="bt-inline-code">BitIndex</code>, <code class="bt-inline-code">BitMask</code>, <code class="bt-inline-code">ReflectionPath</code>, and anchored pointer chain straight into <strong>02 CHEAT TABLE</strong>.</li>
-                <li><strong>Single-Class Header & Raw Spy:</strong> Click <strong>DUMP CLASS .H</strong> to copy and save the selected <code class="bt-inline-code">UObject</code> / <code class="bt-inline-code">UStruct</code> as a C++ header with inheritance, offsets, and bitfield notes, or click <strong>OPEN RAW SPY</strong> to jump straight to its raw memory view.</li>
-              </ul>
-              <div class="p-3 rounded bg-btAmberTint/60 border border-btAmber/50 text-xs text-btTextSub">
-                <strong class="text-btAmber">Important UE Note:</strong> Always edit your live spawned instance (usually ending in <code class="bt-inline-code">_C_2147...</code>), not the <code class="bt-inline-code">Default__...</code> Class Default Object (CDO).
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      
-      <section id="code-lab" class="scroll-anchor" data-search-title="04 Code Lab Live Code Inspector & Auto Assembler Studio">
-        <div class="bt-card rounded-lg overflow-hidden">
-          <div class="bt-card-header px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-mono text-xs font-bold tracking-wide text-btText">04 CODE LAB (LIVE CODE INSPECTOR & AUTO ASSEMBLER STUDIO)</h2>
-            <span class="font-mono text-[10px] text-btTextSub">ICED x86/x64 | NOP & CAVES | NATIVE .CT ASM</span>
-          </div>
-          <div class="p-5 space-y-5 text-sm text-btTextSub">
-            <p>
-              Live x86 and x64 debugger and script workbench powered by <code class="bt-inline-code">Iced</code>. Supports both 64-bit (<code class="bt-inline-code">x64</code>) and 32-bit (<code class="bt-inline-code">x86</code> WOW64) targets.
-            </p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="p-4 rounded bg-btInput border border-btLine space-y-2">
-                <h3 class="text-btText font-bold text-sm">Live Code Inspector</h3>
-                <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
-                  <li>Watch <strong>Writes Only</strong> or <strong>Reads & Writes</strong> for <code class="bt-inline-code">3-120 SEC</code> (hit <strong>STOP</strong> anytime to finish early).</li>
-                  <li>Displays live hit counts, <code class="bt-inline-code">Module+RVA</code>, Intel disassembly, raw bytes, and detected base register + offset.</li>
-                  <li><strong>Disassembly Context:</strong> Clicking any hit shows <strong>8 instructions before and 6 after</strong> the triggering line (<code class="bt-inline-code">&gt;&gt;</code>) plus a full CPU register snapshot (<code class="bt-inline-code">RAX..R15</code> or <code class="bt-inline-code">EAX..EDI</code>).</li>
-                </ul>
-              </div>
-              <div class="p-4 rounded bg-btInput border border-btLine space-y-2">
-                <h3 class="text-btText font-bold text-sm">1-Click Restorable Patching</h3>
-                <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
-                  <li><strong>NOP INSTRUCTION:</strong> Replaces the selected instruction with <code class="bt-inline-code">0x90</code> NOPs on both x86 and x64.</li>
-                  <li><strong>FORCE OVERRIDE CAVE:</strong> Injects a near-2GB x64 cave (relocating stolen bytes via <code class="bt-inline-code">Iced BlockEncoder</code>) that forces <code class="bt-inline-code">[BaseReg+Offset]</code> to your value.</li>
-                  <li><strong>INSPECT BASE STRUCT / SEND TO ROOT ANCHOR:</strong> Jump straight to <strong>03 DISSECTOR</strong> or copy a 16-byte AOB + register to <strong>05 PTR & AOB</strong>.</li>
-                  <li><strong>RESTORE PATCHES (N):</strong> Restores exact original bytes and frees every cave.</li>
-                </ul>
-              </div>
-            </div>
-            <div class="space-y-2">
-              <h3 class="text-btText font-bold text-sm">Auto Assembler Script Studio</h3>
-              <p>
-                Write, load, and run Cheat Engine-style <code class="bt-inline-code">[ENABLE]</code> / <code class="bt-inline-code">[DISABLE]</code> scripts natively on x86 and x64. Click <strong>AOB TEMPLATE</strong> to generate a ready-to-edit skeleton from the selected instruction, or <strong>LOAD SELECTED .CT</strong> to pull in a <code class="bt-inline-code">.CT</code>, <code class="bt-inline-code">.cea</code>, or <code class="bt-inline-code">.txt</code> script. <strong>ENABLE SCRIPT</strong> allocates near-2GB caves and assembles with <code class="bt-inline-code">Iced</code>; <strong>DISABLE SCRIPT</strong> restores exact original bytes and frees allocated caves. Scripts containing <code class="bt-inline-code">{$lua}</code> blocks are safely blocked with a clear message.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      
-      <section id="ptr-aob" class="scroll-anchor" data-search-title="05 PTR & AOB Pointer Climber, .BTPTR Pointermaps, Root Anchors & AOB">
-        <div class="bt-card rounded-lg overflow-hidden">
-          <div class="bt-card-header px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-mono text-xs font-bold tracking-wide text-btText">05 PTR & AOB (POINTER CLIMBER, .BTPTR MAPS, ROOT ANCHORS & AOB)</h2>
-            <span class="font-mono text-[10px] text-btTextSub">MULTI-RESTART INTERSECTION | [CAVE:NAME]</span>
+      <!-- Easy Finder -->
+      <section id="easy-finder" class="scroll-anchor" data-search-title="Easy Finder Guided Scanner, Formulas, Smart Verify & Smart Bisect">
+        <div class="bt-card overflow-hidden">
+          <div class="bt-card-header px-4 py-2.5 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-btText">Easy Finder</h2>
           </div>
           <div class="p-5 space-y-4 text-sm text-btTextSub">
+            <p>
+              A guided scanner designed for finding stats quickly without guessing memory types, backed by uncapped disk snapshots and mirror filtering when values are hidden or obfuscated.
+            </p>
             <ul class="list-disc list-inside space-y-2">
-              <li><strong>Automatic Pointer Climber:</strong> Set depth (<code class="bt-inline-code">1-8 LVL</code>) and max offset (<code class="bt-inline-code">256-32768 B</code>), click <strong>CLIMB POINTERS</strong>, and click <strong>BIND TO STAT</strong> to attach chains to the selected Cheat Table entry.</li>
-              <li><strong>Multi-Restart <code class="bt-inline-code">.btptr</code> Pointermaps:</strong> Click <strong>SAVE .BTPTR MAP</strong> to save Run 1 candidate chains to <code class="bt-inline-code">%LocalAppData%\ByteTools\Pointermaps\</code>. Restart the target, paste the new address, and click <strong>COMPARE .BTPTR MAP</strong> to keep only chains that still resolve. When detached, <strong>COMPARE .BTPTR MAP</strong> lets you pick two <code class="bt-inline-code">.btptr</code> files for offline intersection.</li>
-              <li><strong>Custom Root Anchor Caves:</strong> When no static pointer path exists, enter an anchor name (like <code class="bt-inline-code">base</code>), an AOB pattern, and the register (<code class="bt-inline-code">RCX..R15</code>), then click <strong>INSTALL ROOT ANCHOR</strong>. This exposes <code class="bt-inline-code">[CAVE:base]</code> to the Pointer Climber and Dissector. Click <strong>CLEAR CAVES</strong> to restore original bytes and free all custom caves.</li>
-              <li><strong>AOB Signature Scanner:</strong> Pick a single module or <code class="bt-inline-code">[ALL MEMORY]</code>, enter a hex pattern with <code class="bt-inline-code">??</code> wildcards, and click <strong>SCAN AOB</strong>. Use <strong>CAPTURE STAT</strong> to grab a 16-byte signature from the selected Cheat Table stat, or <strong>ADD TO STATS</strong> to send matched addresses to your table.</li>
+              <li><strong>One-click presets:</strong> <strong>Exact Number</strong>, <strong>Unknown Value</strong>, <strong>Currency / Ammo (Int32)</strong>, <strong>Float / Timer (Float)</strong>, and <strong>Quick Decreased</strong>.</li>
+              <li><strong>Auto type vs. manual types:</strong> <strong>Auto type (Easy)</strong> scans <code class="bt-inline-code">Int32</code>, <code class="bt-inline-code">ScaledInt32x100</code>, <code class="bt-inline-code">ScaledInt32x1000</code>, <code class="bt-inline-code">Float</code>, and <code class="bt-inline-code">Double</code> at the same time. Turning it off adds <code class="bt-inline-code">Int16</code>, <code class="bt-inline-code">Int64</code>, and <code class="bt-inline-code">Byte</code>.</li>
+              <li><strong>Formula bar:</strong> Supports <code class="bt-inline-code">None (Standard)</code>, <code class="bt-inline-code">Scaled x10 / x100 / x1000 (I32)</code>, <code class="bt-inline-code">Big-Endian I32</code>, <code class="bt-inline-code">Big-Endian F32</code>, <code class="bt-inline-code">Linear (A*v + B)</code>, and <code class="bt-inline-code">XOR Constant (Hex)</code>.</li>
+              <li><strong>Uncapped disk snapshots:</strong> <strong>Unknown Initial</strong> scans stream full RAM snapshots to <code class="bt-inline-code">%TEMP%\ByteToolsScans\</code> (<code class="bt-inline-code">.bvsnap</code>) for bars with no numbers or XOR-encoded values.</li>
+              <li><strong>3. Smart Verify:</strong> Flags animated HUD jitter, spots adjacent UE5 <code class="bt-inline-code">BaseValue</code> / <code class="bt-inline-code">CurrentValue</code> pairs, and runs causal mirror clustering to separate the real source from linked mirrors and display fakes. Click <strong>Hide Fakes</strong> to clear flagged rows.</li>
+              <li><strong>4. Smart Bisect:</strong> Interactive binary search across <code class="bt-inline-code">2-500</code> deduplicated, non-overlapping candidates using <strong>Yes, Changed</strong>, <strong>No Change</strong>, <strong>Undo</strong>, and <strong>Cancel</strong>. Narrows 500 hits to 1 address in about 9 clicks and uses compare-before-restore so it does not overwrite values the game already changed.</li>
+              <li><strong>Symbol Find &amp; context menu:</strong> Searches loaded UE and Unity runtime metadata by name. Right-click any hit (multi-select supported) for <em>Add to Cheat Table</em>, <em>Add &amp; Change Value</em>, <em>Test Nudge (-1)</em>, <em>Find Writer</em>, <em>Inspect Struct</em>, <em>Find Owning Unity Object</em> (also resolves owning UE objects), <em>Browse Memory Region</em>, <em>Copy Address(es)</em>, <em>Select All</em>, or <em>Hide Fakes</em>.</li>
             </ul>
           </div>
         </div>
       </section>
 
-      
-      <section id="dumper" class="scroll-anchor" data-search-title="06 Dumper PE Module, Strings, UE SDK .H & .USMAP">
-        <div class="bt-card rounded-lg overflow-hidden">
-          <div class="bt-card-header px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-mono text-xs font-bold tracking-wide text-btText">06 DUMPER (PE MODULE, STRINGS, UE SDK .H & .USMAP)</h2>
-            <span class="font-mono text-[10px] text-btTextSub">GHIDRA / IDA / X64DBG / FMODEL / UASSETGUI</span>
-          </div>
-          <div class="p-5 space-y-4 text-sm text-btTextSub">
-            <p>External dumping tools for static analysis and Unreal asset tooling with zero DLL injection.</p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
-              <div class="p-3.5 rounded bg-btInput border border-btLine space-y-1">
-                <div class="font-mono font-bold text-btText">DUMP PE MODULE</div>
-                <p>Reads the main <code class="bt-inline-code">.exe</code> or any loaded <code class="bt-inline-code">.dll</code> page-by-page (zero-filling guard/unreadable pages instead of aborting). Toggle <strong>Fix PE section layout</strong> (Ghidra / x64dbg / IDA) and <strong>Rebase ImageBase to runtime base</strong>.</p>
-              </div>
-              <div class="p-3.5 rounded bg-btInput border border-btLine space-y-1">
-                <div class="font-mono font-bold text-btText">DUMP UE SDK (.H) & DUMP .USMAP</div>
-                <p>Walks <code class="bt-inline-code">GObjects</code> externally to write <code class="bt-inline-code">SDK_Globals.h</code>, <code class="bt-inline-code">SDK_Structs.h</code>, and <code class="bt-inline-code">SDK_Classes.h</code>, or exports a <code class="bt-inline-code">.usmap</code> mapping file directly from RAM for FModel and UAssetGUI.</p>
-              </div>
-              <div class="p-3.5 rounded bg-btInput border border-btLine space-y-1">
-                <div class="font-mono font-bold text-btText">DUMP ENGINE REPORT</div>
-                <p>Exports a <code class="bt-inline-code">.txt</code> summary with executable SHA-256 prefix, detected engine, UE <code class="bt-inline-code">GNames</code> / <code class="bt-inline-code">GObjects</code> RVAs, live UE anchors, memory totals, and the full module base/size table.</p>
-              </div>
-              <div class="p-3.5 rounded bg-btInput border border-btLine space-y-1">
-                <div class="font-mono font-bold text-btText">DUMP STRINGS & DUMP RAW .BIN</div>
-                <p>Extracts ASCII and optional <strong>UTF-16LE (Unreal FString)</strong> strings with min length (<code class="bt-inline-code">3-32 CHR</code>) and keyword filter, or dumps a raw <code class="bt-inline-code">.bin</code> slice (<code class="bt-inline-code">4-65536 KB</code>) from any hex address. Click <strong>OPEN DUMPS DIR</strong> to open your output folder.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      
-      <div class="pt-2">
-        <div class="flex items-center gap-3 mb-4">
-          <span class="font-mono text-xs font-bold uppercase tracking-wider text-btRed">Module Reference</span>
-          <div class="h-px flex-1 bg-btLine"></div>
-          <span class="font-mono text-[11px] text-btTextDim">SCANNING, TABLES, OVERLAY & SETTINGS</span>
-        </div>
-      </div>
-
-      
-      <section id="easy-finder" class="scroll-anchor" data-search-title="01 Easy Finder Guided Scanner, Formulas, Smart Verify & Smart Bisect">
-        <div class="bt-card rounded-lg overflow-hidden">
-          <div class="bt-card-header px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-mono text-xs font-bold tracking-wide text-btText">01 EASY FINDER (GUIDED SCANNER, FORMULAS, SMART VERIFY & BISECT)</h2>
-            <span class="font-mono text-[10px] text-btTextSub">MULTI-TYPE | .BVSNAP DISK SNAPSHOTS</span>
-          </div>
-          <div class="p-5 space-y-4 text-sm text-btTextSub">
-            <ul class="list-disc list-inside space-y-2">
-              <li><strong>One-Click Presets:</strong> <code class="bt-inline-code">EXACT NUMBER</code>, <code class="bt-inline-code">GAME VALUE (UNKNOWN)</code>, <code class="bt-inline-code">CURRENCY / AMMO (I32)</code>, <code class="bt-inline-code">FLOAT / TIMER (F32)</code>, and <code class="bt-inline-code">QUICK DECREASED</code>.</li>
-              <li><strong>Auto Type (Easy) vs. Manual Types:</strong> Auto Type scans <code class="bt-inline-code">Int32</code>, <code class="bt-inline-code">ScaledInt32x100</code>, <code class="bt-inline-code">ScaledInt32x1000</code>, <code class="bt-inline-code">Float</code>, and <code class="bt-inline-code">Double</code> simultaneously. Manual mode adds <code class="bt-inline-code">Int16</code>, <code class="bt-inline-code">Int64</code>, and <code class="bt-inline-code">Byte</code>.</li>
-              <li><strong>Custom Formula Bar:</strong> Supports <code class="bt-inline-code">None (Standard)</code>, <code class="bt-inline-code">Scaled x10 / x100 / x1000 (I32)</code>, <code class="bt-inline-code">Big-Endian I32</code>, <code class="bt-inline-code">Big-Endian F32</code>, <code class="bt-inline-code">Linear (A*v + B)</code>, and <code class="bt-inline-code">XOR Constant (Hex)</code>.</li>
-              <li><strong>Uncapped Disk Snapshots:</strong> Unknown Initial scans stream full RAM snapshots to <code class="bt-inline-code">%TEMP%\ByteToolsScans\</code> (<code class="bt-inline-code">.bvsnap</code>) for bars with no visible numbers or obfuscated/XOR-encoded values.</li>
-              <li><strong>3. SMART VERIFY:</strong> Runs jitter checks (<code class="bt-inline-code">JITTER HUD</code>), detects adjacent UE5 <code class="bt-inline-code">BaseValue</code> / <code class="bt-inline-code">CurrentValue</code> pairs (<code class="bt-inline-code">UE5 ATTR PAIR</code>), and runs causal mirror clustering to separate the <code class="bt-inline-code">REAL SOURCE</code> from linked <code class="bt-inline-code">MIRROR</code> and <code class="bt-inline-code">HUD FAKE</code> rows. Hit <strong>HIDE FAKES</strong> to clear flagged rows.</li>
-              <li><strong>4. SMART BISECT:</strong> Interactive binary search across <code class="bt-inline-code">2-500</code> candidates using <strong>YES, IT CHANGED</strong>, <strong>NO CHANGE</strong>, <strong>UNDO</strong>, and <strong>CANCEL</strong>. Drops 500 hits to 1 exact address in about 9 clicks with automatic byte backup and restore.</li>
-              <li><strong>ENGINE SYMBOL FIND & Right-Click Menu:</strong> Searches loaded runtime metadata (<code class="bt-inline-code">UProperty</code>, <code class="bt-inline-code">MonoField</code>, <code class="bt-inline-code">Il2CppField</code>). Right-click any row (multi-select supported) for <em>Add to Cheat Table</em>, <em>Add &amp; Change Value</em>, <em>Test Nudge (-1)</em>, <em>Find Writer / Trace</em>, <em>Inspect Struct</em>, <em>Copy Addresses</em>, <em>Select All</em>, or <em>Hide Fakes</em>.</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      
-      <section id="cheat-table" class="scroll-anchor" data-search-title="02 Cheat Table, .BTT/.CT Support & Borderless Overlay">
-        <div class="bt-card rounded-lg overflow-hidden">
-          <div class="bt-card-header px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-mono text-xs font-bold tracking-wide text-btText">02 CHEAT TABLE, .BTT / .CT SUPPORT & BORDERLESS OVERLAY</h2>
-            <span class="font-mono text-[10px] text-btTextSub">WATCHDOG | BITFIELDS | GLOBAL HOTKEYS</span>
+      <!-- Cheat Table & Overlay -->
+      <section id="cheat-table" class="scroll-anchor" data-search-title="Cheat Table, .btt/.ct Imports, Overlay & Hotkeys">
+        <div class="bt-card overflow-hidden">
+          <div class="bt-card-header px-4 py-2.5 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-btText">Cheat Table &amp; Overlay</h2>
           </div>
           <div class="p-5 space-y-5 text-sm text-btTextSub">
             <ul class="list-disc list-inside space-y-2">
-              <li><strong>Live Editing & Freeze Watchdog:</strong> Use <strong>SET VALUE</strong>, <strong>TOGGLE FREEZE</strong> (15-1000 ms watchdog with <strong>Safe Freeze</strong> bounds protection and exact read-modify-write UE bitfield freezing), <strong>UNDO WRITE</strong>, <strong>RESTORE ALL</strong>, and the <strong>GROUP</strong> filter.</li>
-              <li><strong>Per-Stat Hotkeys:</strong> Bind any stat or <code class="bt-inline-code">.CT</code> script to <code class="bt-inline-code">Toggle Freeze</code>, <code class="bt-inline-code">Set Value</code>, or <code class="bt-inline-code">Add Step (+N)</code> and click <strong>SAVE INFO/KEY</strong>.</li>
-              <li><strong>Persistence:</strong> <strong>AUTO PERSIST</strong> climbs active UE/cave anchors first (zero debugger attach) or falls back to a <code class="bt-inline-code">DR0</code> / <code class="bt-inline-code">PAGE_GUARD</code> write breakpoint + <code class="bt-inline-code">Iced</code> inline code cave. Use <strong>HEAL ALL</strong> after reloads and <strong>MAKE ALL PORTABLE</strong> to batch-climb dynamic entries with live ETA.</li>
-              <li><strong>Shareable <code class="bt-inline-code">.btt</code> & Cheat Engine <code class="bt-inline-code">.CT</code> Support:</strong> Exporting <code class="bt-inline-code">.btt</code> scrubs volatile runtime addresses and active freezes (with an option to export portable-only entries). Full Cheat Engine v45 XML <code class="bt-inline-code">.CT</code> import/export automatically converts CE bottom-to-top pointer offsets to outer-to-inner order and toggles pure-ASM <code class="bt-inline-code">&lt;AssemblerScript&gt;</code> entries natively.</li>
+              <li><strong>Live editing &amp; freeze watchdog:</strong> Use <strong>Set Value</strong>, <strong>Toggle Freeze</strong> (15-1000 ms watchdog with <strong>Safe Freeze</strong> bounds checks on both live and target frozen values), <strong>Undo</strong>, <strong>Restore All</strong>, and the group filter dropdown. Bitfield undo/restore performs a masked bit write instead of overwriting all 8 bits.</li>
+              <li><strong>Per-stat hotkeys:</strong> Click the hotkey box (right-click to clear), bind any stat or <code class="bt-inline-code">.ct</code> script to <code class="bt-inline-code">Toggle Freeze</code>, <code class="bt-inline-code">Set Value</code>, or <code class="bt-inline-code">Add Step (+N)</code>, and click <strong>Save Info</strong>.</li>
+              <li><strong>Persistence &amp; self-healing:</strong> <strong>Auto Persist</strong> climbs active UE, Unity, or cave anchors first (no debugger attach), or falls back to a <code class="bt-inline-code">DR0</code> / <code class="bt-inline-code">PAGE_GUARD</code> write breakpoint and inline <code class="bt-inline-code">Iced</code> code cave. Saved <code class="bt-inline-code">[UE:...]</code> and <code class="bt-inline-code">[UNITY:...]</code> reflection paths re-resolve automatically when offsets shift. Use <strong>Heal All</strong> after reloads and <strong>Make Portable</strong> to batch-climb dynamic entries with live progress and ETA.</li>
+              <li><strong>Safe attach behavior:</strong> On attach, ByteTools always zeroes saved runtime addresses and unfreezes non-portable dynamic entries so stale ASLR/heap addresses are never written to.</li>
+              <li><strong>Shareable <code class="bt-inline-code">.btt</code> &amp; Cheat Engine <code class="bt-inline-code">.ct</code> tables:</strong> <strong>Export .btt</strong> scrubs runtime addresses and active freezes automatically. Full Cheat Engine v45 XML <code class="bt-inline-code">.ct</code> import/export converts CE bottom-to-top pointer offsets to outer-to-inner order and toggles pure-ASM <code class="bt-inline-code">&lt;AssemblerScript&gt;</code> entries natively.</li>
             </ul>
 
-            
+            <div class="p-3.5 rounded-md bg-btInput border border-btLine text-xs sm:text-sm space-y-1">
+              <div class="font-semibold text-btText">Import safety (v2.0)</div>
+              <p>Imported <code class="bt-inline-code">.btt</code>, <code class="bt-inline-code">.ct</code>, and <code class="bt-inline-code">.json</code> tables are capped at 50 MB and parsed with XML DTD processing and external resolvers disabled. Imports clear saved addresses and freeze states, strip hotkeys from imported scripts until approved, and wait to save to the vault until you confirm. Imported Auto Assembler scripts show a preview and require manual approval before running; imported code hooks and root anchors prompt for approval before installing.</p>
+            </div>
+
             <div class="pt-4 border-t border-btLine space-y-3">
-              <h3 class="text-btText font-bold text-sm">Borderless In-Game Overlay & Default Global Scan Hotkeys</h3>
+              <h3 class="text-btText font-semibold text-sm">Borderless Overlay &amp; Default Global Hotkeys</h3>
               <p>
-                Attach to a Borderless Windowed game and press <span class="bt-kbd">Insert</span> to pop ByteTools <code class="bt-inline-code">TopMost</code> with a collapsible floating <strong>Opacity Bar</strong> (<code class="bt-inline-code">30%-100%</code>, auto-flips above the window near the bottom edge of your screen). Alt-tabbing to another app or detaching turns overlay mode off automatically and restores <code class="bt-inline-code">100%</code> opacity.
+                Attach to a Borderless Windowed game and press <span class="bt-kbd">Insert</span> to pop ByteTools <code class="bt-inline-code">TopMost</code> with a collapsible floating <strong>Opacity Bar</strong> (<code class="bt-inline-code">30%-100%</code>, auto-flips above the window near the bottom of your screen). Alt-tabbing to another app or detaching turns overlay mode off automatically and restores <code class="bt-inline-code">100%</code> opacity.
               </p>
               <div class="overflow-x-auto rounded-md border border-btLine">
                 <table class="w-full text-left border-collapse text-xs">
-                  <thead class="bg-btSurfaceElev font-mono text-btTextSub">
+                  <thead class="bg-btSurfaceTop text-btTextSub font-semibold">
                     <tr>
-                      <th class="px-3 py-2 border-b border-btLine">ACTION</th>
-                      <th class="px-3 py-2 border-b border-btLine">DEFAULT KEY</th>
-                      <th class="px-3 py-2 border-b border-btLine">WHAT IT DOES</th>
+                      <th class="px-3 py-2 border-b border-btLine">Action</th>
+                      <th class="px-3 py-2 border-b border-btLine">Default Key</th>
+                      <th class="px-3 py-2 border-b border-btLine">What It Does</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-btLine bg-btInput">
-                    <tr><td class="px-3 py-2 font-semibold text-btText">Overlay Toggle</td><td class="px-3 py-2"><span class="bt-kbd">Insert</span></td><td class="px-3 py-2">Pops ByteTools over your borderless game with the floating opacity bar</td></tr>
-                    <tr><td class="px-3 py-2 font-semibold text-btText">Unknown Initial Scan</td><td class="px-3 py-2"><span class="bt-kbd">Ctrl+Num0</span></td><td class="px-3 py-2">Streams a full uncapped RAM snapshot to disk</td></tr>
-                    <tr><td class="px-3 py-2 font-semibold text-btText">Increased Value</td><td class="px-3 py-2"><span class="bt-kbd">Ctrl+Num+</span></td><td class="px-3 py-2">Filters for values that went up since the last pass</td></tr>
-                    <tr><td class="px-3 py-2 font-semibold text-btText">Decreased Value</td><td class="px-3 py-2"><span class="bt-kbd">Ctrl+Num-</span></td><td class="px-3 py-2">Filters for values that went down since the last pass</td></tr>
-                    <tr><td class="px-3 py-2 font-semibold text-btText">Changed Value</td><td class="px-3 py-2"><span class="bt-kbd">Ctrl+Num*</span></td><td class="px-3 py-2">Filters for any value that changed (great for XOR-encoded values)</td></tr>
-                    <tr><td class="px-3 py-2 font-semibold text-btText">Unchanged Value</td><td class="px-3 py-2"><span class="bt-kbd">Ctrl+Num/</span></td><td class="px-3 py-2">Drops constantly ticking values while your target stat sits still</td></tr>
-                    <tr><td class="px-3 py-2 font-semibold text-btText">Reset Scan</td><td class="px-3 py-2"><span class="bt-kbd">Ctrl+Delete</span></td><td class="px-3 py-2">Clears the current scan so you can start fresh</td></tr>
+                    <tr><td class="px-3 py-2 font-medium text-btText">Overlay Toggle</td><td class="px-3 py-2"><span class="bt-kbd">Insert</span></td><td class="px-3 py-2">Pops ByteTools over your borderless game with the floating opacity bar</td></tr>
+                    <tr class="bg-btRowAlt"><td class="px-3 py-2 font-medium text-btText">Unknown Init</td><td class="px-3 py-2"><span class="bt-kbd">Ctrl+Num0</span></td><td class="px-3 py-2">Streams a full uncapped RAM snapshot to disk</td></tr>
+                    <tr><td class="px-3 py-2 font-medium text-btText">Increased</td><td class="px-3 py-2"><span class="bt-kbd">Ctrl+Num+</span></td><td class="px-3 py-2">Filters for values that went up since the last pass</td></tr>
+                    <tr class="bg-btRowAlt"><td class="px-3 py-2 font-medium text-btText">Decreased</td><td class="px-3 py-2"><span class="bt-kbd">Ctrl+Num-</span></td><td class="px-3 py-2">Filters for values that went down since the last pass</td></tr>
+                    <tr><td class="px-3 py-2 font-medium text-btText">Changed Value</td><td class="px-3 py-2"><span class="bt-kbd">Ctrl+Num*</span></td><td class="px-3 py-2">Filters for any value that changed (useful for XOR-encoded values)</td></tr>
+                    <tr class="bg-btRowAlt"><td class="px-3 py-2 font-medium text-btText">Unchanged</td><td class="px-3 py-2"><span class="bt-kbd">Ctrl+Num/</span></td><td class="px-3 py-2">Drops constantly ticking values while your target stat sits still</td></tr>
+                    <tr><td class="px-3 py-2 font-medium text-btText">Reset Scan</td><td class="px-3 py-2"><span class="bt-kbd">Ctrl+Delete</span></td><td class="px-3 py-2">Clears the current scan so you can start fresh</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -727,101 +553,321 @@ dotnet build "ByteTools Modding Engine.csproj" -c Release -r win-x64</code></pre
         </div>
       </section>
 
-      
-      <section id="settings" class="scroll-anchor" data-search-title="07 Settings & Saved Profile Vault">
-        <div class="bt-card rounded-lg overflow-hidden">
-          <div class="bt-card-header px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-mono text-xs font-bold tracking-wide text-btText">07 SETTINGS & SAVED PROFILE VAULT</h2>
-            <span class="font-mono text-[10px] text-btTextSub">4 TABS | PINNED SAVE & UPDATES</span>
+      <!-- Pro Mode Divider -->
+      <div class="pt-2 flex items-center gap-3">
+        <span class="text-xs font-semibold text-btTextSub">Pro Mode Tools</span>
+        <div class="h-px flex-1 bg-btLine"></div>
+      </div>
+
+      <!-- Dissector -->
+      <section id="dissector" class="scroll-anchor" data-search-title="Dissector Raw Struct Spy, UE Object Tree & Unity Object Tree">
+        <div class="bt-card overflow-hidden">
+          <div class="bt-card-header px-4 py-2.5 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-btText">Dissector</h2>
+          </div>
+          <div class="p-5 space-y-6 text-sm text-btTextSub">
+            <p>
+              <strong>Dissector</strong> has three mode tabs across the top: <strong class="text-btText">Raw Struct Spy</strong>, <strong class="text-btText">UE Object Tree</strong>, and <strong class="text-btText">Unity Object Tree</strong>. All three run externally with zero DLL injection.
+            </p>
+
+            <!-- Raw Struct Spy -->
+            <div class="space-y-3">
+              <h3 class="text-btText font-semibold text-base">Raw Struct Spy</h3>
+              <p>
+                Games usually pack related fields next to each other in memory (health, max health, stamina, level, team ID, movement flags). Inspect any hex address or anchor expression (<code class="bt-inline-code">[GEngine]</code>, <code class="bt-inline-code">[UE:Pawn]</code>, <code class="bt-inline-code">[CAVE:base]</code>) with sizes <code class="bt-inline-code">0x200</code> (512 B), <code class="bt-inline-code">0x400</code> (1 KB), <code class="bt-inline-code">0x800</code> (2 KB), or <code class="bt-inline-code">0x1000</code> (4 KB).
+              </p>
+              <ul class="list-disc list-inside space-y-1.5">
+                <li><strong>4-byte stride columns:</strong> Offset, Address, Hex Bytes, Int32, Float, Double, Pointer / String, 2nd Struct, Diff, and Hint (<code class="bt-inline-code">VTABLE</code>, <code class="bt-inline-code">OBJECT PTR</code>, <code class="bt-inline-code">MOD PTR</code>, <code class="bt-inline-code">UE5 ATTR PAIR</code>, <code class="bt-inline-code">ASCII</code>).</li>
+                <li><strong>Live watch &amp; navigation:</strong> Changing offsets highlight in <span class="text-btAmber font-medium">amber</span> live. Shift the base by <code class="bt-inline-code">-0x40</code> / <code class="bt-inline-code">+0x40</code>, double-click any pointer row (or click <strong>Follow Pointer</strong>) to drill down, and use <strong>Back</strong> to return.</li>
+                <li><strong>Quick add to table:</strong> Select any row and click <strong>Add as Float</strong>, <strong>Add as Int32</strong>, or <strong>Add as Double</strong>.</li>
+                <li><strong>2nd struct compare:</strong> Paste a second instance (like an enemy struct) into <strong>Compare 2nd</strong> and click <strong>Compare</strong>. Matching offsets highlight <span class="text-btEmerald font-medium">green</span> and diffs highlight <span class="text-btAmber font-medium">amber</span>. Toggle <strong>Diffs only</strong> to isolate fields like <code class="bt-inline-code">TeamID</code> or <code class="bt-inline-code">IsPlayer</code>, then click <strong>Clear</strong>.</li>
+                <li><strong>C++ / C# struct export:</strong> Click <strong>Copy C++</strong> or <strong>Copy C#</strong> (<code class="bt-inline-code">[StructLayout(LayoutKind.Explicit)] unsafe struct</code>) to copy a padded, ready-to-compile struct. Any named Cheat Table entries inside that address range are pulled in automatically with their exact names, types, and offsets.</li>
+              </ul>
+            </div>
+
+            <!-- UE Object Tree -->
+            <div class="space-y-3 pt-4 border-t border-btLine">
+              <h3 class="text-btText font-semibold text-base">UE Object Tree (UE4 / UE5)</h3>
+              <p>
+                Reads <code class="bt-inline-code">FNamePool</code>, <code class="bt-inline-code">GObjects</code>, and <code class="bt-inline-code">UStruct</code> / <code class="bt-inline-code">FProperty</code> metadata directly from RAM.
+              </p>
+              <ul class="list-disc list-inside space-y-1.5">
+                <li><strong>Quick roots:</strong> Click <strong>Probe UE</strong> if reflection did not auto-initialize on attach, then click <code class="bt-inline-code">[GEngine]</code>, <code class="bt-inline-code">[GWorld]</code>, or <code class="bt-inline-code">[UE:Pawn]</code> (or enter any expression and click <strong>Open Tree</strong>).</li>
+                <li><strong>Filter &amp; search:</strong> Use <strong>Find / Next</strong> to jump through loaded properties (like <code class="bt-inline-code">bCanBeDamaged</code>, <code class="bt-inline-code">MaxWalkSpeed</code>, or <code class="bt-inline-code">AbilitySystemComponent</code>). Use <strong>Find UObject</strong> &gt; dropdown &gt; <strong>Open UObject</strong> to find any live instance in <code class="bt-inline-code">GObjects</code>.</li>
+                <li><strong>Live editing &amp; bitfields:</strong> Select an editable node, enter a value (<code class="bt-inline-code">0</code> / <code class="bt-inline-code">1</code> for bools or a number), and click <strong>Set / Flip</strong> (or double-click a packed bool bit). Writes are guard-page-safe and recorded in undo history with masked bitfield rollback.</li>
+                <li><strong>Persistent export:</strong> Click <strong>Add Chain</strong> to save the <code class="bt-inline-code">BitIndex</code>, <code class="bt-inline-code">BitMask</code>, self-healing <code class="bt-inline-code">[UE:...]</code> reflection path, and pointer chain straight to <strong>Cheat Table</strong>.</li>
+                <li><strong>Single-class dump &amp; raw view:</strong> Click <strong>Dump .h</strong> to copy and save the selected class/struct header, or <strong>Raw Spy</strong> to open its raw memory view.</li>
+              </ul>
+              <div class="p-3 rounded bg-btAmberTint/60 border border-btAmber/30 text-xs text-btTextSub">
+                <strong class="text-btAmber">UE note:</strong> Always edit your live spawned instance (usually ending in <code class="bt-inline-code">_C_2147...</code>), not the <code class="bt-inline-code">Default__...</code> Class Default Object (CDO).
+              </div>
+            </div>
+
+            <!-- Unity Object Tree -->
+            <div class="space-y-3 pt-4 border-t border-btLine">
+              <div class="flex items-center gap-2">
+                <h3 class="text-btText font-semibold text-base">Unity Object Tree (Mono &amp; IL2CPP)</h3>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-btRedTint border border-btRed/30 text-btText font-medium">New in v2.0</span>
+              </div>
+              <p>
+                External reflection for both Mono and IL2CPP Unity games. Probes runtime metadata and scans the live GC heap with zero DLL injection.
+              </p>
+              <ul class="list-disc list-inside space-y-1.5">
+                <li><strong>Quick buttons:</strong> Click <strong>Probe Unity</strong> if reflection is on standby, then use <strong>Singletons</strong>, <strong>Live Objects</strong>, or enter a Unity anchor (such as <code class="bt-inline-code">[UNITY:Singleton:...]</code>, <code class="bt-inline-code">[UNITY:GO:...]</code>, or <code class="bt-inline-code">[UNITY:Static:...]</code>) and click <strong>Open Tree</strong>.</li>
+                <li><strong>5 search scopes:</strong> Filter across <strong>Live Objects</strong> (GC heap instances), <strong>Live Fields</strong> (stat/field name search across live objects), <strong>Singletons</strong>, <strong>Scene GOM</strong> (GameObjectManager), and <strong>Classes (Static)</strong>.</li>
+                <li><strong>Hierarchy &amp; live editing:</strong> Expand classes, structs, arrays, <code class="bt-inline-code">List&lt;T&gt;</code>, and <code class="bt-inline-code">Dictionary&lt;K, V&gt;</code>. Double-click a bool to flip it or use <strong>Set / Flip</strong> (with undo history). Destroyed Unity objects are flagged as <code class="bt-inline-code">[DESTROYED]</code>, and auto-property backing fields (<code class="bt-inline-code">&lt;Name&gt;k__BackingField</code>) are formatted cleanly.</li>
+                <li><strong>Find owning object from any address:</strong> Right-click a scan hit in <strong>Easy Finder</strong> or a row in <strong>Cheat Table</strong> and pick <strong>Find Owning Unity Object</strong> to jump straight to the owning managed object and highlight the matching field.</li>
+                <li><strong>Save &amp; dump:</strong> Click <strong>Add Chain</strong> to save a field with its pointer chain and self-healing <code class="bt-inline-code">[UNITY:...]</code> reflection path, click <strong>Dump .cs</strong> to copy to clipboard and save as <code class="bt-inline-code">.cs</code> or <code class="bt-inline-code">.h</code>, or click <strong>Raw Spy</strong> to open it in Raw Struct Spy.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Code Lab -->
+      <section id="code-lab" class="scroll-anchor" data-search-title="Code Lab Live Code Inspector & Auto Assembler">
+        <div class="bt-card overflow-hidden">
+          <div class="bt-card-header px-4 py-2.5 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-btText">Code Lab</h2>
+          </div>
+          <div class="p-5 space-y-5 text-sm text-btTextSub">
+            <p>
+              Live x86 and x64 debugger and script workbench powered by <code class="bt-inline-code">Iced</code>. Supports both 64-bit (<code class="bt-inline-code">x64</code>) and 32-bit (<code class="bt-inline-code">x86</code> WOW64) targets.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded bg-btInput border border-btLine space-y-2">
+                <h3 class="text-btText font-semibold text-sm">Live Code Inspector</h3>
+                <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
+                  <li>Watch <strong>Writes Only</strong> or <strong>Reads &amp; Writes</strong> for <code class="bt-inline-code">3-120 SEC</code> (hit <strong>Stop</strong> anytime to finish early).</li>
+                  <li>Displays live hit counts, <code class="bt-inline-code">Module+RVA</code>, Intel disassembly, raw bytes, and detected base register + offset.</li>
+                  <li><strong>Disassembly Context:</strong> Clicking any hit shows <strong>8 instructions before and 6 after</strong> the triggering line (<code class="bt-inline-code">&gt;&gt;</code>) plus a full CPU register snapshot (<code class="bt-inline-code">RAX..R15</code> or <code class="bt-inline-code">EAX..EDI</code>).</li>
+                  <li>Double-click or right-click a hit and pick <strong>Show in Live Disassembler / Hex</strong> to jump straight into the pop-out Memory Viewer.</li>
+                </ul>
+              </div>
+              <div class="p-4 rounded bg-btInput border border-btLine space-y-2">
+                <h3 class="text-btText font-semibold text-sm">Restorable Patching</h3>
+                <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
+                  <li><strong>NOP Instruction:</strong> Replaces the selected instruction with <code class="bt-inline-code">0x90</code> NOPs on both x86 and x64.</li>
+                  <li><strong>Override Cave:</strong> Injects a near-2GB x64 cave (relocating stolen bytes with <code class="bt-inline-code">Iced BlockEncoder</code>) that forces <code class="bt-inline-code">[BaseReg+Offset]</code> to your value.</li>
+                  <li><strong>Inspect Base / Send to Anchor:</strong> Jump straight to <strong>Dissector</strong> or send a 16-byte AOB + register to <strong>Pointers &amp; AOB</strong>.</li>
+                  <li><strong>Restore Patches (N):</strong> Restores original bytes and safely frees every cave.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <h3 class="text-btText font-semibold text-sm">Auto Assembler Script</h3>
+              <p>
+                Write, load, and run Cheat Engine-style <code class="bt-inline-code">[ENABLE]</code> / <code class="bt-inline-code">[DISABLE]</code> scripts natively on x86 and x64. Click <strong>AOB Template</strong> to generate a skeleton from the selected hit, or <strong>Load Selected .ct</strong> to load a <code class="bt-inline-code">.ct</code>, <code class="bt-inline-code">.cea</code>, or <code class="bt-inline-code">.txt</code> script. <strong>Enable Script</strong> allocates near-2GB caves and assembles with <code class="bt-inline-code">Iced</code>; <strong>Disable Script</strong> restores exact original bytes and frees caves. Scripts containing <code class="bt-inline-code">{$lua}</code> blocks are blocked with a clear message.
+              </p>
+              <p class="text-xs text-btTextDim">
+                All patching engines (CodeCaveManager, LiveMemoryPatcher, and AutoAssemblerRunner) share a single <code class="bt-inline-code">[Start, End)</code> overlap registry, check suspended thread <code class="bt-inline-code">RIP</code>/<code class="bt-inline-code">EIP</code> before patching or freeing caves (quarantining busy caves instead of relying on blind sleeps), split capture caves into RX code + RW data pages, and refuse to steal bytes past unconditional/indirect branches when short of the minimum detour length.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Memory & Disassembly Viewer -->
+      <section id="memory-viewer" class="scroll-anchor" data-search-title="Live Memory & Disassembly Viewer Hex Editor">
+        <div class="bt-card overflow-hidden">
+          <div class="bt-card-header px-4 py-2.5 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-btText">Live Memory &amp; Disassembly Viewer</h2>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-btRedTint border border-btRed/30 text-btText font-medium">New in v2.0</span>
           </div>
           <div class="p-5 space-y-4 text-sm text-btTextSub">
             <p>
-              Settings are split across 4 tabs at the top with <strong>SAVE SETTINGS</strong> and <strong>CHECK UPDATES</strong> pinned on the right so changes across all tabs save together. The <strong>Saved Game Profiles & Tables Vault</strong> sits below with double-click loading, <strong>REFRESH</strong>, <strong>IMPORT .BTT / .CT</strong>, <strong>EXPORT .BTT / .CT</strong>, and <strong>DELETE SELECTED</strong>.
+              A pop-out split window pairing a live x86/x64 disassembler on top with a live hex editor on the bottom. Open it from the right-click menu via <strong>Browse Memory Region</strong> (Easy Finder or Cheat Table) or <strong>Show in Live Disassembler / Hex</strong> (Code Lab).
             </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+              <div class="p-4 rounded bg-btInput border border-btLine space-y-1.5">
+                <h3 class="text-btText font-semibold text-sm">Disassembly Pane (Top)</h3>
+                <ul class="list-disc list-inside space-y-1">
+                  <li>Jump to any hex address, <code class="bt-inline-code">module+offset</code>, or anchor expression (like <code class="bt-inline-code">[UE:Pawn]</code>).</li>
+                  <li>Navigate with <strong>Back</strong> history, <strong>Follow JMP/CALL</strong> (or double-click / <span class="bt-kbd">Enter</span>), mouse wheel, and <strong>Up</strong> / <strong>Down</strong> stepping.</li>
+                  <li>Inline patch selected instructions with raw hex bytes or assembly (auto-NOP padded to instruction boundaries), <strong>NOP</strong> (<span class="bt-kbd">Delete</span>), <strong>Revert Line</strong>, and <strong>Revert All</strong> (reverts in reverse order).</li>
+                  <li>Click <strong>View in Hex</strong> to sync the bottom pane to the selected instruction or RIP-relative data target.</li>
+                </ul>
+              </div>
+              <div class="p-4 rounded bg-btInput border border-btLine space-y-1.5">
+                <h3 class="text-btText font-semibold text-sm">Hex Viewer &amp; Data Inspector (Bottom)</h3>
+                <ul class="list-disc list-inside space-y-1">
+                  <li>Live 16-byte-per-row hex dump with ASCII column, refreshed automatically while visible.</li>
+                  <li>Recently changed bytes highlight in <span class="text-btAmber font-medium">amber</span>; unreadable/guarded bytes display as <code class="bt-inline-code">??</code>.</li>
+                  <li>Click any byte and type hex nibbles directly to edit live, with <span class="bt-kbd">Ctrl+Z</span> undo and <span class="bt-kbd">Ctrl+C</span> to copy the cursor address.</li>
+                  <li>Bottom inspector bar decodes the cursor position as <code class="bt-inline-code">U8</code>, <code class="bt-inline-code">I16</code>, <code class="bt-inline-code">I32</code>, <code class="bt-inline-code">F32</code>, <code class="bt-inline-code">F64</code>, and <code class="bt-inline-code">PTR</code>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="p-3 rounded bg-btAmberTint/60 border border-btAmber/30 text-xs text-btTextSub">
+              <strong class="text-btAmber">Executable page protection:</strong> Single-byte hex typing is blocked on executable pages so you cannot leave a half-written instruction behind while game threads are running. Use the inline disassembler patcher in the top pane instead (which routes through thread-safe patching).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pointers & AOB -->
+      <section id="ptr-aob" class="scroll-anchor" data-search-title="Pointers & AOB Pointer Climber, .btptr Pointermaps, Root Anchors">
+        <div class="bt-card overflow-hidden">
+          <div class="bt-card-header px-4 py-2.5 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-btText">Pointers &amp; AOB</h2>
+          </div>
+          <div class="p-5 space-y-4 text-sm text-btTextSub">
+            <ul class="list-disc list-inside space-y-2">
+              <li><strong>Pointer Climber:</strong> Set depth (<code class="bt-inline-code">1-8 LVL</code>) and max offset (<code class="bt-inline-code">256-32768 B</code>), click <strong>Climb Pointers</strong>, and click <strong>Bind to Stat</strong> to attach chains to the selected Cheat Table entry.</li>
+              <li><strong>Multi-restart <code class="bt-inline-code">.btptr</code> pointermaps:</strong> Click <strong>Save .btptr</strong> to save Run 1 chains to <code class="bt-inline-code">%LocalAppData%\ByteTools\Pointermaps\</code>. Restart the target, paste the new address, and click <strong>Compare .btptr</strong> to keep only chains that still resolve. When detached, <strong>Compare .btptr</strong> lets you compare two <code class="bt-inline-code">.btptr</code> files offline. (Map loads validate timestamps, stream-bounded capacities, and a 4 KB string cap.)</li>
+              <li><strong>Root Anchor Caves:</strong> When no static pointer path exists, enter an anchor name (like <code class="bt-inline-code">base</code>), an AOB pattern, and the register (<code class="bt-inline-code">RCX..R15</code>), then click <strong>Install Anchor</strong>. This exposes <code class="bt-inline-code">[CAVE:base]</code> to the Pointer Climber and Dissector. Click <strong>Clear Caves</strong> to restore original bytes and free all custom caves.</li>
+              <li><strong>AOB Signature Scanner:</strong> Pick a module or <code class="bt-inline-code">[ALL MEMORY]</code>, enter a hex pattern with <code class="bt-inline-code">??</code> wildcards, and click <strong>Scan AOB</strong>. Use <strong>Capture Stat</strong> to grab a 16-byte signature from the selected Cheat Table stat, or <strong>Add to Table</strong> to send matched addresses to your table.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dumper -->
+      <section id="dumper" class="scroll-anchor" data-search-title="Dumper PE Module, Strings, UE SDK .h, .usmap, Unity SDK .cs & JSON">
+        <div class="bt-card overflow-hidden">
+          <div class="bt-card-header px-4 py-2.5 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-btText">Dumper</h2>
+          </div>
+          <div class="p-5 space-y-4 text-sm text-btTextSub">
+            <p>External dumping tools for static analysis, Unreal asset tooling, and Unity metadata exports with zero DLL injection.</p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
               <div class="p-3.5 rounded bg-btInput border border-btLine space-y-1">
-                <div class="font-mono font-bold text-btRed">GENERAL</div>
-                <p>5 toggles (Safe Freeze Watchdog, Auto-Verify under 15 hits, Auto-Climb static pointers, Auto-Load & heal profiles, Auto-Anchor Unreal Engine) plus <strong>TABLE AUTHOR TAG</strong>.</p>
+                <div class="font-semibold text-btText">Dump PE Module</div>
+                <p>Reads the main <code class="bt-inline-code">.exe</code> or any loaded <code class="bt-inline-code">.dll</code> page-by-page (zero-filling guard/unreadable pages instead of aborting). Toggle <strong>Fix PE section layout</strong> (Ghidra / x64dbg / IDA) and <strong>Rebase ImageBase to runtime base</strong>.</p>
               </div>
               <div class="p-3.5 rounded bg-btInput border border-btLine space-y-1">
-                <div class="font-mono font-bold text-btRed">SCAN & PERF</div>
-                <p><strong>Skip unpaged memory</strong> (faster on 16-32 GB UE5 games), <strong>Scan Mapped Memory</strong> (older 32-bit/native C++), <strong>FREEZE LOOP INTERVAL</strong> (<code class="bt-inline-code">15-1000 ms</code>), and <strong>SCAN READ BUFFER</strong> (<code class="bt-inline-code">2-16 MB</code>).</p>
+                <div class="font-semibold text-btText">Dump UE SDK (.h) &amp; Dump .usmap</div>
+                <p>Walks <code class="bt-inline-code">GObjects</code> externally to write <code class="bt-inline-code">SDK_Globals.h</code>, <code class="bt-inline-code">SDK_Structs.h</code>, and <code class="bt-inline-code">SDK_Classes.h</code>, or exports a <code class="bt-inline-code">.usmap</code> mapping file directly from RAM for FModel and UAssetGUI.</p>
               </div>
               <div class="p-3.5 rounded bg-btInput border border-btLine space-y-1">
-                <div class="font-mono font-bold text-btRed">HOTKEYS</div>
-                <p><strong>Enable Global In-Game Hotkeys</strong> toggle, <strong>Audio cue</strong> toggle, and all 7 global hotkey capture boxes (press <span class="bt-kbd">Del</span> or <span class="bt-kbd">Esc</span> while capturing to clear).</p>
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-btText">Dump Unity SDK (.cs) &amp; Unity JSON</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-btRedTint text-btText font-medium">v2.0</span>
+                </div>
+                <p>Exports external Unity class dumps (<code class="bt-inline-code">.cs</code> / <code class="bt-inline-code">.h</code> / overview) into a folder, or saves game script offsets and discovered singletons to a <code class="bt-inline-code">_unity_mappings.json</code> file.</p>
               </div>
               <div class="p-3.5 rounded bg-btInput border border-btLine space-y-1">
-                <div class="font-mono font-bold text-btRed">DEBUGGER (VEH)</div>
-                <p><strong>Opt-In VEH Debugger</strong> toggle (OFF by default) with live DLL detection status for <code class="bt-inline-code">ByteToolsVeh64.dll</code> / <code class="bt-inline-code">ByteToolsVeh32.dll</code>.</p>
+                <div class="font-semibold text-btText">Engine Report, Strings &amp; Raw .bin</div>
+                <p>Exports an Engine Report <code class="bt-inline-code">.txt</code> (SHA-256 prefix, engine, UE RVAs, anchors, module table), extracts ASCII and optional <strong>UTF-16LE</strong> strings (<code class="bt-inline-code">3-32 CHR</code> + filter), or dumps raw <code class="bt-inline-code">.bin</code> slices (<code class="bt-inline-code">4-65536 KB</code>). Click <strong>Open Folder</strong> to jump to the dumps directory.</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      
-      
-      
+      <!-- Settings -->
+      <section id="settings" class="scroll-anchor" data-search-title="Settings & Saved Profiles Vault">
+        <div class="bt-card overflow-hidden">
+          <div class="bt-card-header px-4 py-2.5 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-btText">Settings &amp; Profile Vault</h2>
+          </div>
+          <div class="p-5 space-y-4 text-sm text-btTextSub">
+            <p>
+              Settings are split across 4 tabs with <strong>Save Settings</strong> and <strong>Check Updates</strong> pinned on the right so changes across all tabs save together. The <strong>Saved Profiles &amp; Tables</strong> vault sits below with double-click loading, <strong>Refresh</strong>, <strong>Import .btt / .ct</strong>, <strong>Export .btt / .ct</strong>, and <strong>Delete</strong>. Unreadable profile JSONs are backed up to <code class="bt-inline-code">.corrupt.&lt;timestamp&gt;.bak</code> instead of being overwritten.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div class="p-3.5 rounded bg-btInput border border-btLine space-y-1">
+                <div class="font-semibold text-btText">General</div>
+                <p>6 toggles: Safe Freeze Watchdog, Auto-Verify under 15 hits, Auto-Climb static pointers, Auto-Load &amp; heal profiles, Auto-Anchor Unreal Engine, and <strong>Auto-Anchor Unity Engine (Mono / IL2CPP Singletons)</strong>, plus <strong>Table author</strong>.</p>
+              </div>
+              <div class="p-3.5 rounded bg-btInput border border-btLine space-y-1">
+                <div class="font-semibold text-btText">Scan &amp; Perf</div>
+                <p><strong>Skip unpaged memory</strong> (faster on large UE5 games), <strong>Scan Mapped Memory</strong> (older 32-bit/native C++), <strong>Freeze loop interval</strong> (<code class="bt-inline-code">15-1000 ms</code>), and <strong>Scan read buffer</strong> (<code class="bt-inline-code">2-16 MB</code>).</p>
+              </div>
+              <div class="p-3.5 rounded bg-btInput border border-btLine space-y-1">
+                <div class="font-semibold text-btText">Hotkeys</div>
+                <p><strong>Enable Global In-Game Hotkeys</strong> toggle, audio cue toggle, and all 7 global hotkey capture boxes (click to capture; press <span class="bt-kbd">Del</span> or <span class="bt-kbd">Esc</span> to clear).</p>
+              </div>
+              <div class="p-3.5 rounded bg-btInput border border-btLine space-y-1">
+                <div class="font-semibold text-btText">Debugger (VEH)</div>
+                <p><strong>Enable opt-in VEH debugger</strong> toggle (off by default) with live DLL detection status for <code class="bt-inline-code">ByteToolsVeh64.dll</code> and <code class="bt-inline-code">ByteToolsVeh32.dll</code>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tutorials -->
       <section id="tutorials" class="scroll-anchor space-y-5" data-search-title="Step-by-Step Practical Tutorials">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="font-mono text-xs font-bold uppercase tracking-wider text-btRed">Hands-On Walkthroughs</div>
-            <h2 class="text-xl sm:text-2xl font-bold text-btText">Step-by-Step Tutorials</h2>
+            <h2 class="text-xl sm:text-2xl font-bold text-btText">Tutorials</h2>
+            <p class="text-xs sm:text-sm text-btTextDim">Step-by-step walkthroughs for common modding and reversing workflows.</p>
           </div>
-          
+
           <div id="tutorialTabs" class="flex flex-wrap gap-1.5">
-            <button type="button" data-tut="all" class="tut-tab-btn px-2.5 py-1.5 rounded text-xs font-mono font-bold bg-btRed text-white border border-btRed transition">ALL (6)</button>
-            <button type="button" data-tut="t1" class="tut-tab-btn px-2.5 py-1.5 rounded text-xs font-mono font-bold bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:border-btRed transition">T1: UE4/5</button>
-            <button type="button" data-tut="t2" class="tut-tab-btn px-2.5 py-1.5 rounded text-xs font-mono font-bold bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:border-btRed transition">T2: ASM MOD</button>
-            <button type="button" data-tut="t3" class="tut-tab-btn px-2.5 py-1.5 rounded text-xs font-mono font-bold bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:border-btRed transition">T3: XOR/HUD</button>
-            <button type="button" data-tut="t4" class="tut-tab-btn px-2.5 py-1.5 rounded text-xs font-mono font-bold bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:border-btRed transition">T4: .BTPTR</button>
-            <button type="button" data-tut="t5" class="tut-tab-btn px-2.5 py-1.5 rounded text-xs font-mono font-bold bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:border-btRed transition">T5: STRUCT/PE</button>
-            <button type="button" data-tut="t6" class="tut-tab-btn px-2.5 py-1.5 rounded text-xs font-mono font-bold bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:border-btRed transition">T6: OVERLAY</button>
+            <button type="button" data-tut="all" class="tut-tab-btn px-2.5 py-1.5 rounded text-xs font-semibold bg-btRed text-white border border-btRed transition">All (7)</button>
+            <button type="button" data-tut="t1" class="tut-tab-btn px-2.5 py-1.5 rounded text-xs font-medium bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:text-btText transition">UE4/5</button>
+            <button type="button" data-tut="t2" class="tut-tab-btn px-2.5 py-1.5 rounded text-xs font-medium bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:text-btText transition">Unity</button>
+            <button type="button" data-tut="t3" class="tut-tab-btn px-2.5 py-1.5 rounded text-xs font-medium bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:text-btText transition">ASM Mod</button>
+            <button type="button" data-tut="t4" class="tut-tab-btn px-2.5 py-1.5 rounded text-xs font-medium bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:text-btText transition">XOR / HUD</button>
+            <button type="button" data-tut="t5" class="tut-tab-btn px-2.5 py-1.5 rounded text-xs font-medium bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:text-btText transition">Pointermaps</button>
+            <button type="button" data-tut="t6" class="tut-tab-btn px-2.5 py-1.5 rounded text-xs font-medium bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:text-btText transition">Structs / PE</button>
+            <button type="button" data-tut="t7" class="tut-tab-btn px-2.5 py-1.5 rounded text-xs font-medium bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:text-btText transition">Overlay</button>
           </div>
         </div>
 
-        
-        <article data-tut-card="t1" class="bt-card rounded-lg overflow-hidden">
+        <!-- T1: UE4/5 -->
+        <article data-tut-card="t1" class="bt-card overflow-hidden">
           <div class="bt-card-header px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-mono text-xs sm:text-sm font-bold text-btText">TUTORIAL 1: LIVE UE4/UE5 MODDING & EXTERNAL SDK / .USMAP EXPORT</h3>
-            <span class="font-mono text-[10px] text-btEmerald">ZERO DLL INJECTION</span>
+            <h3 class="text-sm font-semibold text-btText">Live UE4/UE5 Modding &amp; SDK / .usmap Export</h3>
+            <span class="text-xs text-btTextDim">Dissector &middot; Dumper</span>
           </div>
           <div class="p-5 space-y-4 text-sm text-btTextSub">
-            <p>Browse live Unreal Engine objects, flip a bool flag or tweak movement speed, save it as a permanent pointer chain, and export SDK headers + <code class="bt-inline-code">.usmap</code> mappings without touching the game folder.</p>
+            <p>Browse live Unreal Engine objects, edit a bool flag or movement speed, save a persistent pointer chain, and export SDK headers + <code class="bt-inline-code">.usmap</code> mappings without touching the game folder.</p>
             <ol class="list-decimal list-inside space-y-2">
               <li>Launch your single-player UE4/UE5 game and load into active gameplay (not the title screen).</li>
-              <li>Select the game in ByteTools and click <strong>ATTACH GAME</strong>. If the game uses a launcher stub, ByteTools automatically jumps to the real <code class="bt-inline-code">-Win64-Shipping</code> process.</li>
-              <li>Open <strong>03 DISSECTOR</strong> and switch to <strong>UE OBJECT TREE</strong>. If reflection status is still standby, click <strong>INIT / PROBE UE</strong>.</li>
-              <li>Click <code class="bt-inline-code">[UE:Pawn]</code> to open your active player character. Expand components like <code class="bt-inline-code">CharacterMovement</code> or <code class="bt-inline-code">AbilitySystemComponent</code>. Make sure you are inside your live spawned instance (e.g. <code class="bt-inline-code">BP_PlayerCharacter_C_2147482100</code>) and not a <code class="bt-inline-code">Default__</code> CDO.</li>
-              <li>Type <code class="bt-inline-code">bCanBeDamaged</code> or <code class="bt-inline-code">MaxWalkSpeed</code> into the top-left filter box and hit <strong>FIND / NEXT</strong>.</li>
-              <li>Select the property, type a new value (e.g. <code class="bt-inline-code">0</code> for a bool or <code class="bt-inline-code">900</code> for walk speed), and click <strong>SET / FLIP</strong> to test it live.</li>
-              <li>Click <strong>ADD POINTER CHAIN</strong> to send it to <strong>02 CHEAT TABLE</strong> with its exact <code class="bt-inline-code">BitIndex</code>, <code class="bt-inline-code">BitMask</code>, and anchored chain. Freeze it or bind a hotkey there, then click <strong>SAVE GAME TABLE</strong> so it auto-heals on future launches.</li>
-              <li>Need C++ headers or asset mappings? Click <strong>DUMP CLASS .H</strong> on any selected node for a single class header, or switch to <strong>06 DUMPER</strong> and click <strong>DUMP UE SDK (.H)</strong> and <strong>DUMP .USMAP</strong>.</li>
+              <li>Select the game in ByteTools and click <strong>Attach Game</strong>. If it looks like an Unreal launcher stub, click <strong>Yes</strong> on the prompt to attach to the sibling <code class="bt-inline-code">-Win64-Shipping</code> process.</li>
+              <li>Open <strong>Dissector</strong> and switch to <strong>UE Object Tree</strong>. If reflection status is still standby, click <strong>Probe UE</strong>.</li>
+              <li>Click <code class="bt-inline-code">[UE:Pawn]</code> to open your active player character. Expand components like <code class="bt-inline-code">CharacterMovement</code> or <code class="bt-inline-code">AbilitySystemComponent</code>. Edit your live spawned instance (e.g. <code class="bt-inline-code">BP_PlayerCharacter_C_2147482100</code>), not a <code class="bt-inline-code">Default__</code> CDO.</li>
+              <li>Type <code class="bt-inline-code">bCanBeDamaged</code> or <code class="bt-inline-code">MaxWalkSpeed</code> into the filter box and click <strong>Find / Next</strong>.</li>
+              <li>Select the property, enter a new value (e.g. <code class="bt-inline-code">0</code> for a bool or <code class="bt-inline-code">900</code> for walk speed), and click <strong>Set / Flip</strong> to test it live.</li>
+              <li>Click <strong>Add Chain</strong> to send it to <strong>Cheat Table</strong> with its exact <code class="bt-inline-code">BitIndex</code>, <code class="bt-inline-code">BitMask</code>, and self-healing reflection path. Freeze it or bind a hotkey there, then click <strong>Save Table</strong>.</li>
+              <li>For C++ headers or asset mappings, click <strong>Dump .h</strong> on any selected node, or go to <strong>Dumper</strong> and click <strong>Dump UE SDK (.h)</strong> and <strong>Dump .usmap</strong>.</li>
             </ol>
           </div>
         </article>
 
-        
-        <article data-tut-card="t2" class="bt-card rounded-lg overflow-hidden">
+        <!-- T2: Unity -->
+        <article data-tut-card="t2" class="bt-card overflow-hidden">
           <div class="bt-card-header px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-mono text-xs sm:text-sm font-bold text-btText">TUTORIAL 2: WRITING A CONDITIONAL PLAYER VS. ENEMY MOD SCRIPT</h3>
-            <span class="font-mono text-[10px] text-btAmber">04 CODE LAB + 03 DISSECTOR</span>
+            <h3 class="text-sm font-semibold text-btText">Live Unity (Mono / IL2CPP) Modding &amp; SDK Export</h3>
+            <span class="text-xs text-btTextDim">Dissector &middot; Dumper</span>
+          </div>
+          <div class="p-5 space-y-4 text-sm text-btTextSub">
+            <p>Inspect live managed objects in Mono or IL2CPP Unity games, flip flags or edit stats directly, save self-healing reflection paths, or dump C# class definitions externally.</p>
+            <ol class="list-decimal list-inside space-y-2">
+              <li>Load into gameplay in your single-player Unity game, select the process in ByteTools, and click <strong>Attach Game</strong>.</li>
+              <li>Open <strong>Dissector</strong> and click the <strong>Unity Object Tree</strong> tab. If reflection did not initialize automatically, click <strong>Probe Unity</strong>.</li>
+              <li>Click <strong>Singletons</strong> to check static manager instances, or switch the search scope dropdown to <strong>Live Objects</strong> (or <strong>Live Fields</strong>), type a keyword like <code class="bt-inline-code">Player</code> or <code class="bt-inline-code">Health</code>, and click <strong>Search</strong>.</li>
+              <li>Expand an object in the tree (or select a result from the dropdown and click <strong>Open Object</strong>). Use <strong>Find / Next</strong> to jump to a specific field inside the loaded tree.</li>
+              <li>Double-click a bool to flip it, or select a numeric field, enter a new value, and click <strong>Set / Flip</strong>.</li>
+              <li>Already found a raw address via <strong>Easy Finder</strong>? Right-click the hit and pick <strong>Find Owning Unity Object</strong> to jump straight to its owning class and field.</li>
+              <li>Click <strong>Add Chain</strong> to save the field to <strong>Cheat Table</strong> with its <code class="bt-inline-code">[UNITY:...]</code> reflection path, or click <strong>Dump .cs</strong> for a single class. For a full dump, switch to <strong>Dumper</strong> and click <strong>Dump Unity SDK (.cs)</strong> or <strong>Dump Unity JSON</strong>.</li>
+            </ol>
+          </div>
+        </article>
+
+        <!-- T3: ASM Mod -->
+        <article data-tut-card="t3" class="bt-card overflow-hidden">
+          <div class="bt-card-header px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold text-btText">Writing a Conditional Player vs. Enemy Mod Script</h3>
+            <span class="text-xs text-btTextDim">Code Lab &middot; Dissector</span>
           </div>
           <div class="p-5 space-y-4 text-sm text-btTextSub">
             <p>When one shared function updates both your character and enemies, a plain NOP makes enemies invincible too. Use struct comparison to isolate a player flag, then write a clean Auto Assembler script.</p>
             <ol class="list-decimal list-inside space-y-2">
-              <li>Find your player's health address and click <strong>FIND WRITER / TRACE</strong> to open <strong>04 CODE LAB</strong>.</li>
+              <li>Find your player's health address and click <strong>Find Writer</strong> to open <strong>Code Lab</strong>.</li>
               <li>Take a hit in-game so the shared write instruction appears (for example, <code class="bt-inline-code">movss [rcx+0x20], xmm0</code>).</li>
-              <li>Select that hit and click <strong>INSPECT BASE STRUCT</strong> to open your player struct (<code class="bt-inline-code">rcx</code>) in <strong>03 DISSECTOR</strong>.</li>
-              <li>Grab an enemy's base struct address (from a quick scan, another hit on the same instruction, or <code class="bt-inline-code">GObjects</code>), paste it into <strong>COMPARE 2ND</strong>, and click <strong>COMPARE</strong>.</li>
-              <li>Turn on <strong>DIFF ONLY</strong> to hide matching fields. Look for a clean identifier like <code class="bt-inline-code">TeamID</code> or <code class="bt-inline-code">IsPlayer</code> (say <code class="bt-inline-code">+0x10</code> is <code class="bt-inline-code">1</code> on Player and <code class="bt-inline-code">0</code> on Enemy).</li>
-              <li>Return to <strong>04 CODE LAB</strong>, select the captured instruction, and click <strong>AOB TEMPLATE</strong>. Edit <code class="bt-inline-code">newmem:</code> to add your check, then click <strong>ENABLE SCRIPT</strong> to test it live:</li>
+              <li>Select that hit and click <strong>Inspect Base</strong> to open your player struct (<code class="bt-inline-code">rcx</code>) in <strong>Dissector</strong>.</li>
+              <li>Grab an enemy's base struct address (from a scan, another hit on the same instruction, or <code class="bt-inline-code">GObjects</code>), paste it into <strong>Compare 2nd</strong>, and click <strong>Compare</strong>.</li>
+              <li>Turn on <strong>Diffs only</strong> to hide matching fields. Look for an identifier like <code class="bt-inline-code">TeamID</code> or <code class="bt-inline-code">IsPlayer</code> (say <code class="bt-inline-code">+0x10</code> is <code class="bt-inline-code">1</code> on Player and <code class="bt-inline-code">0</code> on Enemy).</li>
+              <li>Return to <strong>Code Lab</strong>, select the captured instruction, and click <strong>AOB Template</strong>. Edit <code class="bt-inline-code">newmem:</code> to add your check, then click <strong>Enable Script</strong> to test it live:</li>
             </ol>
             <div class="relative rounded-md bg-btInput border border-btLineStrong overflow-hidden">
-              <div class="flex items-center justify-between px-3 py-1.5 bg-btSurfaceTop border-b border-btLine font-mono text-[11px] text-btTextDim">
-                <span>AUTO ASSEMBLER (X64) - CONDITIONAL PLAYER CHECK</span>
-                <button type="button" class="copy-btn px-2 py-0.5 rounded bg-btSurfaceElev border border-btLineStrong text-btText hover:border-btRed text-[10px] font-bold transition">COPY</button>
+              <div class="flex items-center justify-between px-3 py-1.5 bg-btSurfaceTop border-b border-btLine text-[11px] text-btTextDim">
+                <span class="font-mono">Auto Assembler (x64) - Conditional Player Check</span>
+                <button type="button" class="copy-btn px-2 py-0.5 rounded bg-btSurfaceElev border border-btLineStrong text-btText hover:bg-btSurfaceHover text-[11px] font-medium transition">Copy</button>
               </div>
               <pre class="p-3 font-mono text-xs text-btText overflow-x-auto"><code>[ENABLE]
 aobscanmodule(INJECT,Game.exe,F3 0F 11 41 20 48 8B 5C 24 30)
@@ -847,65 +893,65 @@ registersymbol(INJECT)
 [DISABLE]
 // ByteTools restores exact original bytes and frees newmem automatically.</code></pre>
             </div>
-            <p class="text-xs text-btTextDim">Save the script into a <code class="bt-inline-code">.btt</code> or <code class="bt-inline-code">.CT</code> table so you can toggle it with a single click or hotkey.</p>
+            <p class="text-xs text-btTextDim">Save the script into a <code class="bt-inline-code">.btt</code> or <code class="bt-inline-code">.ct</code> table so you can toggle it with a click or hotkey.</p>
           </div>
         </article>
 
-        
-        <article data-tut-card="t3" class="bt-card rounded-lg overflow-hidden">
+        <!-- T4: HUD Fakes & XOR -->
+        <article data-tut-card="t4" class="bt-card overflow-hidden">
           <div class="bt-card-header px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-mono text-xs sm:text-sm font-bold text-btText">TUTORIAL 3: ISOLATING REAL VALUES FROM HUD FAKES, SCALED & XOR-ENCODED DATA</h3>
-            <span class="font-mono text-[10px] text-btAmber">01 EASY FINDER + 04 CODE LAB</span>
+            <h3 class="text-sm font-semibold text-btText">Isolating Real Values from HUD Fakes, Scaled &amp; XOR Data</h3>
+            <span class="text-xs text-btTextDim">Easy Finder &middot; Code Lab</span>
           </div>
           <div class="p-5 space-y-4 text-sm text-btTextSub">
             <p>When editing a value snaps right back, or exact scans return 0 hits because the game stores a scaled or XOR-encoded copy in RAM:</p>
             <ol class="list-decimal list-inside space-y-2">
-              <li><strong>Try Formulas First:</strong> On <strong>01 EASY FINDER</strong>, test <code class="bt-inline-code">Scaled x10 (I32)</code>, <code class="bt-inline-code">Scaled x100 (I32)</code>, or <code class="bt-inline-code">Big-Endian</code> in the <strong>FORMULA</strong> dropdown before running a blind scan.</li>
-              <li><strong>Run an Uncapped Unknown Initial Snapshot:</strong> If the value is XOR-encoded, turn off <code class="bt-inline-code">AUTO TYPE</code>, pick <code class="bt-inline-code">Int32</code>, set <strong>SCAN FILTER</strong> to <code class="bt-inline-code">Unknown Initial</code>, and click <strong>1. FIND VALUE</strong> (or press <span class="bt-kbd">Ctrl+Num0</span> in-game).</li>
+              <li><strong>Try formulas first:</strong> On <strong>Easy Finder</strong>, test <code class="bt-inline-code">Scaled x10 (I32)</code>, <code class="bt-inline-code">Scaled x100 (I32)</code>, or <code class="bt-inline-code">Big-Endian</code> in the <strong>Formula</strong> dropdown before running a blind scan.</li>
+              <li><strong>Run an Unknown Initial snapshot:</strong> If the value is XOR-encoded, turn off <strong>Auto type (Easy)</strong>, pick <code class="bt-inline-code">Int32</code>, set <strong>Scan filter</strong> to <code class="bt-inline-code">Unknown Initial</code>, and click <strong>1. Find Value</strong> (or press <span class="bt-kbd">Ctrl+Num0</span> in-game).</li>
               <li>Change the value in-game and filter by <strong>Changed</strong> (<span class="bt-kbd">Ctrl+Num*</span>) instead of Decreased, since XOR-encoded integers jump unpredictably. Then let the stat sit still and filter by <strong>Unchanged</strong> (<span class="bt-kbd">Ctrl+Num/</span>) a couple of times.</li>
-              <li>Once you are under 80 hits, click <strong>3. SMART VERIFY</strong> to flag animated <code class="bt-inline-code">JITTER HUD</code> rows and cluster causal mirrors so the <code class="bt-inline-code">REAL SOURCE</code> floats to the top. Click <strong>HIDE FAKES</strong> to clean the list.</li>
-              <li>If 20 to 500 writable rows still remain, click <strong>4. SMART BISECT</strong> and answer <strong>YES, IT CHANGED</strong> / <strong>NO CHANGE</strong> until ByteTools narrows it to 1 exact address (use <strong>UNDO</strong> if you misclick).</li>
-              <li>If every match is still a display mirror that snaps back, select one and click <strong>FIND WRITER / TRACE</strong>. In <strong>04 CODE LAB</strong>, click the captured write and read <strong>DISASSEMBLY CONTEXT</strong> (8 instructions above <code class="bt-inline-code">&gt;&gt;</code>) to spot the <code class="bt-inline-code">xor</code> or math instruction feeding the real value.</li>
+              <li>Once you are under 80 hits, click <strong>3. Smart Verify</strong> to flag animated <code class="bt-inline-code">JITTER HUD</code> rows and cluster causal mirrors so the real source floats to the top. Click <strong>Hide Fakes</strong> to clean the list.</li>
+              <li>If 20 to 500 writable rows still remain, click <strong>4. Smart Bisect</strong> and answer <strong>Yes, Changed</strong> / <strong>No Change</strong> until ByteTools narrows it to 1 exact address (use <strong>Undo</strong> if you misclick).</li>
+              <li>If every match is still a display mirror that snaps back, select one and click <strong>Find Writer</strong>. In <strong>Code Lab</strong>, click the captured write and read <strong>Disassembly Context</strong> (8 instructions above <code class="bt-inline-code">&gt;&gt;</code>) to spot the <code class="bt-inline-code">xor</code> or math instruction feeding the real value.</li>
             </ol>
           </div>
         </article>
 
-        
-        <article data-tut-card="t4" class="bt-card rounded-lg overflow-hidden">
+        <!-- T5: Pointermaps -->
+        <article data-tut-card="t5" class="bt-card overflow-hidden">
           <div class="bt-card-header px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-mono text-xs sm:text-sm font-bold text-btText">TUTORIAL 4: SURVIVING RESTARTS WITH .BTPTR POINTERMAPS & ROOT ANCHORS</h3>
-            <span class="font-mono text-[10px] text-btAmber">05 PTR & AOB</span>
+            <h3 class="text-sm font-semibold text-btText">Surviving Restarts with .btptr Pointermaps &amp; Root Anchors</h3>
+            <span class="text-xs text-btTextDim">Pointers &amp; AOB</span>
           </div>
           <div class="p-5 space-y-4 text-sm text-btTextSub">
             <p>Dynamic heap addresses change every time you relaunch a game. Use two-run <code class="bt-inline-code">.btptr</code> pointermaps to narrow thousands of chains down to real static paths, or drop a custom Root Anchor when no static chain exists.</p>
             <ol class="list-decimal list-inside space-y-2">
-              <li><strong>Run 1:</strong> Find your stat, select it in <strong>02 CHEAT TABLE</strong> (which auto-fills the target hex in <strong>05 PTR & AOB</strong>), set depth (<code class="bt-inline-code">6 LVL</code>) and max offset (<code class="bt-inline-code">4096 B</code>), and click <strong>CLIMB POINTERS</strong>.</li>
-              <li>Click <strong>SAVE .BTPTR MAP</strong> to save Run 1's candidate chains to <code class="bt-inline-code">%LocalAppData%\ByteTools\Pointermaps\</code>.</li>
-              <li><strong>Run 2:</strong> Close and relaunch the game, find the same stat's new address, paste it into the target box in <strong>05 PTR & AOB</strong>, and click <strong>COMPARE .BTPTR MAP</strong> (pick your Run 1 file).</li>
-              <li>ByteTools tests every saved chain against the new process and keeps only the survivors. Select a short, high-score chain and click <strong>BIND TO STAT</strong>.</li>
-              <li><strong>No Static Chain? Use a Root Anchor Cave:</strong> In <strong>04 CODE LAB</strong>, capture an instruction that always accesses your player object and click <strong>SEND TO ROOT ANCHOR</strong>. In <strong>05 PTR & AOB</strong>, name it (e.g. <code class="bt-inline-code">base</code>), verify the register (e.g. <code class="bt-inline-code">RCX</code>), and click <strong>INSTALL ROOT ANCHOR</strong>. Now <code class="bt-inline-code">[CAVE:base]</code> is available to both the Pointer Climber and Dissector.</li>
+              <li><strong>Run 1:</strong> Find your stat, select it in <strong>Cheat Table</strong> (which fills the target hex in <strong>Pointers &amp; AOB</strong>), set depth (<code class="bt-inline-code">6 LVL</code>) and max offset (<code class="bt-inline-code">4096 B</code>), and click <strong>Climb Pointers</strong>.</li>
+              <li>Click <strong>Save .btptr</strong> to save Run 1's candidate chains to <code class="bt-inline-code">%LocalAppData%\ByteTools\Pointermaps\</code>.</li>
+              <li><strong>Run 2:</strong> Close and relaunch the game, find the same stat's new address, paste it into the target box in <strong>Pointers &amp; AOB</strong>, and click <strong>Compare .btptr</strong> (pick your Run 1 file).</li>
+              <li>ByteTools tests every saved chain against the new process and keeps only the survivors. Select a short, high-score chain and click <strong>Bind to Stat</strong>.</li>
+              <li><strong>No static chain? Use a Root Anchor Cave:</strong> In <strong>Code Lab</strong>, capture an instruction that always accesses your player object and click <strong>Send to Anchor</strong>. In <strong>Pointers &amp; AOB</strong>, name it (e.g. <code class="bt-inline-code">base</code>), verify the register (e.g. <code class="bt-inline-code">RCX</code>), and click <strong>Install Anchor</strong>. Now <code class="bt-inline-code">[CAVE:base]</code> is available to both the Pointer Climber and Dissector.</li>
             </ol>
           </div>
         </article>
 
-        
-        <article data-tut-card="t5" class="bt-card rounded-lg overflow-hidden">
+        <!-- T6: Structs / PE -->
+        <article data-tut-card="t6" class="bt-card overflow-hidden">
           <div class="bt-card-header px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-mono text-xs sm:text-sm font-bold text-btText">TUTORIAL 5: EXPORTING PADDED C++/C# STRUCTS & PREPPING A PE DUMP FOR GHIDRA / IDA</h3>
-            <span class="font-mono text-[10px] text-btEmerald">03 DISSECTOR + 06 DUMPER</span>
+            <h3 class="text-sm font-semibold text-btText">Exporting Padded C++/C# Structs &amp; Prepping a PE Dump</h3>
+            <span class="text-xs text-btTextDim">Dissector &middot; Dumper</span>
           </div>
           <div class="p-5 space-y-4 text-sm text-btTextSub">
-            <p>Generate clean, padded struct definitions for your own external or internal mods, and dump a rebuilt PE image from live RAM so Ghidra, IDA, or x64dbg load it with matching runtime addresses.</p>
+            <p>Generate padded struct definitions for your own mods, and dump a rebuilt PE image from live RAM so Ghidra, IDA, or x64dbg load it with matching runtime addresses.</p>
             <ol class="list-decimal list-inside space-y-2">
-              <li>Add and name your known fields in <strong>02 CHEAT TABLE</strong> (e.g. <code class="bt-inline-code">TeamId</code>, <code class="bt-inline-code">Health</code>, <code class="bt-inline-code">MaxHealth</code>).</li>
-              <li>Inspect the struct's base address in <strong>03 DISSECTOR</strong> and click <strong>COPY C++</strong> or <strong>COPY C#</strong>. ByteTools automatically merges your named Cheat Table fields at their exact offsets:</li>
+              <li>Add and name your known fields in <strong>Cheat Table</strong> (e.g. <code class="bt-inline-code">TeamId</code>, <code class="bt-inline-code">Health</code>, <code class="bt-inline-code">MaxHealth</code>).</li>
+              <li>Inspect the struct's base address in <strong>Dissector</strong> (<strong>Raw Struct Spy</strong>) and click <strong>Copy C++</strong> or <strong>Copy C#</strong>. ByteTools merges your named Cheat Table fields at their exact offsets:</li>
             </ol>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div class="relative rounded-md bg-btInput border border-btLineStrong overflow-hidden">
-                <div class="flex items-center justify-between px-3 py-1.5 bg-btSurfaceTop border-b border-btLine font-mono text-[11px] text-btTextDim">
-                  <span>COPY C++ OUTPUT EXAMPLE</span>
-                  <button type="button" class="copy-btn px-2 py-0.5 rounded bg-btSurfaceElev border border-btLineStrong text-btText hover:border-btRed text-[10px] font-bold transition">COPY</button>
+                <div class="flex items-center justify-between px-3 py-1.5 bg-btSurfaceTop border-b border-btLine text-[11px] text-btTextDim">
+                  <span class="font-mono">C++ Example</span>
+                  <button type="button" class="copy-btn px-2 py-0.5 rounded bg-btSurfaceElev border border-btLineStrong text-btText hover:bg-btSurfaceHover text-[11px] font-medium transition">Copy</button>
                 </div>
                 <pre class="p-3 font-mono text-xs text-btText overflow-x-auto"><code>struct PlayerStats {
     void*    vtable;          // 0x0000
@@ -918,9 +964,9 @@ registersymbol(INJECT)
               </div>
 
               <div class="relative rounded-md bg-btInput border border-btLineStrong overflow-hidden">
-                <div class="flex items-center justify-between px-3 py-1.5 bg-btSurfaceTop border-b border-btLine font-mono text-[11px] text-btTextDim">
-                  <span>COPY C# OUTPUT EXAMPLE</span>
-                  <button type="button" class="copy-btn px-2 py-0.5 rounded bg-btSurfaceElev border border-btLineStrong text-btText hover:border-btRed text-[10px] font-bold transition">COPY</button>
+                <div class="flex items-center justify-between px-3 py-1.5 bg-btSurfaceTop border-b border-btLine text-[11px] text-btTextDim">
+                  <span class="font-mono">C# Example</span>
+                  <button type="button" class="copy-btn px-2 py-0.5 rounded bg-btSurfaceElev border border-btLineStrong text-btText hover:bg-btSurfaceHover text-[11px] font-medium transition">Copy</button>
                 </div>
                 <pre class="p-3 font-mono text-xs text-btText overflow-x-auto"><code>[StructLayout(LayoutKind.Explicit, Size = 0x28)]
 public unsafe struct PlayerStats {
@@ -933,105 +979,102 @@ public unsafe struct PlayerStats {
             </div>
 
             <ol class="list-decimal list-inside space-y-2" start="3">
-              <li>Switch to <strong>06 DUMPER</strong> and double-click the main game <code class="bt-inline-code">.exe</code> or a target <code class="bt-inline-code">.dll</code> in <strong>LOADED MODULES</strong>.</li>
-              <li>Leave <strong>Fix PE section layout</strong> and <strong>Rebase ImageBase to runtime base</strong> enabled, then click <strong>DUMP PE MODULE</strong>. Load the dumped file straight into Ghidra, IDA, or x64dbg.</li>
-              <li>Click <strong>DUMP ENGINE REPORT</strong> for a quick reference sheet of module bases and UE RVAs, and use <strong>DUMP STRINGS</strong> (with <strong>Include UTF-16LE</strong> checked) plus a keyword filter to locate debug strings and class paths.</li>
+              <li>Switch to <strong>Dumper</strong> and double-click the main game <code class="bt-inline-code">.exe</code> or a target <code class="bt-inline-code">.dll</code> in <strong>Loaded Modules</strong>.</li>
+              <li>Leave <strong>Fix PE section layout</strong> and <strong>Rebase ImageBase to runtime base</strong> enabled, then click <strong>Dump PE Module</strong>. Load the dumped file straight into Ghidra, IDA, or x64dbg.</li>
+              <li>Click <strong>Engine Report</strong> for a quick summary of module bases and UE RVAs, and use <strong>Dump Strings</strong> (with <strong>Include UTF-16LE</strong> checked) plus a keyword filter to locate debug strings and class paths.</li>
             </ol>
           </div>
         </article>
 
-        
-        <article data-tut-card="t6" class="bt-card rounded-lg overflow-hidden">
+        <!-- T7: Overlay -->
+        <article data-tut-card="t7" class="bt-card overflow-hidden">
           <div class="bt-card-header px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-mono text-xs sm:text-sm font-bold text-btText">TUTORIAL 6: NO-ALT-TAB SCANNING WITH BORDERLESS OVERLAY & GLOBAL HOTKEYS</h3>
-            <span class="font-mono text-[10px] text-btEmerald">OVERLAY + HOTKEYS</span>
+            <h3 class="text-sm font-semibold text-btText">No-Alt-Tab Scanning with Overlay &amp; Global Hotkeys</h3>
+            <span class="text-xs text-btTextDim">Overlay &middot; Settings</span>
           </div>
           <div class="p-5 space-y-4 text-sm text-btTextSub">
             <p>Scan and filter values in real time without leaving your game window.</p>
             <ol class="list-decimal list-inside space-y-2">
               <li>Set your game to <strong>Borderless Windowed</strong> mode (Exclusive Fullscreen blocks TopMost overlays).</li>
-              <li>In ByteTools, open <strong>07 SETTINGS -&gt; HOTKEYS</strong>, make sure <strong>Enable Global In-Game Hotkeys</strong> and <strong>Play subtle audio cue</strong> are turned on, adjust any keybinds if needed, and click <strong>SAVE SETTINGS</strong>.</li>
+              <li>In ByteTools, open <strong>Settings &gt; Hotkeys</strong>, make sure <strong>Enable Global In-Game Hotkeys</strong> and <strong>Play subtle audio cue</strong> are turned on, adjust any keybinds, and click <strong>Save Settings</strong>.</li>
               <li>Attach to your game in ByteTools, then click back into your game.</li>
-              <li>Press <span class="bt-kbd">Insert</span> to pop ByteTools over the game. Drag the slider on the floating <strong>Opacity Bar</strong> (<code class="bt-inline-code">30%-100%</code>) so you can still see your HUD behind it, or collapse the bar to a thin strip.</li>
-              <li>Press <span class="bt-kbd">Ctrl+Num0</span> to take an Unknown Initial snapshot (you will hear a low beep on start and a higher beep when done).</li>
-              <li>Move or trigger the stat in-game, then press <span class="bt-kbd">Ctrl+Num+</span> (Increased), <span class="bt-kbd">Ctrl+Num-</span> (Decreased), <span class="bt-kbd">Ctrl+Num*</span> (Changed), or <span class="bt-kbd">Ctrl+Num/</span> (Unchanged) to narrow hits without ever alt-tabbing. Press <span class="bt-kbd">Insert</span> again to tuck ByteTools behind the game.</li>
+              <li>Press <span class="bt-kbd">Insert</span> to pop ByteTools over the game. Drag the slider on the floating <strong>Opacity Bar</strong> (<code class="bt-inline-code">30%-100%</code>) so you can see your HUD behind it, or click <strong>Hide opacity</strong> to collapse it.</li>
+              <li>Press <span class="bt-kbd">Ctrl+Num0</span> to take an Unknown Initial snapshot (a low beep on start and a higher beep when done).</li>
+              <li>Trigger the stat change in-game, then press <span class="bt-kbd">Ctrl+Num+</span> (Increased), <span class="bt-kbd">Ctrl+Num-</span> (Decreased), <span class="bt-kbd">Ctrl+Num*</span> (Changed), or <span class="bt-kbd">Ctrl+Num/</span> (Unchanged) to narrow hits without alt-tabbing. Press <span class="bt-kbd">Insert</span> again to tuck ByteTools behind the game.</li>
             </ol>
           </div>
         </article>
       </section>
 
-      
-      
-      
-      <div class="pt-2">
-        <div class="flex items-center gap-3 mb-4">
-          <span class="font-mono text-xs font-bold uppercase tracking-wider text-btRed">Reference</span>
-          <div class="h-px flex-1 bg-btLine"></div>
-          <span class="font-mono text-[11px] text-btTextDim">EXPRESSIONS, ASM, FILES & FAQ</span>
-        </div>
+      <!-- Reference Divider -->
+      <div class="pt-2 flex items-center gap-3">
+        <span class="text-xs font-semibold text-btTextSub">Reference</span>
+        <div class="h-px flex-1 bg-btLine"></div>
       </div>
 
-      
+      <!-- Address Expressions -->
       <section id="address-expressions" class="scroll-anchor" data-search-title="Supported Address Expressions">
-        <div class="bt-card rounded-lg overflow-hidden">
+        <div class="bt-card overflow-hidden">
           <div class="bt-card-header px-4 py-2.5 flex items-center justify-between">
-            <h2 class="font-mono text-xs font-bold tracking-wide text-btText">SUPPORTED ADDRESS EXPRESSIONS</h2>
-            <span class="font-mono text-[10px] text-btTextSub">DISSECTOR, UE TREE & POINTERS</span>
+            <h2 class="text-sm font-semibold text-btText">Address Expressions</h2>
           </div>
           <div class="p-4 overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-btSurfaceElev font-mono text-btTextSub">
+              <thead class="bg-btSurfaceTop text-btTextSub font-semibold">
                 <tr>
-                  <th class="px-3 py-2 border-b border-btLine">EXPRESSION</th>
-                  <th class="px-3 py-2 border-b border-btLine">RESOLVES TO</th>
+                  <th class="px-3 py-2 border-b border-btLine">Expression</th>
+                  <th class="px-3 py-2 border-b border-btLine">Resolves To</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-btLine bg-btInput text-btTextSub">
                 <tr><td class="px-3 py-2 font-mono text-btText">0x1A2B3C40</td><td class="px-3 py-2">Raw hex memory address</td></tr>
-                <tr><td class="px-3 py-2 font-mono text-btText">Game.exe+1A2B3C</td><td class="px-3 py-2">Module base address plus hex offset</td></tr>
+                <tr class="bg-btRowAlt"><td class="px-3 py-2 font-mono text-btText">Game.exe+1A2B3C</td><td class="px-3 py-2">Module base address plus hex offset</td></tr>
                 <tr><td class="px-3 py-2 font-mono text-btText">[Game.exe+1A2B3C]</td><td class="px-3 py-2">Dereferences the pointer stored at <code class="bt-inline-code">Game.exe+1A2B3C</code></td></tr>
-                <tr><td class="px-3 py-2 font-mono text-btRed">[GEngine]</td><td class="px-3 py-2">Live Unreal Engine <code class="bt-inline-code">UGameEngine</code> instance</td></tr>
+                <tr class="bg-btRowAlt"><td class="px-3 py-2 font-mono text-btRed">[GEngine]</td><td class="px-3 py-2">Live Unreal Engine <code class="bt-inline-code">UGameEngine</code> instance</td></tr>
                 <tr><td class="px-3 py-2 font-mono text-btRed">[GWorld]</td><td class="px-3 py-2">Live Unreal Engine <code class="bt-inline-code">UWorld</code> instance</td></tr>
-                <tr><td class="px-3 py-2 font-mono text-btRed">[UE:Pawn]</td><td class="px-3 py-2">Active <code class="bt-inline-code">AcknowledgedPawn</code> (local player character)</td></tr>
+                <tr class="bg-btRowAlt"><td class="px-3 py-2 font-mono text-btRed">[UE:Pawn]</td><td class="px-3 py-2">Active <code class="bt-inline-code">AcknowledgedPawn</code> (local player character)</td></tr>
                 <tr><td class="px-3 py-2 font-mono text-btRed">[UE:LocalPlayer]</td><td class="px-3 py-2">Active <code class="bt-inline-code">ULocalPlayer</code> instance</td></tr>
-                <tr><td class="px-3 py-2 font-mono text-btRed">[UE:GameInstance]</td><td class="px-3 py-2">Active <code class="bt-inline-code">UGameInstance</code></td></tr>
+                <tr class="bg-btRowAlt"><td class="px-3 py-2 font-mono text-btRed">[UE:GameInstance]</td><td class="px-3 py-2">Active <code class="bt-inline-code">UGameInstance</code></td></tr>
                 <tr><td class="px-3 py-2 font-mono text-btRed">[UE:PlayerController]</td><td class="px-3 py-2">Active <code class="bt-inline-code">APlayerController</code></td></tr>
-                <tr><td class="px-3 py-2 font-mono text-btAmber">[CAVE:name]</td><td class="px-3 py-2">Live base pointer captured by a custom Root Anchor Cave</td></tr>
+                <tr class="bg-btRowAlt"><td class="px-3 py-2 font-mono text-btEmerald">[UNITY:Singleton:Class.Field]</td><td class="px-3 py-2">Live Unity static singleton instance</td></tr>
+                <tr><td class="px-3 py-2 font-mono text-btEmerald">[UNITY:GO:Object.Component]</td><td class="px-3 py-2">Unity scene GameObject component (via GameObjectManager)</td></tr>
+                <tr class="bg-btRowAlt"><td class="px-3 py-2 font-mono text-btEmerald">[UNITY:Heap:Class]</td><td class="px-3 py-2">Live Unity GC heap instance of <code class="bt-inline-code">Class</code></td></tr>
+                <tr><td class="px-3 py-2 font-mono text-btEmerald">[UNITY:Static:Class]</td><td class="px-3 py-2">Static field block of a Unity class (when initialized)</td></tr>
+                <tr class="bg-btRowAlt"><td class="px-3 py-2 font-mono text-btAmber">[CAVE:name]</td><td class="px-3 py-2">Live base pointer captured by a custom Root Anchor Cave</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      
+      <!-- Auto Assembler Reference -->
       <section id="aa-reference" class="scroll-anchor" data-search-title="Auto Assembler Directives & Instructions Reference">
-        <div class="bt-card rounded-lg overflow-hidden">
-          <div class="bt-card-header px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-mono text-xs font-bold tracking-wide text-btText">AUTO ASSEMBLER DIRECTIVES & OPCODES REFERENCE</h2>
-            <span class="font-mono text-[10px] text-btTextSub">NATIVE X86 / X64 ICED RUNNER</span>
+        <div class="bt-card overflow-hidden">
+          <div class="bt-card-header px-4 py-2.5 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-btText">Auto Assembler Reference</h2>
+            <span class="text-xs text-btTextDim">Native x86 / x64</span>
           </div>
           <div class="p-4 space-y-3">
-            
             <div class="flex flex-wrap items-center gap-2">
               <input id="aaFilterInput" type="text" placeholder="Filter directives or opcodes (e.g. aobscan, movss, jne)..."
                 class="flex-1 min-w-[200px] bg-btInput border border-btLineStrong rounded-md px-3 py-1.5 text-xs font-mono text-btText placeholder-btTextDim focus:outline-none focus:border-btRed" />
               <div id="aaCategoryBtns" class="flex flex-wrap gap-1">
-                <button type="button" data-cat="all" class="aa-cat-btn px-2 py-1 rounded text-[11px] font-mono font-bold bg-btRed text-white border border-btRed">ALL</button>
-                <button type="button" data-cat="directive" class="aa-cat-btn px-2 py-1 rounded text-[11px] font-mono font-bold bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:border-btRed">DIRECTIVES</button>
-                <button type="button" data-cat="integer" class="aa-cat-btn px-2 py-1 rounded text-[11px] font-mono font-bold bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:border-btRed">INTEGER</button>
-                <button type="button" data-cat="flow" class="aa-cat-btn px-2 py-1 rounded text-[11px] font-mono font-bold bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:border-btRed">JUMPS & FLOW</button>
-                <button type="button" data-cat="sse" class="aa-cat-btn px-2 py-1 rounded text-[11px] font-mono font-bold bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:border-btRed">SSE FLOAT/DBL</button>
-                <button type="button" data-cat="imm" class="aa-cat-btn px-2 py-1 rounded text-[11px] font-mono font-bold bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:border-btRed">IMMEDIATES</button>
+                <button type="button" data-cat="all" class="aa-cat-btn px-2.5 py-1 rounded text-xs font-semibold bg-btRed text-white border border-btRed">All</button>
+                <button type="button" data-cat="directive" class="aa-cat-btn px-2.5 py-1 rounded text-xs font-medium bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:text-btText">Directives</button>
+                <button type="button" data-cat="integer" class="aa-cat-btn px-2.5 py-1 rounded text-xs font-medium bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:text-btText">Integer</button>
+                <button type="button" data-cat="flow" class="aa-cat-btn px-2.5 py-1 rounded text-xs font-medium bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:text-btText">Jumps &amp; Flow</button>
+                <button type="button" data-cat="sse" class="aa-cat-btn px-2.5 py-1 rounded text-xs font-medium bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:text-btText">SSE Float/Dbl</button>
+                <button type="button" data-cat="imm" class="aa-cat-btn px-2.5 py-1 rounded text-xs font-medium bg-btSurfaceElev text-btTextSub border border-btLineStrong hover:text-btText">Immediates</button>
               </div>
             </div>
 
             <div class="overflow-x-auto rounded-md border border-btLine max-h-96 overflow-y-auto">
               <table class="w-full text-left border-collapse text-xs">
-                <thead class="bg-btSurfaceElev font-mono text-btTextSub sticky top-0">
+                <thead class="bg-btSurfaceTop text-btTextSub font-semibold sticky top-0">
                   <tr>
-                    <th class="px-3 py-2 border-b border-btLine">SYNTAX / OPCODE</th>
-                    <th class="px-3 py-2 border-b border-btLine">CATEGORY</th>
-                    <th class="px-3 py-2 border-b border-btLine">DESCRIPTION</th>
+                    <th class="px-3 py-2 border-b border-btLine">Syntax / Opcode</th>
+                    <th class="px-3 py-2 border-b border-btLine">Category</th>
+                    <th class="px-3 py-2 border-b border-btLine">Description</th>
                   </tr>
                 </thead>
                 <tbody id="aaTableBody" class="divide-y divide-btLine bg-btInput text-btTextSub"></tbody>
@@ -1041,27 +1084,27 @@ public unsafe struct PlayerStats {
         </div>
       </section>
 
-      
-      <section id="data-folders" class="scroll-anchor" data-search-title="Data Folders & Files">
-        <div class="bt-card rounded-lg overflow-hidden">
+      <!-- Data Folders -->
+      <section id="data-folders" class="scroll-anchor" data-search-title="Data Folders, Files & Logs">
+        <div class="bt-card overflow-hidden">
           <div class="bt-card-header px-4 py-2.5 flex items-center justify-between">
-            <h2 class="font-mono text-xs font-bold tracking-wide text-btText">DATA FOLDERS & FILES</h2>
-            <span class="font-mono text-[10px] text-btTextSub">%LOCALAPPDATA%\BYTETOOLS\</span>
+            <h2 class="text-sm font-semibold text-btText">Data Folders &amp; Files</h2>
           </div>
           <div class="p-4 overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-btSurfaceElev font-mono text-btTextSub">
+              <thead class="bg-btSurfaceTop text-btTextSub font-semibold">
                 <tr>
-                  <th class="px-3 py-2 border-b border-btLine">PATH</th>
-                  <th class="px-3 py-2 border-b border-btLine">PURPOSE</th>
+                  <th class="px-3 py-2 border-b border-btLine">Path</th>
+                  <th class="px-3 py-2 border-b border-btLine">Purpose</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-btLine bg-btInput text-btTextSub">
                 <tr><td class="px-3 py-2 font-mono text-btText">%LocalAppData%\ByteTools\settings.json</td><td class="px-3 py-2">Saved engine, watchdog, overlay opacity, global hotkeys, VEH, and UI settings</td></tr>
-                <tr><td class="px-3 py-2 font-mono text-btText">%LocalAppData%\ByteTools\Profiles\</td><td class="px-3 py-2">Per-game auto-saved profiles (<code class="bt-inline-code">&lt;executable&gt;.json</code>)</td></tr>
-                <tr><td class="px-3 py-2 font-mono text-btText">%LocalAppData%\ByteTools\Tables\</td><td class="px-3 py-2">Default folder for exported and imported <code class="bt-inline-code">.btt</code> and <code class="bt-inline-code">.CT</code> cheat tables</td></tr>
-                <tr><td class="px-3 py-2 font-mono text-btText">%LocalAppData%\ByteTools\Pointermaps\</td><td class="px-3 py-2">Saved <code class="bt-inline-code">.btptr</code> multi-restart pointermaps for Run 1 vs. Run 2 comparison</td></tr>
-                <tr><td class="px-3 py-2 font-mono text-btText">%LocalAppData%\ByteTools\Dumps\</td><td class="px-3 py-2">PE dumps, UE SDK <code class="bt-inline-code">.h</code> folders, <code class="bt-inline-code">.usmap</code> mappings, string dumps, raw <code class="bt-inline-code">.bin</code> slices, and engine reports</td></tr>
+                <tr class="bg-btRowAlt"><td class="px-3 py-2 font-mono text-btText">%LocalAppData%\ByteTools\Profiles\</td><td class="px-3 py-2">Per-game auto-saved profiles (<code class="bt-inline-code">&lt;executable&gt;.json</code>) and <code class="bt-inline-code">.corrupt.*.bak</code> backups</td></tr>
+                <tr><td class="px-3 py-2 font-mono text-btText">%LocalAppData%\ByteTools\Tables\</td><td class="px-3 py-2">Default folder for exported and imported <code class="bt-inline-code">.btt</code> and <code class="bt-inline-code">.ct</code> cheat tables</td></tr>
+                <tr class="bg-btRowAlt"><td class="px-3 py-2 font-mono text-btText">%LocalAppData%\ByteTools\Pointermaps\</td><td class="px-3 py-2">Saved <code class="bt-inline-code">.btptr</code> multi-restart pointermaps for Run 1 vs. Run 2 comparison</td></tr>
+                <tr><td class="px-3 py-2 font-mono text-btText">%LocalAppData%\ByteTools\Dumps\</td><td class="px-3 py-2">PE dumps, UE SDK <code class="bt-inline-code">.h</code> folders, <code class="bt-inline-code">.usmap</code> mappings, Unity SDK <code class="bt-inline-code">.cs</code> folders, Unity JSON mappings, string dumps, raw <code class="bt-inline-code">.bin</code> slices, and engine reports</td></tr>
+                <tr class="bg-btRowAlt"><td class="px-3 py-2 font-mono text-btText">%LocalAppData%\ByteTools\Logs\</td><td class="px-3 py-2">Error and info logs (<code class="bt-inline-code">log_file.txt</code>, rotates to <code class="bt-inline-code">log_file.prev.txt</code> at 5 MB)</td></tr>
                 <tr><td class="px-3 py-2 font-mono text-btText">%TEMP%\ByteToolsScans\</td><td class="px-3 py-2">Temporary <code class="bt-inline-code">.bvsnap</code> disk snapshots during Unknown Initial scans (auto-cleaned)</td></tr>
               </tbody>
             </table>
@@ -1069,48 +1112,77 @@ public unsafe struct PlayerStats {
         </div>
       </section>
 
-      
+      <!-- Troubleshooting FAQ -->
       <section id="troubleshooting" class="scroll-anchor" data-search-title="Troubleshooting FAQ">
-        <div class="bt-card rounded-lg overflow-hidden">
+        <div class="bt-card overflow-hidden">
           <div class="bt-card-header px-4 py-2.5 flex items-center justify-between">
-            <h2 class="font-mono text-xs font-bold tracking-wide text-btText">TROUBLESHOOTING FAQ</h2>
-            <span class="font-mono text-[10px] text-btTextSub">CLICK TO EXPAND</span>
+            <h2 class="text-sm font-semibold text-btText">Troubleshooting FAQ</h2>
           </div>
           <div class="divide-y divide-btLine" id="faqAccordion">
             <div class="faq-item">
-              <button type="button" class="faq-toggle w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-btSurfaceTop/60 transition">
-                <span class="text-sm font-semibold text-btText">"OpenProcess failed (Win32 5)" or "DEBUG ATTACH FAILED"</span>
-                <span class="faq-icon font-mono text-btRed text-sm">+</span>
+              <button type="button" class="faq-toggle w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-btSurfaceTop transition">
+                <span class="text-sm font-medium text-btText">"Anti-cheat detected" blocks attaching</span>
+                <span class="faq-icon font-mono text-btTextDim text-sm">+</span>
               </button>
               <div class="faq-body hidden px-4 pb-3.5 text-xs sm:text-sm text-btTextSub">
-                Right-click <code class="bt-inline-code">ByteTools.exe</code> and choose <strong>Run as administrator</strong>. If a local single-player process is incompatible with Win32 <code class="bt-inline-code">DebugActiveProcess</code>, build the optional VEH DLLs via <code class="bt-inline-code">Native\ByteToolsVEH\build_veh.bat</code> and enable <strong>Opt-In VEH Debugger</strong> in <strong>07 SETTINGS -&gt; DEBUGGER (VEH)</strong>.
+                ByteTools checks for running anti-cheat processes (EAC, BattlEye, Vanguard, FACEIT, GameMon/nProtect, PunkBuster, EQU8, XIGNCODE, HoYoKProtect) before opening a handle. Close the online game and its anti-cheat tray/service completely, then try attaching to your offline game again.
               </div>
             </div>
 
             <div class="faq-item">
-              <button type="button" class="faq-toggle w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-btSurfaceTop/60 transition">
-                <span class="text-sm font-semibold text-btText">All exact matches snap back when edited</span>
-                <span class="faq-icon font-mono text-btRed text-sm">+</span>
+              <button type="button" class="faq-toggle w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-btSurfaceTop transition">
+                <span class="text-sm font-medium text-btText">"OpenProcess failed (Win32 5)" or "DEBUG ATTACH FAILED"</span>
+                <span class="faq-icon font-mono text-btTextDim text-sm">+</span>
               </button>
               <div class="faq-body hidden px-4 pb-3.5 text-xs sm:text-sm text-btTextSub">
-                You found HUD display mirrors. Run <strong>3. SMART VERIFY</strong>, try <strong>4. SMART BISECT</strong>, or select one of the snapping rows and click <strong>FIND WRITER / TRACE</strong> to inspect the game code writing to it in <strong>04 CODE LAB</strong>.
+                Right-click <code class="bt-inline-code">ByteTools.exe</code> and choose <strong>Run as administrator</strong>. If a local single-player process is incompatible with Win32 <code class="bt-inline-code">DebugActiveProcess</code>, build the optional VEH DLLs via <code class="bt-inline-code">Native\ByteToolsVEH\build_veh.bat</code> and enable the VEH debugger in <strong>Settings &gt; Debugger (VEH)</strong>.
               </div>
             </div>
 
             <div class="faq-item">
-              <button type="button" class="faq-toggle w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-btSurfaceTop/60 transition">
-                <span class="text-sm font-semibold text-btText">Scanning a huge 20+ GB UE5 game feels slow</span>
-                <span class="faq-icon font-mono text-btRed text-sm">+</span>
+              <button type="button" class="faq-toggle w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-btSurfaceTop transition">
+                <span class="text-sm font-medium text-btText">All exact matches snap back when edited</span>
+                <span class="faq-icon font-mono text-btTextDim text-sm">+</span>
               </button>
               <div class="faq-body hidden px-4 pb-3.5 text-xs sm:text-sm text-btTextSub">
-                Open <strong>07 SETTINGS -&gt; SCAN &amp; PERF</strong>, turn on <strong>Skip unpaged memory during scans</strong>, and click <strong>SAVE SETTINGS</strong>. This queries resident RAM pages (<code class="bt-inline-code">QueryWorkingSetEx</code>) and skips swapped/unpaged memory.
+                You found HUD display mirrors. Run <strong>3. Smart Verify</strong>, try <strong>4. Smart Bisect</strong>, or select one of the snapping rows and click <strong>Find Writer</strong> to inspect the game code writing to it in <strong>Code Lab</strong>.
               </div>
             </div>
 
             <div class="faq-item">
-              <button type="button" class="faq-toggle w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-btSurfaceTop/60 transition">
-                <span class="text-sm font-semibold text-btText">Overlay hotkey (Insert) does nothing</span>
-                <span class="faq-icon font-mono text-btRed text-sm">+</span>
+              <button type="button" class="faq-toggle w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-btSurfaceTop transition">
+                <span class="text-sm font-medium text-btText">Hex viewer says "Executable page" and blocks typing</span>
+                <span class="faq-icon font-mono text-btTextDim text-sm">+</span>
+              </button>
+              <div class="faq-body hidden px-4 pb-3.5 text-xs sm:text-sm text-btTextSub">
+                This is intentional. Typing one byte at a time into executable memory can crash the game if a thread executes a half-written instruction. Use the inline disassembler patcher in the top pane of the <strong>Memory Viewer</strong> instead (it suspends threads and pads to instruction boundaries).
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-toggle w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-btSurfaceTop transition">
+                <span class="text-sm font-medium text-btText">Imported script or code hook refuses to run without confirmation</span>
+                <span class="faq-icon font-mono text-btTextDim text-sm">+</span>
+              </button>
+              <div class="faq-body hidden px-4 pb-3.5 text-xs sm:text-sm text-btTextSub">
+                Because scripts and hooks patch executable memory, v2.0 flags imported ones for manual approval and strips imported script hotkeys until approved. Toggle the script in <strong>Cheat Table</strong> to inspect the preview and approve it, or click <strong>Yes</strong> on the hook approval prompt during import.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-toggle w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-btSurfaceTop transition">
+                <span class="text-sm font-medium text-btText">Scanning a huge 20+ GB UE5 game feels slow</span>
+                <span class="faq-icon font-mono text-btTextDim text-sm">+</span>
+              </button>
+              <div class="faq-body hidden px-4 pb-3.5 text-xs sm:text-sm text-btTextSub">
+                Open <strong>Settings &gt; Scan &amp; Perf</strong>, turn on <strong>Skip unpaged memory during scans</strong>, and click <strong>Save Settings</strong>. This queries resident RAM pages (<code class="bt-inline-code">QueryWorkingSetEx</code>) and skips swapped/unpaged memory.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-toggle w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-btSurfaceTop transition">
+                <span class="text-sm font-medium text-btText">Overlay hotkey (Insert) does nothing</span>
+                <span class="faq-icon font-mono text-btTextDim text-sm">+</span>
               </button>
               <div class="faq-body hidden px-4 pb-3.5 text-xs sm:text-sm text-btTextSub">
                 Make sure you are attached to a running game first (overlay mode is disabled while detached) and that the game is set to <strong>Borderless Windowed</strong> mode rather than Exclusive Fullscreen.
@@ -1118,48 +1190,46 @@ public unsafe struct PlayerStats {
             </div>
 
             <div class="faq-item">
-              <button type="button" class="faq-toggle w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-btSurfaceTop/60 transition">
-                <span class="text-sm font-semibold text-btText">Loaded .btt or .CT table shows LOST / UNRESOLVED</span>
-                <span class="faq-icon font-mono text-btRed text-sm">+</span>
+              <button type="button" class="faq-toggle w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-btSurfaceTop transition">
+                <span class="text-sm font-medium text-btText">Loaded .btt or .ct table shows LOST / Unresolved</span>
+                <span class="faq-icon font-mono text-btTextDim text-sm">+</span>
               </button>
               <div class="faq-body hidden px-4 pb-3.5 text-xs sm:text-sm text-btTextSub">
-                Load into actual gameplay (not the main menu) and click <strong>HEAL ALL</strong>. If the game updated recently, pointer offsets may have shifted and need a fresh <strong>AUTO PERSIST</strong> or <code class="bt-inline-code">.btptr</code> compare.
+                Load into actual gameplay (not the main menu) and click <strong>Heal All</strong>. Entries with <code class="bt-inline-code">[UE:...]</code> or <code class="bt-inline-code">[UNITY:...]</code> reflection paths heal automatically; if the game updated and broke a raw pointer chain, run <strong>Auto Persist</strong> or a fresh <code class="bt-inline-code">.btptr</code> compare.
               </div>
             </div>
 
             <div class="faq-item">
-              <button type="button" class="faq-toggle w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-btSurfaceTop/60 transition">
-                <span class="text-sm font-semibold text-btText">Hotkeys are not firing in-game</span>
-                <span class="faq-icon font-mono text-btRed text-sm">+</span>
+              <button type="button" class="faq-toggle w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-btSurfaceTop transition">
+                <span class="text-sm font-medium text-btText">Hotkeys are not firing in-game</span>
+                <span class="faq-icon font-mono text-btTextDim text-sm">+</span>
               </button>
               <div class="faq-body hidden px-4 pb-3.5 text-xs sm:text-sm text-btTextSub">
-                Check that <strong>Enable Global In-Game Hotkeys</strong> is on in <strong>07 SETTINGS -&gt; HOTKEYS</strong>, click <strong>SAVE SETTINGS</strong> (or <strong>SAVE INFO/KEY</strong> for per-stat hotkeys), and run ByteTools as Administrator if the game runs elevated.
+                Check that <strong>Enable Global In-Game Hotkeys</strong> is on in <strong>Settings &gt; Hotkeys</strong>, click <strong>Save Settings</strong> (or <strong>Save Info</strong> for per-stat hotkeys), and run ByteTools as Administrator if the game runs elevated.
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      
+      <!-- Disclaimer -->
       <section id="disclaimer" class="scroll-anchor" data-search-title="Disclaimer & License">
-        <div class="bt-card rounded-lg overflow-hidden">
+        <div class="bt-card overflow-hidden">
           <div class="bt-card-header px-4 py-2.5 flex items-center justify-between">
-            <h2 class="font-mono text-xs font-bold tracking-wide text-btText">DISCLAIMER & LICENSE</h2>
-            <span class="font-mono text-[10px] text-btTextSub">GNU GPLv3</span>
+            <h2 class="text-sm font-semibold text-btText">Disclaimer &amp; License</h2>
+            <span class="text-xs text-btTextDim">GNU GPLv3</span>
           </div>
           <div class="p-5 space-y-3 text-xs sm:text-sm text-btTextSub">
             <p>
-              ByteTools | Modding Engine is a free, open-source Windows modding and reverse-engineering environment built for inspecting, debugging, and modifying single-player games and local applications for personal use.
+              ByteTools Modding Engine is a free, open-source Windows modding and reverse-engineering tool for inspecting, debugging, and modifying single-player games and local applications for personal use.
             </p>
             <p>
               This software is provided "as is" under the GNU GPLv3 license with no warranty of any kind. The developer is not responsible for corrupted saves, game crashes, account bans, or any misuse of this software. Use at your own risk.
             </p>
-            <div class="pt-3 border-t border-btLine flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div class="flex flex-wrap items-center gap-4 font-mono">
-                <a href="https://github.com/V0idpool/ByteTools-Modding-Engine" target="_blank" rel="noopener noreferrer" class="text-btRed hover:underline">GitHub Repo</a>
-                <a href="https://github.com/V0idpool/ByteTools-Modding-Engine/releases" target="_blank" rel="noopener noreferrer" class="text-btTextSub hover:text-btText">Releases</a>
-                <a href="https://buymeacoffee.com/bytetoolsmodengine" target="_blank" rel="noopener noreferrer" class="text-btAmber hover:underline">Buy Me a Coffee</a>
-              </div>
+            <div class="pt-3 border-t border-btLine flex flex-wrap items-center gap-4 text-xs font-medium">
+              <a href="https://github.com/V0idpool/ByteTools-Modding-Engine" target="_blank" rel="noopener noreferrer" class="text-btRed hover:underline">GitHub Repo</a>
+              <a href="https://github.com/V0idpool/ByteTools-Modding-Engine/releases" target="_blank" rel="noopener noreferrer" class="text-btTextSub hover:text-btText transition">Releases</a>
+              <a href="https://buymeacoffee.com/bytetoolsmodengine" target="_blank" rel="noopener noreferrer" class="text-btTextSub hover:text-btText transition">Buy Me a Coffee</a>
             </div>
           </div>
         </div>
@@ -1174,18 +1244,12 @@ public unsafe struct PlayerStats {
     const drawerBackdrop = document.getElementById('drawerBackdrop');
 
     function setMobileDrawer(open) {
-      if (open) {
-        leftRail.classList.remove('-translate-x-full');
-        drawerBackdrop.classList.remove('hidden');
-      } else {
-        leftRail.classList.add('-translate-x-full');
-        drawerBackdrop.classList.add('hidden');
-      }
+      leftRail.classList.toggle('-translate-x-full', !open);
+      drawerBackdrop.classList.toggle('hidden', !open);
     }
 
     mobileMenuBtn.addEventListener('click', () => {
-      const isClosed = leftRail.classList.contains('-translate-x-full');
-      setMobileDrawer(isClosed);
+      setMobileDrawer(leftRail.classList.contains('-translate-x-full'));
     });
     drawerBackdrop.addEventListener('click', () => setMobileDrawer(false));
 
@@ -1195,7 +1259,13 @@ public unsafe struct PlayerStats {
       });
     });
 
-    function copyTextSafe(text) {
+    async function copyTextSafe(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (err) {}
+      }
       try {
         const ta = document.createElement('textarea');
         ta.value = text;
@@ -1204,23 +1274,23 @@ public unsafe struct PlayerStats {
         document.body.appendChild(ta);
         ta.focus();
         ta.select();
-        document.execCommand('copy');
+        const ok = document.execCommand('copy');
         document.body.removeChild(ta);
-        return true;
+        return ok;
       } catch (err) {
         return false;
       }
     }
 
     document.querySelectorAll('.copy-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const wrapper = btn.closest('.relative');
         const codeEl = wrapper ? wrapper.querySelector('pre code') : null;
         if (!codeEl) return;
 
-        if (copyTextSafe(codeEl.innerText)) {
+        if (await copyTextSafe(codeEl.innerText)) {
           const original = btn.textContent;
-          btn.textContent = 'COPIED';
+          btn.textContent = 'Copied';
           btn.classList.add('border-btEmerald', 'text-btEmerald');
           setTimeout(() => {
             btn.textContent = original;
@@ -1239,17 +1309,15 @@ public unsafe struct PlayerStats {
         b.classList.toggle('bg-btRed', active);
         b.classList.toggle('text-white', active);
         b.classList.toggle('border-btRed', active);
+        b.classList.toggle('font-semibold', active);
         b.classList.toggle('bg-btSurfaceElev', !active);
         b.classList.toggle('text-btTextSub', !active);
         b.classList.toggle('border-btLineStrong', !active);
+        b.classList.toggle('font-medium', !active);
       });
 
       tutCards.forEach(card => {
-        if (id === 'all' || card.dataset.tutCard === id) {
-          card.classList.remove('hidden');
-        } else {
-          card.classList.add('hidden');
-        }
+        card.classList.toggle('hidden', id !== 'all' && card.dataset.tutCard !== id);
       });
     }
 
@@ -1257,34 +1325,31 @@ public unsafe struct PlayerStats {
       btn.addEventListener('click', () => selectTutorial(btn.dataset.tut));
     });
 
-    
-
-
     const aaItems = [
-      { syntax: 'aobscanmodule(sym, mod, pattern)', cat: 'directive', desc: 'Scans a specific module for a wildcard byte pattern and binds sym to the match.' },
-      { syntax: 'aobscan(sym, pattern)', cat: 'directive', desc: 'Scans all executable memory for a wildcard byte pattern.' },
-      { syntax: 'alloc(name, size, nearAddr)', cat: 'directive', desc: 'Allocates executable memory (near-2GB on x64 when nearAddr is given).' },
-      { syntax: 'globalalloc(name, size)', cat: 'directive', desc: 'Allocates a shared persistent symbol block across scripts.' },
-      { syntax: 'dealloc(name)', cat: 'directive', desc: 'Frees an allocated code cave in [DISABLE].' },
-      { syntax: 'label(name)', cat: 'directive', desc: 'Declares a jump or data label inside the script.' },
-      { syntax: 'define(name, value)', cat: 'directive', desc: 'Text substitution macro expanded before assembly.' },
-      { syntax: 'registersymbol(name) / unregistersymbol(name)', cat: 'directive', desc: 'Registers or removes a global symbol for pointer chains and other scripts.' },
-      { syntax: 'assert(addr, bytes)', cat: 'directive', desc: 'Verifies expected bytes at an address before patching.' },
-      { syntax: 'readmem(addr, count)', cat: 'directive', desc: 'Copies original bytes from target memory into the cave.' },
-      { syntax: 'db / dw / dd / dq', cat: 'directive', desc: 'Emits raw 1, 2, 4, or 8 byte values directly into the output.' },
-      { syntax: 'nop [count]', cat: 'directive', desc: 'Emits one or more 0x90 NOP bytes.' },
-      { syntax: 'mov / cmp', cat: 'integer', desc: 'Move values or compare registers, memory operands, and immediates.' },
-      { syntax: 'add / sub / inc / dec', cat: 'integer', desc: 'Integer arithmetic on x86/x64 registers and memory.' },
-      { syntax: 'xor / and / or', cat: 'integer', desc: 'Bitwise logic operations for flags and XOR-encoded values.' },
-      { syntax: 'push / pop', cat: 'integer', desc: 'Save and restore registers on the stack inside a cave.' },
-      { syntax: 'jmp / call / ret', cat: 'flow', desc: 'Unconditional jump, subroutine call, and return.' },
-      { syntax: 'je / jz / jne / jnz', cat: 'flow', desc: 'Jump if equal/zero or not equal/not zero.' },
-      { syntax: 'jg / jge / jl / jle', cat: 'flow', desc: 'Signed greater/less conditional jumps.' },
-      { syntax: 'ja / jae / jb / jbe', cat: 'flow', desc: 'Unsigned above/below conditional jumps.' },
-      { syntax: 'movss / movsd', cat: 'sse', desc: 'Move scalar single-precision (float) or double-precision (double) values.' },
-      { syntax: 'addss / subss / mulss / divss', cat: 'sse', desc: 'Scalar float arithmetic in XMM registers.' },
-      { syntax: 'addsd / subsd / mulsd / divsd', cat: 'sse', desc: 'Scalar double arithmetic in XMM registers.' },
-      { syntax: '(float)100.0 / (double)100.0 / (int)99 / #99', cat: 'imm', desc: 'Typed numeric immediates converted to IEEE-754 or decimal integers.' }
+      { syntax: 'aobscanmodule(sym, mod, pattern)', cat: 'directive', label: 'Directive', desc: 'Scans a specific module for a wildcard byte pattern and binds sym to the match.' },
+      { syntax: 'aobscan(sym, pattern)', cat: 'directive', label: 'Directive', desc: 'Scans all executable memory for a wildcard byte pattern.' },
+      { syntax: 'alloc(name, size, nearAddr)', cat: 'directive', label: 'Directive', desc: 'Allocates executable memory (near-2GB on x64 when nearAddr is given).' },
+      { syntax: 'globalalloc(name, size)', cat: 'directive', label: 'Directive', desc: 'Allocates a shared persistent symbol block across scripts.' },
+      { syntax: 'dealloc(name)', cat: 'directive', label: 'Directive', desc: 'Frees an allocated code cave in [DISABLE].' },
+      { syntax: 'label(name)', cat: 'directive', label: 'Directive', desc: 'Declares a jump or data label inside the script.' },
+      { syntax: 'define(name, value)', cat: 'directive', label: 'Directive', desc: 'Text substitution macro expanded before assembly.' },
+      { syntax: 'registersymbol(name) / unregistersymbol(name)', cat: 'directive', label: 'Directive', desc: 'Registers or removes a global symbol for pointer chains and other scripts.' },
+      { syntax: 'assert(addr, bytes)', cat: 'directive', label: 'Directive', desc: 'Verifies expected bytes at an address before patching.' },
+      { syntax: 'readmem(addr, count)', cat: 'directive', label: 'Directive', desc: 'Copies original bytes from target memory into the cave.' },
+      { syntax: 'db / dw / dd / dq', cat: 'directive', label: 'Directive', desc: 'Emits raw 1, 2, 4, or 8 byte values directly into the output.' },
+      { syntax: 'nop [count]', cat: 'directive', label: 'Directive', desc: 'Emits one or more 0x90 NOP bytes.' },
+      { syntax: 'mov / cmp', cat: 'integer', label: 'Integer', desc: 'Move values or compare registers, memory operands, and immediates.' },
+      { syntax: 'add / sub / inc / dec', cat: 'integer', label: 'Integer', desc: 'Integer arithmetic on x86/x64 registers and memory.' },
+      { syntax: 'xor / and / or', cat: 'integer', label: 'Integer', desc: 'Bitwise logic operations for flags and XOR-encoded values.' },
+      { syntax: 'push / pop', cat: 'integer', label: 'Integer', desc: 'Save and restore registers on the stack inside a cave.' },
+      { syntax: 'jmp / call / ret', cat: 'flow', label: 'Flow', desc: 'Unconditional jump, subroutine call, and return.' },
+      { syntax: 'je / jz / jne / jnz', cat: 'flow', label: 'Flow', desc: 'Jump if equal/zero or not equal/not zero.' },
+      { syntax: 'jg / jge / jl / jle', cat: 'flow', label: 'Flow', desc: 'Signed greater/less conditional jumps.' },
+      { syntax: 'ja / jae / jb / jbe', cat: 'flow', label: 'Flow', desc: 'Unsigned above/below conditional jumps.' },
+      { syntax: 'movss / movsd', cat: 'sse', label: 'SSE', desc: 'Move scalar single-precision (float) or double-precision (double) values.' },
+      { syntax: 'addss / subss / mulss / divss', cat: 'sse', label: 'SSE', desc: 'Scalar float arithmetic in XMM registers.' },
+      { syntax: 'addsd / subsd / mulsd / divsd', cat: 'sse', label: 'SSE', desc: 'Scalar double arithmetic in XMM registers.' },
+      { syntax: '(float)100.0 / (double)100.0 / (int)99 / #99', cat: 'imm', label: 'Immediate', desc: 'Typed numeric immediates converted to IEEE-754 or decimal integers.' }
     ];
 
     const aaTableBody = document.getElementById('aaTableBody');
@@ -1301,14 +1366,14 @@ public unsafe struct PlayerStats {
       });
 
       if (filtered.length === 0) {
-        aaTableBody.innerHTML = '<tr><td colspan="3" class="px-3 py-4 text-center font-mono text-btTextDim">No matching directives or opcodes.</td></tr>';
+        aaTableBody.innerHTML = '<tr><td colspan="3" class="px-3 py-4 text-center text-btTextDim">No matching directives or opcodes.</td></tr>';
         return;
       }
 
-      aaTableBody.innerHTML = filtered.map(item => `
-        <tr class="hover:bg-btSurfaceTop/50">
-          <td class="px-3 py-2 font-mono text-btText font-semibold whitespace-nowrap">${item.syntax}</td>
-          <td class="px-3 py-2 font-mono text-[10px] uppercase text-btAmber">${item.cat}</td>
+      aaTableBody.innerHTML = filtered.map((item, idx) => `
+        <tr class="${idx % 2 === 1 ? 'bg-btRowAlt ' : ''}hover:bg-btRowHover transition">
+          <td class="px-3 py-2 font-mono text-btText font-medium whitespace-nowrap">${item.syntax}</td>
+          <td class="px-3 py-2 text-xs text-btTextDim whitespace-nowrap">${item.label}</td>
           <td class="px-3 py-2">${item.desc}</td>
         </tr>
       `).join('');
@@ -1323,17 +1388,16 @@ public unsafe struct PlayerStats {
           b.classList.toggle('bg-btRed', on);
           b.classList.toggle('text-white', on);
           b.classList.toggle('border-btRed', on);
+          b.classList.toggle('font-semibold', on);
           b.classList.toggle('bg-btSurfaceElev', !on);
           b.classList.toggle('text-btTextSub', !on);
           b.classList.toggle('border-btLineStrong', !on);
+          b.classList.toggle('font-medium', !on);
         });
         renderAaTable();
       });
     });
     renderAaTable();
-
-
-
 
     document.querySelectorAll('.faq-toggle').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1345,9 +1409,6 @@ public unsafe struct PlayerStats {
         icon.textContent = isHidden ? '-' : '+';
       });
     });
-
-
-
 
     const searchableSections = Array.from(document.querySelectorAll('section[id], article[data-tut-card]')).map(el => {
       const id = el.id || 'tutorials';
@@ -1370,7 +1431,7 @@ public unsafe struct PlayerStats {
       ).slice(0, 8);
 
       if (hits.length === 0) {
-        container.innerHTML = '<div class="px-3 py-2.5 text-xs font-mono text-btTextDim">No matching sections found.</div>';
+        container.innerHTML = '<div class="px-3 py-2.5 text-xs text-btTextDim">No matching sections found.</div>';
         container.classList.remove('hidden');
         return;
       }
@@ -1381,8 +1442,8 @@ public unsafe struct PlayerStats {
         const snippet = (start > 0 ? '...' : '') + h.text.slice(start, start + 100) + '...';
         return `
           <button type="button" data-jump="${h.id}" data-tut="${h.tutId || ''}"
-            class="search-hit w-full text-left px-3 py-2 hover:bg-btRedTint/60 transition block">
-            <div class="font-mono text-xs font-bold text-btText truncate">${h.title}</div>
+            class="search-hit w-full text-left px-3 py-2 hover:bg-btRedTint transition block">
+            <div class="text-xs font-semibold text-btText truncate">${h.title}</div>
             <div class="text-[11px] text-btTextDim truncate mt-0.5">${snippet.replace(/</g, '&lt;')}</div>
           </button>
         `;
@@ -1416,7 +1477,6 @@ public unsafe struct PlayerStats {
       }
     });
 
-
     document.addEventListener('keydown', e => {
       if ((e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') ||
           ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
@@ -1428,9 +1488,6 @@ public unsafe struct PlayerStats {
         docSearchInput.blur();
       }
     });
-
-
-
 
     const navLinks = Array.from(leftRail.querySelectorAll('a.bt-nav-item[href^="#"]'));
     const sections = Array.from(document.querySelectorAll('section[id]'));
